@@ -39,7 +39,7 @@ const META_PIXEL_ENDPOINT = "https://www.facebook.com";
 /** Google Identity Services: script, stylesheet, iframe and token endpoint. */
 const GOOGLE_IDENTITY = "https://accounts.google.com";
 
-const CDN = "https://cdn.sugu.pro";
+const CDN_ORIGINS = ["https://cdn.sugu.pro", "https://cdn.feredia.com"];
 
 /** Reverse geocoding used by the pre-launch seller form. */
 const GEOCODER = "https://nominatim.openstreetmap.org";
@@ -84,7 +84,7 @@ export function contentSecurityPolicy(env: SecurityHeadersEnv): string {
       ),
     ],
     ["style-src", sources("'self'", "'unsafe-inline'", GOOGLE_IDENTITY)],
-    ["img-src", sources("'self'", "data:", "blob:", CDN, api, META_PIXEL_ENDPOINT)],
+    ["img-src", sources("'self'", "data:", "blob:", ...CDN_ORIGINS, api, META_PIXEL_ENDPOINT)],
     ["font-src", "'self' data:"],
     [
       "connect-src",
@@ -101,7 +101,7 @@ export function contentSecurityPolicy(env: SecurityHeadersEnv): string {
       ),
     ],
     ["frame-src", GOOGLE_IDENTITY],
-    ["media-src", sources("'self'", "blob:", CDN, api)],
+    ["media-src", sources("'self'", "blob:", ...CDN_ORIGINS, api)],
     ["worker-src", "'self' blob:"],
     ["object-src", "'none'"],
     ["base-uri", "'self'"],

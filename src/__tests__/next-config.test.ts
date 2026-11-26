@@ -35,7 +35,7 @@ describe("next.config", () => {
 
   it("only optimizes images from the CDN and the API host", () => {
     const hosts = nextConfig.images?.remotePatterns?.map((pattern) => pattern.hostname);
-    expect(hosts).toEqual(["cdn.sugu.pro", "api.mysugu.com"]);
+    expect(hosts).toEqual(["cdn.sugu.pro", "cdn.feredia.com", "api.mysugu.com"]);
   });
 
   it("sends the security headers with every route", async () => {

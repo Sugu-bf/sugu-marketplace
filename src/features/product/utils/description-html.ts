@@ -14,7 +14,7 @@
  */
 
 /** Hosts a description picture may come from (exact match, https only). */
-export const DESCRIPTION_IMAGE_HOSTS: readonly string[] = ["cdn.sugu.pro"];
+export const DESCRIPTION_IMAGE_HOSTS: readonly string[] = ["cdn.sugu.pro", "cdn.feredia.com"];
 
 const ALLOWED_TAGS = new Set([
   "p", "br", "hr", "strong", "b", "em", "i", "u", "s", "del", "mark", "span",

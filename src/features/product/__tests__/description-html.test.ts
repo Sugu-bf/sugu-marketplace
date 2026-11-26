@@ -9,6 +9,8 @@
 import { describe, it, expect } from "vitest";
 import { allowedImageUrl, formatDescriptionHtml } from "../utils/description-html";
 
+const cdnHosts = ["cdn.sugu.pro", "cdn.feredia.com"];
+
 function render(html: string): HTMLDivElement {
   const root = document.createElement("div");
   root.innerHTML = html;
@@ -23,7 +25,7 @@ function expectInert(html: string) {
       expect(attr.name).not.toBe("style");
     }
     if (el.tagName === "IMG") {
-      expect(new URL(el.getAttribute("src") ?? "").hostname).toBe("cdn.sugu.pro");
+      expect(cdnHosts).toContain(new URL(el.getAttribute("src") ?? "").hostname);
     }
   }
   expect(root.querySelector("script, iframe, svg, object, embed, style")).toBeNull();
@@ -51,9 +53,9 @@ describe("formatDescriptionHtml — sanitized HTML of the API", () => {
     expect(html).toBe("<p>Pagne &amp; boubou</p>");
   });
 
-  it("renders the formatting tags and the CDN pictures it expects as they are", () => {
+  it.each(cdnHosts)("preserves formatting and pictures from %s", (host) => {
     const clean =
-      '<h2>Tailles</h2><p>Fait <strong>main</strong></p><img src="https://cdn.sugu.pro/s/a.png" alt="Broderie">'
+      `<h2>Tailles</h2><p>Fait <strong>main</strong></p><img src="https://${host}/s/a.png" alt="Broderie">`
       + '<table><tbody><tr><th colspan="1" rowspan="1">Taille</th></tr></tbody></table>';
     expect(formatDescriptionHtml(clean)).toBe(clean);
   });

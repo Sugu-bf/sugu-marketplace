@@ -100,6 +100,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "cdn.feredia.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "api.mysugu.com",
         pathname: "/**",
       },

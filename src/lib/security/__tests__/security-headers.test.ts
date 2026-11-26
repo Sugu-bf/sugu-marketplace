@@ -82,7 +82,10 @@ describe("contentSecurityPolicy", () => {
       expect.arrayContaining(["'self'", "https://api.mysugu.com", "wss://ws.mysugu.com"]),
     );
     expect(policy.get("img-src")).toEqual(
-      expect.arrayContaining(["https://cdn.sugu.pro", "https://api.mysugu.com"]),
+      expect.arrayContaining(["https://cdn.sugu.pro", "https://cdn.feredia.com", "https://api.mysugu.com"]),
+    );
+    expect(policy.get("media-src")).toEqual(
+      expect.arrayContaining(["https://cdn.sugu.pro", "https://cdn.feredia.com"]),
     );
   });
 
