@@ -16,6 +16,11 @@ import { clientIpHeaders } from "@/lib/server/client-ip";
 const API_BASE =
   (process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.mysugu.com").replace(/\/+$/, "");
 
+const legacyWebHosts = new Set(["sugu.pro", "www.sugu.pro", "www.feredia.com"]);
+// Existing carts, checkout sessions and issued payment returns can still
+// need the buyer's cookies on the host where the order started.
+const keepOnOriginalHost = /^\/(?:api|_next|\.well-known|cart|checkout|payments)(?:\/|$)/;
+
 const SKIP_PREFIXES = [
   "/_next",
   "/api",
@@ -31,6 +36,18 @@ const SKIP_PREFIXES = [
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = (request.headers.get("host") ?? request.nextUrl.host).split(":")[0].toLowerCase();
+  if (
+    legacyWebHosts.has(host) &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !keepOnOriginalHost.test(pathname)
+  ) {
+    const target = new URL(request.url);
+    target.protocol = "https:";
+    target.hostname = "feredia.com";
+    target.port = "";
+    return NextResponse.redirect(target, 301);
+  }
 
   // 1. Infrastructure paths and static files (.svg, .png, .webp, .ico…)
   if (SKIP_PREFIXES.some((p) => pathname.startsWith(p)) || /\.[a-zA-Z0-9]+$/.test(pathname)) {
