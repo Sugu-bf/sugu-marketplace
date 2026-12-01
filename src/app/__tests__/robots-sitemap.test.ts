@@ -9,6 +9,25 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import robots from "../robots";
 import { comingSoonSitemapPaths } from "@/lib/coming-soon";
+import { proxySitemap } from "@/lib/seo/sitemap-proxy";
+
+it("serves the full catalogue as soon as Laravel recovers from a deployment", async () => {
+  vi.stubEnv("COMING_SOON_ENABLED", "false");
+  const xml = "<sitemapindex><sitemap><loc>https://feredia.com/sitemap/sitemap-products.xml</loc></sitemap></sitemapindex>";
+  const fetchSitemap = vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+    .mockResolvedValueOnce(new Response(xml));
+  try {
+    expect((await proxySitemap("sitemap.xml")).headers.get("Cache-Control")).toBe("no-store");
+    const restored = await proxySitemap("sitemap.xml");
+    expect(await restored.text()).toBe(xml);
+    expect(restored.headers.get("Cache-Control")).toContain("s-maxage=3600");
+    expect(fetchSitemap).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cache: "no-store" }));
+  } finally {
+    fetchSitemap.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
 
 /** Google's precedence: the longest matching pattern wins, Allow on a tie. */
 function isAllowed(path: string, allow: string[], disallow: string[]): boolean {

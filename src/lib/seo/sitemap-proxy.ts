@@ -36,17 +36,16 @@ function urlsetFrom(paths: readonly string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
 }
 
-function xmlResponse(xml: string, status = 200): Response {
+function xmlResponse(
+  xml: string,
+  status = 200,
+  cacheControl = status === 200 ? "public, s-maxage=3600, stale-while-revalidate=86400" : "no-store",
+): Response {
   return new Response(xml, {
     status,
     headers: {
       "Content-Type": "application/xml; charset=UTF-8",
-      // Never cache an error for an hour: a transient backend blip would keep
-      // Search Console looking at a 503 long after the backend recovered.
-      "Cache-Control":
-        status === 200
-          ? "public, s-maxage=3600, stale-while-revalidate=86400"
-          : "no-store",
+      "Cache-Control": cacheControl,
       "X-Content-Type-Options": "nosniff",
     },
   });
@@ -74,7 +73,9 @@ export async function proxySitemap(file: string): Promise<Response> {
       `${API_BASE_URL}/api/v1/public/seo/sitemaps/${encodeURIComponent(file)}`,
       {
         headers: { Accept: "application/xml" },
-        next: { revalidate: 3600 },
+        // The response below controls edge caching. A miss while Laravel is
+        // deploying must not prerender the fallback for an hour.
+        cache: "no-store",
       },
     );
 
@@ -87,7 +88,7 @@ export async function proxySitemap(file: string): Promise<Response> {
   }
 
   if (file === "sitemap.xml") {
-    return xmlResponse(urlsetFrom(fallbackPaths));
+    return xmlResponse(urlsetFrom(fallbackPaths), 200, "no-store");
   }
 
   return xmlResponse("<?xml version=\"1.0\" encoding=\"UTF-8\"?><error>Sitemap unavailable</error>", 503);
