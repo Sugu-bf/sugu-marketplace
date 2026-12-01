@@ -9,6 +9,7 @@ import FreshCategories from "@/components/FreshCategories";
 import PromotionalDeals from "@/components/PromotionalDeals";
 import ShopByBrands from "@/components/ShopByBrands";
 import DailyBestSales from "@/components/DailyBestSales";
+import { Container } from "@/components/ui/container";
 import {
   queryBannerSlides,
   queryHeroBanner,
@@ -103,10 +104,13 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hidden h1 for SEO — the visual header is in the hero section */}
-      <h1 className="sr-only">
-        Feredia — Votre marketplace en ligne
-      </h1>
+      <Container className="pt-5 sm:pt-6">
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">La place de marché Feredia</h1>
+        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-gray-600">
+          Sur Feredia, la place de marché de SCYENS SARL, vous pouvez commander auprès des boutiques
+          et suivre vos livraisons. La connexion avec Google vous permet de créer ou de retrouver votre compte acheteur.
+        </p>
+      </Container>
 
       {/* SECTION 1: Main Hero Banner */}
       {heroBanner && <HeroBanners heroBanner={heroBanner} />}
