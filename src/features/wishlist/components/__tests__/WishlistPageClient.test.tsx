@@ -49,7 +49,7 @@ const FAV_URL = (id: string) => `${API_BASE_URL}/api/v1/mobile/favorites/${id}`;
 // ─── Shared test data ─────────────────────────────────────────────────────────
 const ITEM_A = {
   product_id: "01HZ_PRODUCT_A",
-  name: "Téléphone Sugu Pro",
+  name: "Téléphone Feredia Partenaires",
   image_url: "https://cdn.sugu.pro/products/phone.jpg",
   price: 150000, // centimes → 1500 F
 };
@@ -131,7 +131,7 @@ describe("WishlistPageClient — unit", () => {
     });
     renderWithProviders(<WishlistPageClient />);
 
-    expect(screen.getByText("Téléphone Sugu Pro")).toBeInTheDocument();
+    expect(screen.getByText("Téléphone Feredia Partenaires")).toBeInTheDocument();
     expect(screen.getByText("Casque Bluetooth")).toBeInTheDocument();
   });
 
@@ -273,7 +273,7 @@ describe("WishlistPageClient — integration: toggle removes item from list", ()
 
     // Wait for initial list to load
     await waitFor(() =>
-      expect(screen.getByText("Téléphone Sugu Pro")).toBeInTheDocument(),
+      expect(screen.getByText("Téléphone Feredia Partenaires")).toBeInTheDocument(),
     );
     expect(wishlistCall).toBe(1);
 
@@ -283,7 +283,7 @@ describe("WishlistPageClient — integration: toggle removes item from list", ()
 
     // After mutation + invalidation: wishlist refetches and item disappears
     await waitFor(
-      () => expect(screen.queryByText("Téléphone Sugu Pro")).not.toBeInTheDocument(),
+      () => expect(screen.queryByText("Téléphone Feredia Partenaires")).not.toBeInTheDocument(),
       { timeout: 3000 },
     );
 

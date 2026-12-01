@@ -19,7 +19,7 @@ import { WishlistPageClient } from "@/features/wishlist/components/WishlistPageC
 
 export const metadata = createMetadata({
   title: "Liste de souhaits",
-  description: "Retrouvez tous vos produits favoris sur Sugu.",
+  description: "Retrouvez tous vos produits favoris sur Feredia.",
   path: "/account/wishlist",
   noIndex: true,
 });

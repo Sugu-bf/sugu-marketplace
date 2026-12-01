@@ -10,11 +10,10 @@ import { ComingSoon } from "@/components/ComingSoon";
  * chrome: ComingSoon has its own nav and footer.
  */
 export const metadata = createMetadata({
-  title: "SUGU — La plus grande marketplace africaine arrive",
+  title: "Feredia — La plus grande marketplace africaine arrive",
   description:
     "Quelque chose d'immense arrive. Découvrez des produits authentiques, une livraison rapide. Inscrivez-vous sur la liste VIP pour le lancement !",
   path: "/",
-  image: "https://cdn.sugu.pro/p/sugu_logo.png",
 });
 
 export default function ComingSoonPage() {

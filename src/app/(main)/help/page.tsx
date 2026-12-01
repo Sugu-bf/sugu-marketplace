@@ -9,7 +9,7 @@ import { faqPageJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 
 export const metadata = createMetadata({
   title: "Centre d'aide - FAQ",
-  description: "Trouvez des réponses à vos questions sur Sugu. FAQ, contact, support client.",
+  description: "Trouvez des réponses à vos questions sur Feredia. FAQ, contact, support client.",
   path: "/help",
 });
 
@@ -61,7 +61,7 @@ export default async function HelpCenterPage() {
             <div className="rounded-2xl bg-gradient-to-br from-primary to-primary-light p-6 text-white text-center">
               <Headphones size={32} className="mx-auto mb-3 opacity-80" />
               <p className="text-base font-bold">Besoin d&apos;aide ?</p>
-              <p className="text-sm opacity-80 mt-1">Écrivez à l&apos;équipe Sugu depuis le chat.</p>
+              <p className="text-sm opacity-80 mt-1">Écrivez à l&apos;équipe Feredia depuis le chat.</p>
               <Link
                 href="/support-chat"
                 className={cn(

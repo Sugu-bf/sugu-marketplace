@@ -50,7 +50,7 @@ export async function generateMetadata({
     title: `${data.category.name}${pageLabel}`,
     description:
       data.category.description ??
-      `Parcourez les produits de la catégorie ${data.category.name} sur Sugu. ${data.totalProducts} produits disponibles.`,
+      `Parcourez les produits de la catégorie ${data.category.name} sur Feredia. ${data.totalProducts} produits disponibles.`,
     path: canonicalPath,
     noIndex: hasFacetedFilters,
   });

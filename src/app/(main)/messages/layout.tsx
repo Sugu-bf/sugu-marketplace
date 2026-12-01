@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Messages",
-  description: "Consultez et gérez vos conversations avec les vendeurs sur Sugu.",
+  description: "Consultez et gérez vos conversations avec les vendeurs sur Feredia.",
 };
 
 /**

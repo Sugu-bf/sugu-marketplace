@@ -13,7 +13,7 @@
 
 import { SITE_URL } from "./constants";
 
-const OG_DEFAULT = `${SITE_URL}/og-default.png`;
+const OG_DEFAULT = `${SITE_URL}/feredia-apercu.png`;
 const CDN_HOSTS = ["cdn.sugu.pro", "api.mysugu.com"];
 
 /**

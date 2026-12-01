@@ -12,7 +12,7 @@ import Link from "next/link";
 export const metadata = createMetadata({
   title: "Suivre ma commande",
   description:
-    "Suivez l'état de votre commande en temps réel sur Sugu. Livraison rapide et suivi détaillé.",
+    "Suivez l'état de votre commande en temps réel sur Feredia. Livraison rapide et suivi détaillé.",
   path: "/track-order",
   noIndex: true,
 });

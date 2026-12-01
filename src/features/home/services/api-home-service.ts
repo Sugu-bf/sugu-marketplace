@@ -162,7 +162,7 @@ function apiDailyBestSellToProduct(p: ApiDailyBestSellItem): DailyBestSaleProduc
     originalPrice: compareAt ?? price,
     rating: p.rating?.avg ?? 0,
     reviews: p.rating?.count ?? 0,
-    store: p.store?.name ?? "Sugu Store",
+    store: p.store?.name ?? "Boutique",
     soldCount: p.sold_qty ?? 0,
     totalStock: p.total_qty ?? 0,
     promoPercent: p.discount_percent ?? undefined,

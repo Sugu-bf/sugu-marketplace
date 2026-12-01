@@ -41,7 +41,7 @@ export function ShareGroupBuy({ group, shareRef, className }: ShareGroupBuyProps
 
   const shareNatively = async () => {
     try {
-      await navigator.share({ title: "Achat groupé sur Sugu", text, url: link });
+      await navigator.share({ title: "Achat groupé sur Feredia", text, url: link });
     } catch {
       // Closed by the person: nothing to do.
     }

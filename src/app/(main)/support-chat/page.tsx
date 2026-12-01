@@ -8,7 +8,7 @@ import { Headphones, BookOpen } from "lucide-react";
 
 export const metadata = createMetadata({
   title: "Chat Support",
-  description: "Écrivez à l'équipe support Sugu depuis le chat.",
+  description: "Écrivez à l'équipe support Feredia depuis le chat.",
   path: "/support-chat",
   noIndex: true,
 });
@@ -30,7 +30,7 @@ export default function SupportChatPage() {
           Chat support
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Écrivez à l&apos;équipe Sugu depuis cette page.
+          Écrivez à l&apos;équipe Feredia depuis cette page.
         </p>
       </Container>
 
@@ -47,7 +47,7 @@ export default function SupportChatPage() {
                 Démarrez une conversation
               </h2>
               <p className="text-sm text-muted-foreground text-center mt-2 max-w-md mx-auto">
-                Ouvrez le chat pour écrire à un agent Sugu. Votre conversation reste ici tant qu&apos;elle est ouverte.
+                Ouvrez le chat pour écrire à un agent Feredia. Votre conversation reste ici tant qu&apos;elle est ouverte.
               </p>
               <div className="mt-5 flex flex-col items-center gap-2">
                 <OpenSupportChatButton />

@@ -40,7 +40,7 @@ const ALLOWED_EXACT = [
 /** Subtrees reachable while the wall is up (editorial content only). */
 const ALLOWED_PREFIXES = ["/blog/", "/pages/"] as const;
 
-/** Reachable, but canonicalised to pro.sugu.pro: never listed in a sitemap. */
+/** Reachable, but canonicalised to pro.feredia.com: never listed in a sitemap. */
 const CANONICAL_ELSEWHERE: readonly string[] = ["/vendeurs", "/agences-de-livraison", "/coursiers"];
 
 export function isComingSoon(): boolean {

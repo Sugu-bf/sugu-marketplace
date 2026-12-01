@@ -169,5 +169,5 @@ export function shareTextOf(group: Pick<GroupBuySummary, "product" | "current_un
   const best = group.best_unit_price < group.base_unit_price
     ? ` Jusqu’à ${formatCentimes(group.best_unit_price)} au lieu de ${formatCentimes(group.base_unit_price)}.`
     : "";
-  return `Rejoins mon achat groupé sur Sugu : ${name}.${best} Plus on est nombreux, moins on paie.`;
+  return `Rejoins mon achat groupé sur Feredia : ${name}.${best} Plus on est nombreux, moins on paie.`;
 }

@@ -31,8 +31,8 @@ export async function generateMetadata({
   return createMetadata({
     title: q ? `Résultats pour "${q}"` : "Recherche",
     description: q
-      ? `Trouvez ${q} parmi des milliers de produits sur Sugu. Prix, avis et livraison rapide.`
-      : "Recherchez parmi des milliers de produits sur Sugu. Fruits, légumes, électronique, vêtements et plus encore.",
+      ? `Trouvez ${q} parmi des milliers de produits sur Feredia. Prix, avis et livraison rapide.`
+      : "Recherchez parmi des milliers de produits sur Feredia. Fruits, légumes, électronique, vêtements et plus encore.",
     path: "/search",
     // Internal search result URLs create effectively unlimited query/filter
     // combinations. Product and category pages are the canonical index targets.
@@ -88,7 +88,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <p className="mt-1.5 text-sm text-muted-foreground">
           {searchData.pagination.total} produit
           {searchData.pagination.total !== 1 ? "s" : ""} trouvé
-          {searchData.pagination.total !== 1 ? "s" : ""} sur Sugu
+          {searchData.pagination.total !== 1 ? "s" : ""} sur Feredia
         </p>
       </div>
 

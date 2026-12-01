@@ -18,7 +18,7 @@ export default function StoresHeroBanner() {
               Nos boutiques
             </h1>
             <p className="mt-1 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              Découvrez les vendeurs présents sur la marketplace Sugu.
+              Découvrez les vendeurs présents sur la marketplace Feredia.
             </p>
           </div>
         </div>

@@ -119,7 +119,7 @@ export async function generateMetadata({
   return createMetadata({
     title: page > 1 && !hasSearchOrFilter ? `Blog — Page ${page}` : "Blog",
     description:
-      "Découvrez les derniers articles, conseils et actualités de l’écosystème Sugu.",
+      "Découvrez les derniers articles, conseils et actualités de l’écosystème Feredia.",
     path: page > 1 && !hasSearchOrFilter ? `/blog?page=${page}` : "/blog",
     noIndex: hasSearchOrFilter,
     type: "website",
@@ -180,7 +180,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                 Notre blog
               </h1>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                Conseils, actualités et découvertes pour vos achats sur Sugu.
+                Conseils, actualités et découvertes pour vos achats sur Feredia.
               </p>
             </div>
             <span className="inline-flex items-center rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground self-start sm:self-center">

@@ -123,7 +123,7 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
                 </div>
                 <span className="text-xs text-foreground/60">
                   {strike.voided
-                    ? "Annulé par Sugu"
+                    ? "Annulé par Feredia"
                     : strike.counts_until
                       ? `Compte jusqu’au ${formatDay(strike.counts_until, TZ)}`
                       : null}

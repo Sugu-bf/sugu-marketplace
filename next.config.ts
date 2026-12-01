@@ -85,6 +85,11 @@ const nextConfig: NextConfig = {
         source,
         headers: privateNoIndexHeaders,
       })),
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "zk47m\\.(?:feredia\\.com|sugu\\.pro)" }],
+        headers: privateNoIndexHeaders,
+      },
     ];
   },
 
@@ -108,6 +113,8 @@ const nextConfig: NextConfig = {
         hostname: "api.mysugu.com",
         pathname: "/**",
       },
+      { protocol: "https", hostname: "api.myferedia.com", pathname: "/**" },
+      { protocol: "https", hostname: "api-zk47m.myferedia.com", pathname: "/**" },
     ],
     // AVIF needs next >= 16.4.3: earlier optimizers carry a remote code
     // execution advisory on that encoder path (audit P0-4).

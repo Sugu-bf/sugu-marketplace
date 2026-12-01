@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const LOGO_URL = "https://cdn.sugu.pro/p/logo-sugu.avif";
+const LOGO_URL = "/icon.svg";
 
 /**
  * Auth layout — clean, full-screen for login/onboarding.
@@ -27,7 +27,7 @@ export default function AuthLayout({
           <div className="relative h-24 w-48 mb-8">
             <Image
               src={LOGO_URL}
-              alt="Sugu"
+              alt="Feredia"
               fill
               className="object-contain drop-shadow-lg"
               sizes="192px"
@@ -35,7 +35,7 @@ export default function AuthLayout({
             />
           </div>
           <h2 className="text-3xl font-black tracking-tight text-center">
-            Bienvenue sur Sugu
+            Bienvenue sur Feredia
           </h2>
           <p className="mt-4 max-w-sm text-center text-white/70 text-sm leading-relaxed">
             La plus grande plateforme de vente en ligne. Découvrez des milliers
@@ -50,7 +50,7 @@ export default function AuthLayout({
         <div className="mb-8 lg:hidden">
           <Image
             src={LOGO_URL}
-            alt="Sugu"
+            alt="Feredia"
             width={140}
             height={56}
             className="object-contain"

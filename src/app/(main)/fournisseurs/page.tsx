@@ -14,7 +14,7 @@ import SuppliersPageClient from "./SuppliersPageClient";
 export const metadata = createMetadata({
   title: "Nos Fournisseurs",
   description:
-    "Découvrez les grossistes et fabricants présents sur SUGU, en Afrique de l'Ouest.",
+    "Découvrez les grossistes et fabricants présents sur Feredia, en Afrique de l'Ouest.",
   path: "/fournisseurs",
 });
 

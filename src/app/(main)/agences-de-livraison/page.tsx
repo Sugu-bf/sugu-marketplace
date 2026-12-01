@@ -8,6 +8,6 @@ export const metadata = createMetadata({
   title: "Agences de livraison partenaires",
   description: content.description,
   path: content.path,
-  canonicalUrl: "https://pro.sugu.pro/agences-de-livraison",
+  canonicalUrl: "https://pro.feredia.com/agences-de-livraison",
 });
 export default function DeliveryAgenciesPage() { return <EcosystemPage content={content} />; }

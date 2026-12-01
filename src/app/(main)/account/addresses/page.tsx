@@ -3,7 +3,7 @@ import { Breadcrumb } from "@/components/ui";
 import { queryAddresses } from "@/features/account";
 import { AddressListClient } from "@/features/account/components/AddressListClient";
 
-export const metadata = createMetadata({ title: "Mes Adresses", description: "Gérez vos adresses de livraison sur Sugu.", path: "/account/addresses", noIndex: true });
+export const metadata = createMetadata({ title: "Mes Adresses", description: "Gérez vos adresses de livraison sur Feredia.", path: "/account/addresses", noIndex: true });
 
 export default async function AddressesPage() {
   const addresses = await queryAddresses();

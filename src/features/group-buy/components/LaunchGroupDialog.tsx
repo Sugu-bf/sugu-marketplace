@@ -161,7 +161,7 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
               selected={visibility === "public"}
               onSelect={() => setVisibility("public")}
               icon={<Globe size={18} />}
-              title="Tout Sugu"
+              title="Tout Feredia"
               text="Visible dans les achats groupés : il se remplit plus vite."
             />
             <Choice

@@ -45,7 +45,7 @@ export function EcosystemPage({ content }: { content: EcosystemPageContent }) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Sugu", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 1, name: "Feredia", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: content.eyebrow, item: url },
         ],
       },
@@ -76,7 +76,7 @@ export function EcosystemPage({ content }: { content: EcosystemPageContent }) {
           <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
             <div>
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-emerald-700">Pourquoi cette page existe</p>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Un accès clair à la bonne solution Sugu.</h2>
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Un accès clair à la bonne solution Feredia.</h2>
               <p className="mt-6 text-base leading-8 text-muted-foreground sm:text-lg">{content.intro}</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -95,7 +95,7 @@ export function EcosystemPage({ content }: { content: EcosystemPageContent }) {
       <section className="bg-slate-950 text-white">
         <Container className="flex flex-col gap-8 py-14 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-orange-300">Écosystème Sugu</p>
+            <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-orange-300">Écosystème Feredia</p>
             <h2 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight">Marketplace, opérations professionnelles et paiement restent reliés.</h2>
           </div>
           <ActionLink action={content.cta} primary />

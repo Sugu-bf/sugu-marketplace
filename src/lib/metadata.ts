@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SEO, SITE_NAME, SITE_URL } from "./constants";
+import { IS_STAGING, SEO, SITE_NAME, SITE_URL } from "./constants";
 
 interface PageMetadataOptions {
   title: string;
@@ -9,7 +9,7 @@ interface PageMetadataOptions {
   noIndex?: boolean;
   /**
    * Absolute canonical URL, for pages whose indexable version lives on another
-   * Sugu domain (e.g. /vendeurs is canonicalised to pro.sugu.pro).
+   * Sugu domain (e.g. /vendeurs is canonicalised to pro.feredia.com).
    * Ignored when `noIndex` is set — the two directives contradict each other.
    */
   canonicalUrl?: string;
@@ -42,7 +42,7 @@ export function createMetadata({
   type,
 }: PageMetadataOptions): Metadata {
   const url = `${SITE_URL}${path}`;
-  const ogImage = image ?? `${SITE_URL}/og-default.png`;
+  const ogImage = image ?? `${SITE_URL}/feredia-apercu.png`;
   const fullTitle = `${title} | ${SITE_NAME}`;
 
   return {
@@ -73,6 +73,6 @@ export function createMetadata({
     // Always `follow`: /search and faceted category pages are noindex but they
     // are also the biggest internal link hubs into the product catalogue —
     // nofollow there would cut off product discovery.
-    robots: { index: !noIndex, follow: true },
+    robots: { index: !IS_STAGING && !noIndex, follow: !IS_STAGING },
   };
 }

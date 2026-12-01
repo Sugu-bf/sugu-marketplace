@@ -105,7 +105,7 @@ export default async function HomePage() {
     <>
       {/* Hidden h1 for SEO — the visual header is in the hero section */}
       <h1 className="sr-only">
-        Sugu — Votre marketplace en ligne
+        Feredia — Votre marketplace en ligne
       </h1>
 
       {/* SECTION 1: Main Hero Banner */}

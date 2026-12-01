@@ -99,7 +99,7 @@ describe("mapApiProductToProduct", () => {
     },
     rating: { avg: 4.5, count: 128, distribution: [2, 5, 10, 30, 81] },
     seo: {
-      title: "Tomates Bio | Sugu",
+      title: "Tomates Bio | Feredia",
       description: "Tomates bio locales",
       canonical: "/product/tomates-bio",
     },

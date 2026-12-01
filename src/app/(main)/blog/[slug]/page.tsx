@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
 import { SITE_URL, SEO } from "@/lib/constants";
-import { safeJsonLd } from "@/lib/seo/structured-data";
+import { publisherJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
 import { Container, Breadcrumb } from "@/components/ui";
@@ -298,11 +298,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               : undefined,
             image: post.cover?.url || post.seo.og_image_url,
             url: `${SITE_URL}/blog/${post.slug}`,
-            publisher: {
-              "@type": "Organization",
-              name: "Sugu",
-              url: SITE_URL,
-            },
+            publisher: publisherJsonLd(),
           }),
         }}
       />

@@ -135,10 +135,10 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
           {/* Right image — hidden on mobile */}
           <div className="relative hidden sm:block w-full md:w-[320px] lg:w-[400px] h-[220px] md:h-auto flex-shrink-0 sm:rounded-b-2xl md:rounded-none md:rounded-r-2xl overflow-hidden isolate">
             <Image
-              src="https://cdn.sugu.pro/p/newsletter.png"
-              alt="Panier de courses"
+              src="https://cdn.feredia.com/p/newsletter-feredia.webp"
+              alt="La boutique Feredia sur un téléphone entouré d’accessoires"
               fill
-              className="object-cover object-center"
+              className="object-contain object-center md:object-cover"
               sizes="(max-width: 768px) 100vw, 400px"
             />
           </div>

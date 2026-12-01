@@ -48,7 +48,7 @@ function getRoleBadge(conversation: Conversation): string | null {
       return "Agence de livraison";
     case "admin":
     case "support":
-      return "Support Sugu";
+      return "Support Feredia";
     case "courier":
     case "driver":
       return "Livreur";

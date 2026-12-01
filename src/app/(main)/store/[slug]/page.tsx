@@ -35,7 +35,7 @@ export async function generateMetadata({
       title: data.vendor.name,
       description:
         data.vendor.description.slice(0, 160) ||
-        `Découvrez la boutique ${data.vendor.name} sur Sugu.`,
+        `Découvrez la boutique ${data.vendor.name} sur Feredia.`,
       path: `/store/${slug}`,
     });
   } catch (error) {
@@ -43,7 +43,7 @@ export async function generateMetadata({
     if (!(error instanceof ApiError && error.status === 404)) throw error;
     return createMetadata({
       title: "Boutique introuvable",
-      description: "La boutique demandée n'existe pas sur Sugu.",
+      description: "La boutique demandée n'existe pas sur Feredia.",
       path: `/store/${slug}`,
       noIndex: true,
     });

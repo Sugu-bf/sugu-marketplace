@@ -4,7 +4,7 @@ import { ForgotPasswordPageClient } from "@/features/auth/components/ForgotPassw
 export const metadata = createMetadata({
   title: "Mot de passe oublié",
   description:
-    "Réinitialisez votre mot de passe Sugu par email.",
+    "Réinitialisez votre mot de passe Feredia par email.",
   path: "/forgot-password",
   noIndex: true,
 });

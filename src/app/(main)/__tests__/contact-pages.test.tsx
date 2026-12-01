@@ -69,7 +69,7 @@ describe("policy pages", () => {
 });
 
 describe("structured data", () => {
-  it("publishes no phone number for Sugu", () => {
+  it("publishes no phone number for Feredia", () => {
     const contactPoint = organizationJsonLd().contactPoint as Record<string, unknown>;
 
     expect(contactPoint).not.toHaveProperty("telephone");

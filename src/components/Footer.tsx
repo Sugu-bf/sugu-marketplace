@@ -155,12 +155,12 @@ export default function Footer() {
             {/* Logo */}
             <div className="flex items-center gap-2 mb-4">
               <span className="text-lg font-extrabold text-gray-900 tracking-tight">
-                Sugu
+                Feredia
               </span>
             </div>
 
             <p className="text-sm text-gray-500 leading-relaxed mb-5 max-w-[280px]">
-              Sugu est la plus grande plateforme de vente en ligne en Afrique
+              Feredia est la plus grande plateforme de vente en ligne en Afrique
             </p>
 
             {/* Contact info */}
@@ -205,7 +205,7 @@ export default function Footer() {
         <div className="mx-auto max-w-[1400px] px-4 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Left — copyright */}
           <p className="text-xs text-gray-400 text-center sm:text-left">
-            Sugu © 2026. Tous droits réservés
+            Feredia est éditée par SCYENS SARL. © 2026 SCYENS SARL.
             {META_PIXEL_ID && (
               <>
                 {" · "}

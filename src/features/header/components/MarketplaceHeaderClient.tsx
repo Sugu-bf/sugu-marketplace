@@ -228,12 +228,12 @@ export default function MarketplaceHeaderClient({
           <Link
             href="/"
             className="flex items-center gap-2 group flex-shrink-0"
-            aria-label="Sugu — Accueil"
+            aria-label="Feredia — Accueil"
           >
-            <div className="relative h-10 w-10 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-110 bg-white/10 p-0.5">
+            <div className="relative h-10 w-10 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-110 bg-white p-0.5">
               <Image
-                src="https://cdn.sugu.pro/p/logo-sugu.png"
-                alt="Logo Sugu"
+                src="/icon.svg"
+                alt="Logo Feredia"
                 fill
                 className="object-contain"
                 priority
@@ -241,6 +241,7 @@ export default function MarketplaceHeaderClient({
                 unoptimized
               />
             </div>
+            <span className="hidden text-lg font-bold text-white sm:inline">Feredia</span>
           </Link>
 
           {/* Burger + "Toutes les catégories" (Desktop) */}
@@ -443,7 +444,7 @@ export default function MarketplaceHeaderClient({
           ref={mobileSearchRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Rechercher sur Sugu"
+          aria-label="Rechercher sur Feredia"
           className="fixed inset-0 z-[100] flex flex-col bg-white md:hidden"
         >
           {/* Dark top bar */}

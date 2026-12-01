@@ -8,6 +8,6 @@ export const metadata = createMetadata({
   title: "Devenir coursier partenaire",
   description: content.description,
   path: content.path,
-  canonicalUrl: "https://pro.sugu.pro/coursiers",
+  canonicalUrl: "https://pro.feredia.com/coursiers",
 });
 export default function CouriersPage() { return <EcosystemPage content={content} />; }

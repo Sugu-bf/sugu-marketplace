@@ -393,7 +393,7 @@ export default function SearchPageClient({
         tabIndex={-1}
         rel="nofollow"
       >
-        Catalogue complet des produits Sugu
+        Catalogue complet des produits Feredia
       </a>
 
       {/* ─── Suggestion Chips ─────────────────────────────────── */}

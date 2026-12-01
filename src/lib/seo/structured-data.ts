@@ -5,7 +5,7 @@
  * Used via <script type="application/ld+json"> in pages.
  */
 
-import { SITE_NAME, SITE_URL, CONTACT } from "@/lib/constants";
+import { SITE_NAME, SITE_URL, CONTACT, PUBLISHER } from "@/lib/constants";
 
 // ─── Organization (site-wide) ────────────────────────────────
 
@@ -16,13 +16,11 @@ export function organizationJsonLd() {
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    // Same asset the other Sugu properties declare for this @id. public/logo.png
-    // is a JPEG with a checkerboard baked in — it must not be the brand logo
-    // Google shows in a knowledge panel.
     logo: {
       "@type": "ImageObject",
-      url: "https://cdn.sugu.pro/p/sugu_logo.png",
+      url: `${SITE_URL}/icon.svg`,
     },
+    parentOrganization: publisherJsonLd(),
     contactPoint: {
       "@type": "ContactPoint",
       email: CONTACT.email,
@@ -40,16 +38,25 @@ export function organizationJsonLd() {
 
 // ─── WebSite (site name and publisher identity) ──────────────
 
+export function publisherJsonLd() {
+  return {
+    "@type": "Organization",
+    "@id": `${PUBLISHER.url}#organization`,
+    name: PUBLISHER.name,
+    url: PUBLISHER.url,
+  };
+}
+
 export function webSiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
-    alternateName: ["SUGU", "sugu.pro"],
+    alternateName: "feredia.com",
     url: SITE_URL,
     inLanguage: "fr-BF",
-    publisher: { "@id": `${SITE_URL}/#organization` },
+    publisher: publisherJsonLd(),
   };
 }
 
@@ -147,11 +154,7 @@ export function articleJsonLd(article: ArticleJsonLdInput) {
       ? { "@type": "Person", name: article.author }
       : undefined,
     image: article.image,
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
+    publisher: publisherJsonLd(),
   };
 }
 

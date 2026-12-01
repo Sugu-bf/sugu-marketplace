@@ -12,7 +12,7 @@ import { Eye, Package, CreditCard, Truck, CheckCircle2, Banknote, ChevronLeft, C
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = createMetadata({ title: "Mes Commandes", description: "Consultez l'historique de vos commandes sur Sugu.", path: "/account/orders", noIndex: true });
+export const metadata = createMetadata({ title: "Mes Commandes", description: "Consultez l'historique de vos commandes sur Feredia.", path: "/account/orders", noIndex: true });
 
 // COD Mixte step labels for the orders list
 const COD_STEP_LABELS: Record<string, string> = {

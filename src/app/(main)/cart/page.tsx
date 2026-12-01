@@ -9,7 +9,7 @@ import { CartSuggestions } from "@/features/cart/components/CartSuggestions";
 
 export const metadata = createMetadata({
   title: "Mon Panier",
-  description: "Consultez et gérez votre panier d'achat sur Sugu. Livraison rapide et paiement sécurisé.",
+  description: "Consultez et gérez votre panier d'achat sur Feredia. Livraison rapide et paiement sécurisé.",
   path: "/cart",
   noIndex: true,
 });

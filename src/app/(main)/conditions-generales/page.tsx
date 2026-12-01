@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Scale, ShoppingCart, Truck, Shield, AlertTriangle, Ban, CreditCard, MessageSquare, FileText, Gavel, Globe, Clock, UserCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Conditions Générales d'Utilisation — Sugu",
+  title: "Conditions Générales d'Utilisation — Feredia",
   description:
-    "Conditions générales d'utilisation et de vente de la marketplace Sugu. Règles applicables aux acheteurs, vendeurs, agences de livraison et coursiers dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+    "Conditions générales d'utilisation et de vente de la marketplace Feredia. Règles applicables aux acheteurs, vendeurs, agences de livraison et coursiers dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
   alternates: { canonical: "/conditions-generales" },
   openGraph: {
-    title: "Conditions Générales d'Utilisation — Sugu",
+    title: "Conditions Générales d'Utilisation — Feredia",
     description:
-      "CGU et CGV de la marketplace Sugu — droits et obligations de chaque partie prenante.",
+      "CGU et CGV de la marketplace Feredia — droits et obligations de chaque partie prenante.",
     type: "article",
   },
 };
@@ -89,7 +89,7 @@ export default function TermsPage() {
             Conditions Générales
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Conditions d&apos;utilisation et de vente de la marketplace Sugu.
+            Conditions d&apos;utilisation et de vente de la marketplace Feredia.
             En utilisant nos services, vous acceptez les présentes conditions.
           </p>
         </div>
@@ -123,17 +123,16 @@ export default function TermsPage() {
           <Section icon={FileText} title="Objet et champ d'application" id="objet">
             <p>
               Les présentes Conditions Générales d&apos;Utilisation et de Vente (ci-après « CGU/CGV »)
-              régissent l&apos;accès et l&apos;utilisation de la plateforme <strong>Sugu</strong> (site web{" "}
-              <a href="https://sugu.pro" className="text-[#F15412] hover:underline">sugu.pro</a>{" "}
-              et application mobile), éditée par <strong>SUGU SARL</strong>, société de droit burkinabè
-              dont le siège social est établi à Ouagadougou. Sugu déploie ses services dans les 8 pays
+              régissent l&apos;accès et l&apos;utilisation de la plateforme <strong>Feredia</strong> (site web{" "}
+              <a href="https://feredia.com" className="text-[#F15412] hover:underline">feredia.com</a>{" "}
+              et application mobile), éditée par <strong>SCYENS SARL</strong>. Feredia déploie ses services dans les 8 pays
               de la zone <strong>UEMOA</strong>, regroupant les États membres de
               l&apos;<strong>Alliance des États du Sahel (AES)</strong> — Burkina Faso, Mali, Niger —
               et les États de l&apos;Afrique de l&apos;Ouest restés membres de la
               <strong> CEDEAO</strong> — Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo.
             </p>
             <p>
-              Sugu est une marketplace, c&apos;est-à-dire un intermédiaire technique mettant en relation
+              Feredia est une marketplace, c&apos;est-à-dire un intermédiaire technique mettant en relation
               des vendeurs professionnels et des acheteurs, conformément à l&apos;<strong>Acte
               Uniforme OHADA</strong> relatif au Droit Commercial Général (commun aux 8 pays), aux
               <strong> lois nationales</strong> sur les transactions électroniques en vigueur dans chaque
@@ -143,7 +142,7 @@ export default function TermsPage() {
               {" "}et appelées à évoluer dans le cadre du droit dérivé <strong>AES</strong> émergent.
             </p>
             <p>
-              L&apos;utilisation des services Sugu implique l&apos;acceptation pleine et entière des présentes CGU/CGV.
+              L&apos;utilisation des services Feredia implique l&apos;acceptation pleine et entière des présentes CGU/CGV.
               En cas de désaccord, l&apos;utilisateur doit cesser immédiatement d&apos;utiliser la plateforme.
             </p>
           </Section>
@@ -159,9 +158,9 @@ export default function TermsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-2.5 pr-4 font-medium">Plateforme</td><td className="py-2.5">Le site web sugu.pro et l&apos;application mobile Sugu</td></tr>
+                  <tr><td className="py-2.5 pr-4 font-medium">Plateforme</td><td className="py-2.5">Le site web feredia.com et l&apos;application mobile Feredia</td></tr>
                   <tr><td className="py-2.5 pr-4 font-medium">Acheteur / Client</td><td className="py-2.5">Toute personne physique inscrite effectuant un achat</td></tr>
-                  <tr><td className="py-2.5 pr-4 font-medium">Vendeur</td><td className="py-2.5">Personne physique ou morale proposant des produits à la vente via Sugu</td></tr>
+                  <tr><td className="py-2.5 pr-4 font-medium">Vendeur</td><td className="py-2.5">Personne physique ou morale proposant des produits à la vente via Feredia</td></tr>
                   <tr><td className="py-2.5 pr-4 font-medium">Store</td><td className="py-2.5">Boutique virtuelle du vendeur sur la plateforme</td></tr>
                   <tr><td className="py-2.5 pr-4 font-medium">Agence</td><td className="py-2.5">Société de livraison partenaire gérant les coursiers</td></tr>
                   <tr><td className="py-2.5 pr-4 font-medium">Coursier</td><td className="py-2.5">Personne physique effectuant la livraison pour le compte d&apos;une agence</td></tr>
@@ -198,12 +197,12 @@ export default function TermsPage() {
               <p>
                 L&apos;utilisateur est seul responsable de la confidentialité de ses identifiants. Toute activité
                 réalisée sous son compte est présumée effectuée par lui. En cas d&apos;utilisation non autorisée,
-                il doit immédiatement en informer Sugu à <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a>.
+                il doit immédiatement en informer Feredia à <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a>.
               </p>
             </Sub>
             <Sub title="3.4 Vérification d'identité">
               <p>
-                Sugu se réserve le droit de demander des justificatifs d&apos;identité et/ou d&apos;activité
+                Feredia se réserve le droit de demander des justificatifs d&apos;identité et/ou d&apos;activité
                 commerciale à tout moment, conformément aux obligations de vigilance.
                 Le refus de fournir ces documents peut entraîner la suspension du compte.
               </p>
@@ -214,18 +213,18 @@ export default function TermsPage() {
           <Section icon={Globe} title="Fonctionnement de la marketplace" id="marketplace">
             <Sub title="4.1 Rôle d'intermédiaire">
               <p>
-                Sugu agit en qualité d&apos;hébergeur et d&apos;intermédiaire technique au sens des
+                Feredia agit en qualité d&apos;hébergeur et d&apos;intermédiaire technique au sens des
                 lois nationales sur les transactions électroniques applicables dans chaque pays
                 d&apos;intervention, qu&apos;elles relèvent du cadre <strong>CEDEAO</strong> (Acte
                 Additionnel A/SA.2/01/10), du cadre <strong>AES</strong> (en cours d&apos;élaboration,
-                lois nationales en vigueur) ou des Actes Uniformes <strong>OHADA</strong>. Sugu n&apos;est
+                lois nationales en vigueur) ou des Actes Uniformes <strong>OHADA</strong>. Feredia n&apos;est
                 <strong> ni vendeur ni acheteur</strong> des produits proposés. Le contrat de vente
                 est conclu directement entre l&apos;acheteur et le vendeur.
               </p>
             </Sub>
             <Sub title="4.2 Commission">
               <p>
-                Sugu perçoit une commission sur chaque vente réalisée. Le taux est communiqué au vendeur
+                Feredia perçoit une commission sur chaque vente réalisée. Le taux est communiqué au vendeur
                 lors de son inscription et peut être révisé avec un préavis de <strong>30 jours</strong>.
                 Les frais de livraison sont facturés séparément.
               </p>
@@ -233,7 +232,7 @@ export default function TermsPage() {
             <Sub title="4.3 Catalogue produits">
               <p>
                 Les vendeurs sont seuls responsables du contenu de leurs fiches produits (description,
-                photos, prix, stock). Sugu se réserve le droit de retirer tout produit contrevenant
+                photos, prix, stock). Feredia se réserve le droit de retirer tout produit contrevenant
                 aux présentes CGU ou à la législation en vigueur.
               </p>
             </Sub>
@@ -265,9 +264,9 @@ export default function TermsPage() {
             <Sub title="5.4 Annulation">
               <p>
                 L&apos;acheteur ne peut pas annuler lui-même une commande depuis la plateforme. Toute
-                demande d&apos;annulation est adressée au support de Sugu à{" "}
+                demande d&apos;annulation est adressée au support de Feredia à{" "}
                 <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a>,
-                en indiquant le numéro de la commande ; Sugu l&apos;examine au regard de l&apos;état de la commande.
+                en indiquant le numéro de la commande ; Feredia l&apos;examine au regard de l&apos;état de la commande.
                 Le vendeur peut annuler avant l&apos;expédition (statut « processing » max). Les annulations
                 abusives répétées impactent le score de fiabilité de l&apos;acteur concerné.
               </p>
@@ -286,7 +285,7 @@ export default function TermsPage() {
             </Sub>
             <Sub title="6.2 Modes de paiement">
               <p>
-                Sugu propose le paiement par <strong>Cash-on-Delivery (COD)</strong> — paiement en espèces
+                Feredia propose le paiement par <strong>Cash-on-Delivery (COD)</strong> — paiement en espèces
                 au coursier à la livraison — et par <strong>Mobile Money</strong> selon la disponibilité
                 dans le pays de l&apos;acheteur : Orange Money, Moov Money, MTN MoMo, Wave, Free Money,
                 Wizall, ainsi que les autres opérateurs agréés par la BCEAO.
@@ -296,7 +295,7 @@ export default function TermsPage() {
               <p>
                 Les vendeurs sont responsables de leurs obligations fiscales propres dans leur pays de
                 résidence (déclarations auprès de la DGI/DGID nationale, TVA, impôts sur les bénéfices).
-                Sugu émet un relevé mensuel des commissions perçues. Les obligations de facturation
+                Feredia émet un relevé mensuel des commissions perçues. Les obligations de facturation
                 électronique sont respectées conformément aux <strong>Actes Uniformes OHADA</strong>{" "}
                 (communs aux 8 pays) et aux réglementations fiscales nationales applicables — qu&apos;elles
                 relèvent du cadre AES (BF, ML, NE) ou CEDEAO (BJ, CI, GW, SN, TG).
@@ -309,7 +308,7 @@ export default function TermsPage() {
             <Sub title="7.1 Délais de livraison">
               <p>
                 Les délais de livraison sont indicatifs et dépendent de la zone géographique,
-                de la disponibilité des coursiers et des conditions extérieures. Sugu ne peut être
+                de la disponibilité des coursiers et des conditions extérieures. Feredia ne peut être
                 tenu responsable des retards sauf en cas de faute avérée.
               </p>
             </Sub>
@@ -349,7 +348,7 @@ export default function TermsPage() {
                 La saisie correcte du code de livraison par le coursier constitue la preuve de remise
                 du colis. Cette vérification déclenche le passage du statut de commande à « Livré »
                 et ouvre une période de garantie d&apos;au moins 72 heures, au terme de laquelle le wallet du
-                vendeur est crédité (après déduction de la commission Sugu).
+                vendeur est crédité (après déduction de la commission Feredia).
               </p>
             </Sub>
           </Section>
@@ -361,7 +360,7 @@ export default function TermsPage() {
                 Le wallet du vendeur est crédité <strong>à partir de 72 heures après la confirmation de livraison</strong>{" "}
                 (code de livraison vérifié). Pendant cette période de garantie, le montant de la vente
                 n&apos;est pas encore dans le wallet et ne peut pas être retiré.
-                Le montant crédité correspond au prix de vente <strong>moins la commission Sugu</strong> et
+                Le montant crédité correspond au prix de vente <strong>moins la commission Feredia</strong> et
                 les éventuels frais de livraison pris en charge.
               </p>
             </Sub>
@@ -376,7 +375,7 @@ export default function TermsPage() {
                 <li>Délai de traitement : <strong>24 à 48 heures ouvrées</strong></li>
                 <li>
                   Le compte de versement (mobile money ou bancaire) doit avoir été{" "}
-                  <strong>vérifié par Sugu</strong> avant tout retrait ; le modifier demande une nouvelle vérification
+                  <strong>vérifié par Feredia</strong> avant tout retrait ; le modifier demande une nouvelle vérification
                 </li>
                 <li>Le montant demandé est réservé dès la demande et restitué si elle est refusée</li>
               </ul>
@@ -384,7 +383,7 @@ export default function TermsPage() {
             <Sub title="8.3 Sécurité financière">
               <p>
                 Toutes les opérations sur le wallet sont enregistrées dans un journal d&apos;audit immuable.
-                En cas de suspicion de fraude ou de litige, Sugu se réserve le droit de geler temporairement
+                En cas de suspicion de fraude ou de litige, Feredia se réserve le droit de geler temporairement
                 le wallet le temps de l&apos;investigation.
               </p>
             </Sub>
@@ -395,7 +394,7 @@ export default function TermsPage() {
             <Sub title="9.1 Réclamations">
               <p>
                 En cas de problème avec une commande (produit non conforme, endommagé, manquant),
-                l&apos;acheteur adresse sa réclamation au support de Sugu à{" "}
+                l&apos;acheteur adresse sa réclamation au support de Feredia à{" "}
                 <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a>,
                 en indiquant le numéro de la commande et, si possible, des photos du problème.
                 Aucun litige ne peut être ouvert directement depuis l&apos;espace client.
@@ -407,7 +406,7 @@ export default function TermsPage() {
             </Sub>
             <Sub title="9.2 Médiation">
               <p>
-                Sugu intervient en qualité de médiateur entre l&apos;acheteur et le vendeur. L&apos;équipe support
+                Feredia intervient en qualité de médiateur entre l&apos;acheteur et le vendeur. L&apos;équipe support
                 examine les preuves (photos, historique de commande, tracking) et propose une résolution
                 dans un délai de <strong>5 jours ouvrés</strong>.
               </p>
@@ -421,7 +420,7 @@ export default function TermsPage() {
             </Sub>
             <Sub title="9.4 Recours externes">
               <p>
-                Si la médiation Sugu ne vous satisfait pas, vous pouvez saisir, selon votre pays
+                Si la médiation Feredia ne vous satisfait pas, vous pouvez saisir, selon votre pays
                 de résidence :
               </p>
               <ul className="list-disc pl-5 space-y-1">
@@ -495,7 +494,7 @@ export default function TermsPage() {
           {/* 13 — Interdictions */}
           <Section icon={Ban} title="Produits et comportements interdits" id="interdictions">
             <Sub title="13.1 Produits interdits">
-              <p>Sont formellement interdits à la vente sur Sugu :</p>
+              <p>Sont formellement interdits à la vente sur Feredia :</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                 {[
                   "Armes et munitions",
@@ -521,7 +520,7 @@ export default function TermsPage() {
                 <li>Manipulation de prix ou enchères fictives</li>
                 <li>Création de faux avis ou faux comptes</li>
                 <li>Utilisation de bots ou scripts automatisés</li>
-                <li>Tentative d&apos;accès non autorisé aux systèmes Sugu</li>
+                <li>Tentative d&apos;accès non autorisé aux systèmes Feredia</li>
                 <li>Harcèlement, menaces ou discrimination envers les autres utilisateurs</li>
                 <li>Contournement des systèmes de sécurité (code de livraison, vérification)</li>
               </ul>
@@ -531,8 +530,8 @@ export default function TermsPage() {
           {/* 14 — Propriété intellectuelle */}
           <Section icon={Shield} title="Propriété intellectuelle" id="propriete">
             <p>
-              La marque <strong>Sugu</strong>, le logo, le design du site et de l&apos;application,
-              ainsi que l&apos;ensemble des contenus produits par Sugu (textes, visuels, code source)
+              La marque <strong>Feredia</strong>, le logo, le design du site et de l&apos;application,
+              ainsi que l&apos;ensemble des contenus produits par Feredia (textes, visuels, code source)
               sont protégés par le droit de la propriété intellectuelle et les dispositions de
               l&apos;<strong>Accord de Bangui (OAPI)</strong> révisé en 2015.
             </p>
@@ -543,13 +542,13 @@ export default function TermsPage() {
             <p>
               Les vendeurs garantissent qu&apos;ils disposent de tous les droits nécessaires sur les
               contenus qu&apos;ils publient (photos, descriptions). En cas de signalement de contrefaçon,
-              Sugu applique une procédure de retrait conforme aux standards internationaux (notice and takedown).
+              Feredia applique une procédure de retrait conforme aux standards internationaux (notice and takedown).
             </p>
           </Section>
 
           {/* 15 — Limitation de responsabilité */}
           <Section icon={AlertTriangle} title="Limitation de responsabilité" id="responsabilite">
-            <p>En qualité d&apos;intermédiaire technique, Sugu :</p>
+            <p>En qualité d&apos;intermédiaire technique, Feredia :</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
                 <strong>N&apos;est pas responsable</strong> de la qualité, de la conformité ou de la disponibilité
@@ -567,7 +566,7 @@ export default function TermsPage() {
               </li>
             </ul>
             <p>
-              La responsabilité de Sugu est limitée au montant des commissions perçues sur la transaction
+              La responsabilité de Feredia est limitée au montant des commissions perçues sur la transaction
               litigieuse, sauf en cas de faute lourde ou de dol.
             </p>
           </Section>
@@ -581,8 +580,8 @@ export default function TermsPage() {
                 sauf commandes ou litiges en cours.
               </p>
             </Sub>
-            <Sub title="16.2 Par Sugu">
-              <p>Sugu peut suspendre ou résilier un compte en cas de :</p>
+            <Sub title="16.2 Par Feredia">
+              <p>Feredia peut suspendre ou résilier un compte en cas de :</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>Violation des présentes CGU</li>
                 <li>Taux de rejet produits supérieur à 25% (vendeurs)</li>
@@ -600,8 +599,7 @@ export default function TermsPage() {
           {/* 17 — Droit applicable */}
           <Section icon={Gavel} title="Droit applicable et juridiction" id="droit-applicable">
             <p>
-              Les présentes CGU/CGV sont régies par le <strong>droit burkinabè</strong> (droit du
-              siège social de SUGU SARL, État membre de l&apos;<strong>AES</strong>), complété par
+              Les présentes CGU/CGV sont régies par le <strong>droit burkinabè</strong>, complété par
               les <strong>Actes Uniformes OHADA</strong> (socle commun aux 8 pays AES et CEDEAO)
               et par les Règlements <strong>UEMOA / BCEAO</strong> (zone monétaire commune). Les
               dispositions impératives du droit national de l&apos;acheteur — notamment en matière
@@ -609,7 +607,7 @@ export default function TermsPage() {
             </p>
             <p>
               En cas de litige, les parties s&apos;engagent à rechercher une solution amiable
-              dans un délai de 30 jours via la médiation Sugu.
+              dans un délai de 30 jours via la médiation Feredia.
             </p>
             <p>
               À défaut de résolution amiable, le litige sera porté, au choix de l&apos;acheteur, devant
@@ -621,7 +619,7 @@ export default function TermsPage() {
             <p>
               Pour les litiges transfrontaliers, les parties peuvent recourir à la{" "}
               <strong>Cour Commune de Justice et d&apos;Arbitrage (CCJA) de l&apos;OHADA</strong>,
-              compétente sur l&apos;ensemble des 8 pays d&apos;intervention de Sugu indépendamment
+              compétente sur l&apos;ensemble des 8 pays d&apos;intervention de Feredia indépendamment
               de leur appartenance à l&apos;AES ou à la CEDEAO. À titre subsidiaire, les ressortissants
               CEDEAO peuvent saisir la <strong>Cour de Justice de la CEDEAO</strong> et les
               ressortissants AES les juridictions de l&apos;<strong>Alliance des États du Sahel</strong>.
@@ -631,7 +629,7 @@ export default function TermsPage() {
           {/* 18 — Modifications */}
           <Section icon={Clock} title="Modifications des CGU" id="modifications-cgu">
             <p>
-              Sugu se réserve le droit de modifier les présentes CGU/CGV. Toute modification
+              Feredia se réserve le droit de modifier les présentes CGU/CGV. Toute modification
               substantielle sera notifiée aux utilisateurs par email et/ou notification push
               au moins <strong>30 jours</strong> avant son entrée en vigueur.
             </p>

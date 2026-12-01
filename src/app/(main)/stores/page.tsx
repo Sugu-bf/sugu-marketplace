@@ -11,7 +11,7 @@ import StoresPageClient from "./StoresPageClient";
 export const metadata = createMetadata({
   title: "Nos Boutiques",
   description:
-    "Découvrez les boutiques vérifiées présentes sur SUGU, en Afrique de l'Ouest.",
+    "Découvrez les boutiques vérifiées présentes sur Feredia, en Afrique de l'Ouest.",
   path: "/stores",
 });
 

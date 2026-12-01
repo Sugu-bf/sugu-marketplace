@@ -10,7 +10,7 @@ import HomePage from "./_home-page";
 export const metadata: Metadata = createMetadata({
   title: "Accueil",
   description:
-    "Découvrez des milliers de produits au meilleur prix sur Sugu. Livraison rapide, paiement sécurisé.",
+    "Découvrez des milliers de produits au meilleur prix sur Feredia. Livraison rapide, paiement sécurisé.",
   path: "/",
 });
 

@@ -18,7 +18,7 @@ export default function SuppliersHeroBanner() {
               Nos fournisseurs
             </h1>
             <p className="mt-1 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              Grossistes et fabricants vérifiés pour vos achats en gros sur Sugu.
+              Grossistes et fabricants vérifiés pour vos achats en gros sur Feredia.
             </p>
           </div>
         </div>

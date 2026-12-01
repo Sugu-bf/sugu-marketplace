@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Shield, Lock, Eye, Database, UserCheck, Bell, FileText, Scale } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Politique de Confidentialité — Sugu",
+  title: "Politique de Confidentialité — Feredia",
   description:
-    "Politique de confidentialité de Sugu : découvrez comment nous collectons, utilisons et protégeons vos données personnelles conformément à la Convention de Malabo (Union Africaine), aux lois nationales de la zone UEMOA et aux cadres AES (Burkina, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+    "Politique de confidentialité de Feredia : découvrez comment nous collectons, utilisons et protégeons vos données personnelles conformément à la Convention de Malabo (Union Africaine), aux lois nationales de la zone UEMOA et aux cadres AES (Burkina, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
   alternates: { canonical: "/politique-de-confidentialite" },
   openGraph: {
-    title: "Politique de Confidentialité — Sugu",
+    title: "Politique de Confidentialité — Feredia",
     description:
-      "Découvrez comment Sugu protège vos données personnelles dans l'espace AES, CEDEAO et UEMOA conformément à la Convention de Malabo.",
+      "Découvrez comment Feredia protège vos données personnelles dans l'espace AES, CEDEAO et UEMOA conformément à la Convention de Malabo.",
     type: "article",
   },
 };
@@ -73,7 +73,7 @@ export default function PrivacyPolicyPage() {
             Politique de Confidentialité
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Chez Sugu, la protection de vos données personnelles est une priorité.
+            Chez Feredia, la protection de vos données personnelles est une priorité.
             Cette politique détaille nos pratiques conformément à la <strong className="text-white">Convention de
             Malabo</strong> de l&apos;Union Africaine, aux <strong className="text-white">lois nationales</strong>{" "}
             de protection des données en vigueur dans les 8 pays UEMOA — qu&apos;ils relèvent de
@@ -111,13 +111,11 @@ export default function PrivacyPolicyPage() {
           <Section icon={UserCheck} title="Responsable du traitement" id="responsable">
             <p>
               Le responsable du traitement des données à caractère personnel collectées
-              via la plateforme <strong>sugu.pro</strong> et l&apos;application mobile Sugu est :
+              via la plateforme <strong>feredia.com</strong> et l&apos;application mobile Feredia est :
             </p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5">
-              <p className="font-semibold text-gray-900">SUGU SARL</p>
-              <p>RCCM : BF-OUA-01-2024-XXXXX</p>
-              <p>IFU : 00XXXXXXX-X</p>
-              <p>Siège social : 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso
+              <p className="font-semibold text-gray-900">SCYENS SARL</p>
+              <p>Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso
                 (État membre de l&apos;<strong>AES</strong>)</p>
               <p>Zone de service : 8 pays UEMOA — <strong>AES</strong> (Burkina Faso, Mali, Niger)
                 et <strong>CEDEAO</strong> (Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo)</p>
@@ -131,7 +129,7 @@ export default function PrivacyPolicyPage() {
               au Mali (AES), la Loi N°2017-28 au Niger (AES), la Loi N°2017-547 en Côte d&apos;Ivoire
               (CEDEAO), la Loi N°2008-12 au Sénégal (CEDEAO), la Loi N°2017-20 au Bénin (CEDEAO),
               la Loi N°2019-014 au Togo (CEDEAO) et le cadre national en Guinée-Bissau (CEDEAO) —
-              Sugu s&apos;engage à respecter l&apos;ensemble des obligations qui lui incombent, sous
+              Feredia s&apos;engage à respecter l&apos;ensemble des obligations qui lui incombent, sous
               le contrôle de l&apos;autorité de protection des données du pays de résidence de
               l&apos;utilisateur. L&apos;<strong>Acte Additionnel A/SA.1/01/10 de la CEDEAO</strong>{" "}
               demeure applicable dans les pays restés membres de la CEDEAO ; pour les pays de
@@ -220,13 +218,13 @@ export default function PrivacyPolicyPage() {
             <p>
               Conformément à la <strong>Convention de Malabo</strong> (UA, 2014) et aux lois
               nationales de protection des données en vigueur dans les pays AES et CEDEAO,
-              tout traitement de données à caractère personnel par Sugu repose sur l&apos;une des
+              tout traitement de données à caractère personnel par Feredia repose sur l&apos;une des
               bases légales suivantes :
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
                 <strong>Exécution du contrat</strong> — Le traitement est nécessaire à l&apos;exécution
-                du contrat de vente en ligne entre l&apos;acheteur et le vendeur, dont Sugu est
+                du contrat de vente en ligne entre l&apos;acheteur et le vendeur, dont Feredia est
                 l&apos;intermédiaire au sens des lois nationales sur les transactions électroniques
                 (issues du cadre <strong>CEDEAO</strong> — Acte Additionnel A/SA.2/01/10 — pour les
                 pays CEDEAO et demeurées en vigueur dans les pays <strong>AES</strong>).
@@ -295,7 +293,7 @@ export default function PrivacyPolicyPage() {
           {/* 6 — Sécurité */}
           <Section icon={Lock} title="Sécurité des données" id="securite">
             <p>
-              Sugu met en œuvre des mesures techniques et organisationnelles avancées
+              Feredia met en œuvre des mesures techniques et organisationnelles avancées
               pour protéger vos données :
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -397,7 +395,7 @@ export default function PrivacyPolicyPage() {
           {/* 9 — Cookies */}
           <Section icon={Eye} title="Cookies et traceurs" id="cookies">
             <p>
-              Sugu utilise des cookies strictement nécessaires au fonctionnement du site.
+              Feredia utilise des cookies strictement nécessaires au fonctionnement du site.
               Les cookies analytiques et marketing ne sont déposés qu&apos;avec votre consentement explicite.
             </p>
             <div className="overflow-x-auto">
@@ -425,7 +423,7 @@ export default function PrivacyPolicyPage() {
           {/* 10 — Mineurs */}
           <Section icon={Shield} title="Protection des mineurs" id="mineurs">
             <p>
-              Les services de Sugu sont destinés aux personnes âgées de <strong>18 ans et plus</strong>,
+              Les services de Feredia sont destinés aux personnes âgées de <strong>18 ans et plus</strong>,
               ou de 16 ans avec le consentement d&apos;un représentant légal, conformément à la
               <strong> Convention de Malabo</strong> et aux dispositions nationales applicables dans
               les pays AES et CEDEAO de la zone UEMOA. Nous ne collectons pas sciemment de données
@@ -451,7 +449,7 @@ export default function PrivacyPolicyPage() {
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5 text-sm">
               <p><strong>Délégué à la Protection des Données (DPO)</strong></p>
               <p>Email : <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline">dpo@sugu.pro</a></p>
-              <p>Adresse : SUGU SARL — 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso</p>
+              <p>Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso</p>
             </div>
           </Section>
         </div>

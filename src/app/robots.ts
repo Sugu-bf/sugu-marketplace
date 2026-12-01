@@ -10,10 +10,12 @@
  */
 
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/constants";
+import { IS_STAGING, SITE_URL } from "@/lib/constants";
 import { comingSoonRobotsAllow, isComingSoon } from "@/lib/coming-soon";
 
 export default function robots(): MetadataRoute.Robots {
+  if (IS_STAGING) return { rules: [{ userAgent: "*", allow: "/", disallow: "/api/" }] };
+
   // While the wall is up everything outside the allow-list 307s to "/".
   // Advertising the catalogue would send Googlebot straight into redirects.
   if (isComingSoon()) {

@@ -3,7 +3,7 @@ import { Breadcrumb, Button } from "@/components/ui";
 import { CreditCard, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
-export const metadata = createMetadata({ title: "Mes Paiements", description: "Gérez vos méthodes de paiement sur Sugu.", path: "/account/payments", noIndex: true });
+export const metadata = createMetadata({ title: "Mes Paiements", description: "Gérez vos méthodes de paiement sur Feredia.", path: "/account/payments", noIndex: true });
 
 /**
  * Payments page — placeholder.

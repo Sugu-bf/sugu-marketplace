@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = createMetadata({
   title: "Promotions & Bannières",
-  description: "Découvrez nos offres spéciales et promotions en cours sur Sugu.",
+  description: "Découvrez nos offres spéciales et promotions en cours sur Feredia.",
   path: "/banners",
   // Promo shell with no standalone content — kept out of the index, and aligned
   // with the X-Robots-Tag set for /banners in next.config.ts.

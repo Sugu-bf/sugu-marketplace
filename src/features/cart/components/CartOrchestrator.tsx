@@ -74,7 +74,7 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
         </div>
         <h2 className="text-2xl font-bold text-foreground">Votre panier est vide</h2>
         <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
-          Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats sur Sugu.
+          Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats sur Feredia.
         </p>
         <Link href="/">
           <Button variant="primary" size="lg" pill className="mt-2">

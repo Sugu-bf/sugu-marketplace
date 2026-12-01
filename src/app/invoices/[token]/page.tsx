@@ -54,8 +54,8 @@ export async function generateMetadata({
     // The token is in the address: never sent on to another site.
     referrer: "no-referrer",
     title: invoice
-      ? `Facture ${invoice.invoice_number} — Sugu`
-      : "Facture introuvable — Sugu",
+      ? `Facture ${invoice.invoice_number} — Feredia`
+      : "Facture introuvable — Feredia",
     description: invoice
       ? `Voir votre facture ${invoice.invoice_number} de ${fmtCurrency(invoice.total, invoice.currency)}.`
       : "Cette facture n'est plus disponible.",
@@ -116,7 +116,7 @@ export default async function InvoicePage({
   }
 
   const statusColors = STATUS_COLORS[invoice.status] ?? STATUS_COLORS.issued;
-  const companyName = invoice.company?.name ?? "Sugu";
+  const companyName = invoice.company?.name ?? "Feredia";
   const customerName = invoice.customer?.name ?? "Client";
 
   return (
@@ -278,7 +278,7 @@ export default async function InvoicePage({
 
         {/* Footer */}
         <footer className="mt-6 text-center text-xs text-gray-400">
-          <p>Facture générée automatiquement par <span className="font-semibold text-[#F15412]">Sugu</span></p>
+          <p>Facture générée automatiquement par <span className="font-semibold text-[#F15412]">Feredia</span></p>
           <p className="mt-1">
             Pour toute question, contactez le vendeur directement ou notre support à{" "}
             <a href="mailto:support@mysugu.com" className="text-[#F15412] hover:underline">

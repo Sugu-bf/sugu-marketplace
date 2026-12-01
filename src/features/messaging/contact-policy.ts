@@ -46,5 +46,5 @@ export function contactPolicyNotice(kinds: readonly MaskedContactKind[]): string
   const list = labels.length === 1
     ? labels[0]
     : `${labels.slice(0, -1).join(", ")} et ${labels[labels.length - 1]}`;
-  return `Pour votre sécurité, les ${list} ne sont pas transmis. Restez sur SUGU pour être protégé.`;
+  return `Pour votre sécurité, les ${list} ne sont pas transmis. Restez sur Feredia pour être protégé.`;
 }

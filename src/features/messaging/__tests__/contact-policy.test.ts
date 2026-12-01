@@ -47,16 +47,16 @@ describe("messageMaskedKinds", () => {
 describe("contactPolicyNotice", () => {
   it("names all three when all three are masked", () => {
     expect(contactPolicyNotice(["phone", "email", "link"])).toBe(
-      "Pour votre sécurité, les numéros de téléphone, e-mails et liens externes ne sont pas transmis. Restez sur SUGU pour être protégé.",
+      "Pour votre sécurité, les numéros de téléphone, e-mails et liens externes ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
   });
 
   it("names only what is masked", () => {
     expect(contactPolicyNotice(["phone"])).toBe(
-      "Pour votre sécurité, les numéros de téléphone ne sont pas transmis. Restez sur SUGU pour être protégé.",
+      "Pour votre sécurité, les numéros de téléphone ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
     expect(contactPolicyNotice(["email", "link"])).toBe(
-      "Pour votre sécurité, les e-mails et liens externes ne sont pas transmis. Restez sur SUGU pour être protégé.",
+      "Pour votre sécurité, les e-mails et liens externes ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
   });
 

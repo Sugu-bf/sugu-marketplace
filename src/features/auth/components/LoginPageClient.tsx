@@ -88,7 +88,7 @@ function LoginPageClient({ socialProviders: _ }: LoginPageClientProps) {
     // — le backend ne fuite plus le rôle avant authentification (H5).
     const roles = user.roles ?? [];
     if (roles.includes("seller") || roles.includes("partner")) {
-      window.location.href = "https://pro.sugu.pro";
+      window.location.href = "https://pro.feredia.com";
     } else {
       window.location.href = safeRedirect;
     }
@@ -212,7 +212,7 @@ function LoginPageClient({ socialProviders: _ }: LoginPageClientProps) {
             <Phone className="h-8 w-8 text-primary" />
           </div>
           <div>
-            <p className="font-semibold text-foreground">Nouveau sur Sugu ?</p>
+            <p className="font-semibold text-foreground">Nouveau sur Feredia ?</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Ce numéro n&apos;a pas encore de compte.
               <br />Créez-en un en quelques secondes !
@@ -291,7 +291,7 @@ function LoginPageClient({ socialProviders: _ }: LoginPageClientProps) {
 
       <div>
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Connexion</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Bon retour sur Sugu 👋</p>
+        <p className="mt-2 text-sm text-muted-foreground">Bon retour sur Feredia 👋</p>
       </div>
 
       <form onSubmit={handlePhoneSubmit} className="space-y-4" noValidate>
@@ -340,7 +340,7 @@ function LoginPageClient({ socialProviders: _ }: LoginPageClientProps) {
       {/* ── Lien pro pour vendeurs ──────────────────────── */}
       <p className="text-center text-xs text-muted-foreground">
         Vous êtes vendeur ?{" "}
-        <a href="https://pro.sugu.pro" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+        <a href="https://pro.feredia.com" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
           Accéder au dashboard <ExternalLink className="h-3 w-3" />
         </a>
       </p>

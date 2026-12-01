@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: GroupPageProps): Promise<Meta
   const description =
     group.status === "open"
       ? `${group.members_count} membre${group.members_count > 1 ? "s" : ""}, déjà ${formatCentimes(group.current_unit_price)} l’unité. Rejoignez le groupe : plus on est nombreux, moins on paie.`
-      : `Achat groupé sur Sugu : ${product}.`;
+      : `Achat groupé sur Feredia : ${product}.`;
 
   // Groups live a few days and some are private: kept out of search results,
   // while a shared link still shows a preview.

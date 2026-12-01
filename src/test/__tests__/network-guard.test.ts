@@ -12,7 +12,7 @@ describe("network guard", () => {
     );
   });
 
-  it("guards the Sugu hosts only", () => {
+  it("guards the Feredia hosts only", () => {
     expect(isGuardedUrl("https://api.mysugu.com/api/v1/x")).toBe(true);
     expect(isGuardedUrl("https://ws-zk47m.mysugu.com")).toBe(true);
     expect(isGuardedUrl(new URL("https://sugu.pro/"))).toBe(true);

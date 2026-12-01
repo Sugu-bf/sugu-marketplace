@@ -9,7 +9,7 @@ import { parseGroupBuySort } from "@/features/group-buy/lib/group-buy-sorts";
 export const metadata = createMetadata({
   title: "Achats groupés",
   description:
-    "Rejoignez un achat groupé sur Sugu : plus on est nombreux, moins on paie. Gratuit pour rejoindre, vous payez votre part au prix atteint.",
+    "Rejoignez un achat groupé sur Feredia : plus on est nombreux, moins on paie. Gratuit pour rejoindre, vous payez votre part au prix atteint.",
   path: "/achats-groupes",
 });
 

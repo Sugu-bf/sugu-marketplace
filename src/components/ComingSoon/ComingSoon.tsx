@@ -242,7 +242,7 @@ export default function ComingSoon() {
     { pct: 100, label: "Go Live" },
   ];
 
-  const shareText = "Je viens de rejoindre la liste d'attente VIP de Sugu, la prochaine grande marketplace en Afrique ! rejoignez l'aventure ici : https://mysugu.com";
+  const shareText = "Je viens de rejoindre la liste d'attente VIP de Feredia, la prochaine grande marketplace en Afrique ! rejoignez l'aventure ici : https://feredia.com";
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   return (
@@ -251,7 +251,7 @@ export default function ComingSoon() {
         <div className={s.heroBg}>
           <nav className={s.nav}>
             <div className={s.navLogoWrapper}>
-              <span className={s.navLogoText}>SUGU</span>
+              <span className={s.navLogoText}>Feredia</span>
             </div>
             <button 
               className={s.btnNav}
@@ -265,8 +265,8 @@ export default function ComingSoon() {
           <section className={s.hero}>
             <div className={s.heroBrandWrapper}>
               <Image
-                src="https://cdn.sugu.pro/p/sugu_logo.png"
-                alt="SUGU"
+                src="/icon.svg"
+                alt="Feredia"
                 width={200}
                 height={138}
                 priority
@@ -381,7 +381,7 @@ export default function ComingSoon() {
                   <div className={s.successIcon}>✓</div>
                   <h3 className={s.successTitle}>Merci pour votre inscription !</h3>
                   <p className={s.successSub}>
-                    Vous êtes officiellement sur la liste VIP. Nous avons hâte de vous dévoiler Sugu très bientôt.
+                    Vous êtes officiellement sur la liste VIP. Nous avons hâte de vous dévoiler Feredia très bientôt.
                   </p>
                   
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={s.whatsappShareBtn}>
@@ -468,7 +468,7 @@ export default function ComingSoon() {
                     </div>
 
                     <div className={s.extFormGroup}>
-                      <label className={s.extLabel}>Quelles sont vos attentes concernant Sugu ?</label>
+                      <label className={s.extLabel}>Quelles sont vos attentes concernant Feredia ?</label>
                       <div className={s.extTextareaWrap}>
                         <textarea
                           placeholder="Partagez vos attentes ici..."
@@ -524,7 +524,7 @@ export default function ComingSoon() {
         {/* Why Sugu? (USP) */}
         <section className={s.uspSec}>
           <div className={s.uspContainer}>
-            <h2 className={s.uspTitle}>Pourquoi choisir Sugu ?</h2>
+            <h2 className={s.uspTitle}>Pourquoi choisir Feredia ?</h2>
             <p className={s.uspSub}>L&apos;excellence du e-commerce enfin disponible chez vous.</p>
             
             <div className={s.uspGrid}>
@@ -554,7 +554,7 @@ export default function ComingSoon() {
               <span className={s.peekBadge}>Avant-première</span>
               <h2 className={s.peekTitle}>Une expérience shopping révolutionnaire.</h2>
               <p className={s.peekDesc}>
-                Sugu n&apos;est pas juste un site de plus. C&apos;est votre nouveau compagnon shopping quotidien, intelligent, rapide et élégant.
+                Feredia n&apos;est pas juste un site de plus. C&apos;est votre nouveau compagnon shopping quotidien, intelligent, rapide et élégant.
               </p>
               <ul className={s.peekList}>
                 <li style={{display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', fontSize: '15px', color: '#555'}}>
@@ -568,10 +568,10 @@ export default function ComingSoon() {
             <div className={s.peekVisual}>
                <div className={s.peekImgWrapper}>
                  <Image 
-                    src="/app_sneak_peek.png" 
-                    alt="Sugu App Sneak Peek" 
-                    width={600} 
-                    height={800} 
+                    src="/feredia-apercu-mobile.webp"
+                    alt="Aperçu de la marketplace Feredia sur mobile"
+                    width={1024}
+                    height={1024}
                     className={s.peekImg}
                  />
                </div>
@@ -613,17 +613,17 @@ export default function ComingSoon() {
         <footer className={s.footer}>
           <div className={s.fLogoWrapper}>
             <Image
-              src="https://cdn.sugu.pro/p/sugu_logo.png"
-              alt="SUGU Logo"
+              src="/icon.svg"
+              alt="Feredia Logo"
               width={50}
               height={34}
               className={s.fLogoImg}
             />
-            <span className={s.fLogoText}>SUGU</span>
+            <span className={s.fLogoText}>Feredia</span>
           </div>
           <ul className={s.fLinks}>
             <li>
-              <a href="/acheter">Acheter sur Sugu</a>
+              <a href="/acheter">Acheter sur Feredia</a>
             </li>
             <li>
               <a href="/politique-de-confidentialite">Confidentialité</a>
@@ -634,7 +634,7 @@ export default function ComingSoon() {
             <li>
               {/* A real link, not a link that cancels itself: /vendeurs is the
                   page that explains selling on Sugu and carries the CTA. */}
-              <a href="/vendeurs">Vendre sur Sugu</a>
+              <a href="/vendeurs">Vendre sur Feredia</a>
             </li>
             <li>
               <button
@@ -649,7 +649,7 @@ export default function ComingSoon() {
             </li>
           </ul>
           <span className={s.fCopy}>
-            © 2026 SUGU Tous droits réservés
+            © 2026 Feredia Tous droits réservés
           </span>
         </footer>
       </div>
@@ -696,7 +696,7 @@ export default function ComingSoon() {
                <div className={s.modalHeroIllustration}>
                  <Image 
                    src="https://cdn.sugu.pro/p/seller-hero.png" 
-                   alt="Sugu Seller Illustration" 
+                   alt="Vendeur sur Feredia"
                    width={180} 
                    height={180} 
                    className={s.modalHeroImg}

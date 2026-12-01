@@ -9,7 +9,7 @@ import { Lock, ShieldCheck, Mail } from "lucide-react";
 
 export const metadata = createMetadata({
   title: "Mon Compte",
-  description: "Gérez votre compte, vos commandes et vos préférences sur Sugu.",
+  description: "Gérez votre compte, vos commandes et vos préférences sur Feredia.",
   path: "/account",
   noIndex: true,
 });

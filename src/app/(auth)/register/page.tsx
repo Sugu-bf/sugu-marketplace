@@ -5,7 +5,7 @@ import { RegisterPageClient } from "@/features/auth/components/RegisterPageClien
 export const metadata = createMetadata({
   title: "Créer un compte",
   description:
-    "Inscrivez-vous sur Sugu pour profiter de milliers de produits au meilleur prix.",
+    "Inscrivez-vous sur Feredia pour profiter de milliers de produits au meilleur prix.",
   path: "/register",
   noIndex: true,
 });

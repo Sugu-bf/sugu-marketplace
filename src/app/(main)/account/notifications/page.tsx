@@ -3,7 +3,7 @@ import { Breadcrumb } from "@/components/ui";
 import { queryNotifications } from "@/features/account";
 import { NotificationsClient } from "@/features/account/components/NotificationsClient";
 
-export const metadata = createMetadata({ title: "Notifications", description: "Consultez vos notifications sur Sugu.", path: "/account/notifications", noIndex: true });
+export const metadata = createMetadata({ title: "Notifications", description: "Consultez vos notifications sur Feredia.", path: "/account/notifications", noIndex: true });
 
 export default async function NotificationsPage() {
   const notifData = await queryNotifications();

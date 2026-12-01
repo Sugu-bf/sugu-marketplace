@@ -32,7 +32,7 @@ const INVOICE = {
   balance_due: 0,
   issued_at: "2026-10-21T10:00:00Z",
   created_at: "2026-10-21T10:00:00Z",
-  company: { name: "Sugu" },
+  company: { name: "Feredia" },
   customer: { name: "Awa" },
   billing_address: {},
   shipping_address: {},
@@ -80,7 +80,7 @@ describe("public invoice page", () => {
 
     const metadata = await generateMetadata(params(TOKEN));
 
-    expect(metadata.title).toBe("Facture FAC-2026-0001 — Sugu");
+    expect(metadata.title).toBe("Facture FAC-2026-0001 — Feredia");
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(new RegExp(`/api/v1/public/invoices/${TOKEN}$`));
     expect(init).toEqual({ cache: "no-store" });

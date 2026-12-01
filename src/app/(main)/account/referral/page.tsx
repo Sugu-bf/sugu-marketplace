@@ -2,7 +2,7 @@ import { createMetadata } from "@/lib/metadata";
 import { Breadcrumb, Badge } from "@/components/ui";
 import { Gift } from "lucide-react";
 
-export const metadata = createMetadata({ title: "Parrainer un ami", description: "Le parrainage arrive bientôt sur Sugu.", path: "/account/referral", noIndex: true });
+export const metadata = createMetadata({ title: "Parrainer un ami", description: "Le parrainage arrive bientôt sur Feredia.", path: "/account/referral", noIndex: true });
 
 /**
  * The referral programme is not open yet: no reward is paid, no referral is
@@ -24,7 +24,7 @@ export default function ReferralPage() {
         <Badge variant="secondary" size="sm" pill>Bientôt disponible</Badge>
         <p className="text-base font-semibold text-foreground mt-3">Le parrainage arrive bientôt</p>
         <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-          Vous pourrez bientôt inviter vos proches à rejoindre Sugu. Nous vous préviendrons dès que
+          Vous pourrez bientôt inviter vos proches à rejoindre Feredia. Nous vous préviendrons dès que
           le programme sera ouvert, avec ses conditions.
         </p>
       </div>

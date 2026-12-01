@@ -14,15 +14,15 @@ export default function BecomeSupplierCTA() {
           </div>
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-bold text-foreground">
-              Devenez fournisseur sur Sugu
+              Devenez fournisseur sur Feredia
             </h2>
             <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-              Proposez vos produits en gros aux revendeurs via l&apos;espace professionnel Sugu Pro.
+              Proposez vos produits en gros aux revendeurs via l&apos;espace professionnel Feredia Partenaires.
             </p>
           </div>
         </div>
         <Link
-          href="https://pro.sugu.pro/vendeurs"
+          href="https://pro.feredia.com/vendeurs"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/25 active:scale-95 flex-shrink-0"

@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = createMetadata({
   title: "Paiement",
-  description: "Finalisez votre commande sur Sugu. Livraison rapide et paiement sécurisé.",
+  description: "Finalisez votre commande sur Feredia. Livraison rapide et paiement sécurisé.",
   path: "/checkout",
   noIndex: true,
 });

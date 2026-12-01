@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { fontQuicksand } from "@/lib/fonts";
-import { META_PIXEL_ID, SEO, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { IS_STAGING, META_PIXEL_ID, PUBLISHER, SEO, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { fetchBranding } from "@/lib/branding.service";
 import { BrandingProvider } from "@/components/BrandingProvider";
 import BrandingHead from "@/components/BrandingHead";
@@ -15,6 +15,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  publisher: PUBLISHER.name,
   title: {
     default: SEO.defaultTitle,
     template: SEO.titleTemplate,
@@ -27,12 +29,14 @@ export const metadata: Metadata = {
     title: SEO.defaultTitle,
     description: SEO.defaultDescription,
     url: SITE_URL,
+    images: [{ url: "/feredia-apercu.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
     creator: SEO.twitterHandle,
+    images: ["/feredia-apercu.png"],
   },
-  robots: { index: true, follow: true },
+  robots: { index: !IS_STAGING, follow: !IS_STAGING },
 };
 
 export const viewport: Viewport = {

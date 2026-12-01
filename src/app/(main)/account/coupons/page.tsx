@@ -3,7 +3,7 @@ import { Breadcrumb, Button } from "@/components/ui";
 import { Tag, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
-export const metadata = createMetadata({ title: "Mes Coupons", description: "Consultez vos codes promo sur Sugu.", path: "/account/coupons", noIndex: true });
+export const metadata = createMetadata({ title: "Mes Coupons", description: "Consultez vos codes promo sur Feredia.", path: "/account/coupons", noIndex: true });
 
 /**
  * Coupons page — placeholder.

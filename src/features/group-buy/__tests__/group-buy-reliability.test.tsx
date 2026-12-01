@@ -298,7 +298,7 @@ describe("Ma fiabilité", () => {
     expect(screen.getByText(/1 abandon compte en ce moment/)).toBeInTheDocument();
     expect(screen.getByText("Pas de commande après le prix obtenu")).toBeInTheDocument();
     expect(screen.getByText(/Compte jusqu’au 30\/12\/2026/)).toBeInTheDocument();
-    expect(screen.getByText("Annulé par Sugu")).toBeInTheDocument();
+    expect(screen.getByText("Annulé par Feredia")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /groupe K7M2Q9XA/ })).toHaveAttribute("href", "/groupe/K7M2Q9XA");
     expect(screen.getByText(/Paiement d’avance/)).toBeInTheDocument();
     expect(screen.getByText(/À 2 abandons : pas de nouveau groupe pendant 30 jours/)).toBeInTheDocument();

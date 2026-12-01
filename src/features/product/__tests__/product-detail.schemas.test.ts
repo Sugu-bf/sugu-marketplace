@@ -117,7 +117,7 @@ const MOCK_API_PRODUCT = {
   },
   rating: { avg: 4.5, count: 128, distribution: [2, 5, 10, 30, 81] },
   seo: {
-    title: "Tomates Bio 500g | Sugu",
+    title: "Tomates Bio 500g | Feredia",
     description: "Tomates bio cultivées localement",
     canonical: "/product/tomates-bio-500g",
   },

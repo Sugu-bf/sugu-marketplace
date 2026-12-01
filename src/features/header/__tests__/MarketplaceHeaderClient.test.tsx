@@ -46,7 +46,7 @@ describe("MarketplaceHeaderClient", () => {
     const opener = screen.getByRole("button", { name: "Ouvrir la recherche" });
 
     await userEvent.click(opener);
-    const dialog = screen.getByRole("dialog", { name: "Rechercher sur Sugu" });
+    const dialog = screen.getByRole("dialog", { name: "Rechercher sur Feredia" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
     expect(document.activeElement?.tagName).toBe("INPUT");

@@ -13,15 +13,15 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes client-side
 // ─── Hardcoded fallbacks — NEVER crash if API is down ────────
 export const BRANDING_FALLBACK: BrandingData = {
   site: {
-    name: "SUGU",
+    name: "Feredia",
     tagline: "La plus grande plateforme de vente en ligne",
     support_email: "support@sugu.pro",
     support_phone: null,
   },
   logos: {
-    light_url: "https://cdn.sugu.pro/p/logo-sugu.avif",
-    dark_url: "https://cdn.sugu.pro/p/logo-sugu.avif",
-    footer_url: "https://cdn.sugu.pro/p/logo-sugu.avif",
+    light_url: "/icon.svg",
+    dark_url: "/icon.svg",
+    footer_url: "/icon.svg",
     // Files the site really serves: src/app/icon.svg and public/favicon.png.
     favicon_url: "/icon.svg",
     apple_touch_icon_url: "/favicon.png",
@@ -117,9 +117,10 @@ function deepMergeBranding(
   fallback: BrandingData,
   api: Partial<BrandingData>
 ): BrandingData {
+  const siteName = api.site?.name?.trim();
   return {
     site: {
-      name: api.site?.name ?? fallback.site.name,
+      name: siteName && !/^sugu$/i.test(siteName) ? siteName : fallback.site.name,
       tagline: api.site?.tagline ?? fallback.site.tagline,
       support_email: api.site?.support_email ?? fallback.site.support_email,
       support_phone: api.site?.support_phone ?? fallback.site.support_phone,

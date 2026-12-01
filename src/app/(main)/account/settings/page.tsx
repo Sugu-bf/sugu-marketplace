@@ -5,7 +5,7 @@ import { SecurityCard } from "@/features/account/components/SecurityCard";
 import { PreferencesCard } from "@/features/account/components/PreferencesCard";
 import { DataPrivacyCard } from "@/features/account/components/DataPrivacyCard";
 
-export const metadata = createMetadata({ title: "Paramètres du compte", description: "Gérez les paramètres de votre compte Sugu.", path: "/account/settings", noIndex: true });
+export const metadata = createMetadata({ title: "Paramètres du compte", description: "Gérez les paramètres de votre compte Feredia.", path: "/account/settings", noIndex: true });
 
 export default async function SettingsPage() {
   const data = await queryAccountPageData();

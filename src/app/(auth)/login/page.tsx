@@ -7,7 +7,7 @@ import LoginLoading from "./loading";
 export const metadata = createMetadata({
   title: "Connexion",
   description:
-    "Connectez-vous à votre compte Sugu par email ou téléphone.",
+    "Connectez-vous à votre compte Feredia par email ou téléphone.",
   path: "/login",
   noIndex: true,
 });

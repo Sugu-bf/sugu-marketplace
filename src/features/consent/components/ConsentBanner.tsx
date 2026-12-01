@@ -28,7 +28,7 @@ export function ConsentBanner() {
         Mesure d&apos;audience
       </h2>
       <p id={textId} className="mt-1 text-sm text-muted-foreground">
-        Avec votre accord, Sugu utilise le pixel de Meta pour mesurer l&apos;efficacité de
+        Avec votre accord, Feredia utilise le pixel de Meta pour mesurer l&apos;efficacité de
         ses publicités. Rien n&apos;est mesuré si vous refusez, et vous pouvez changer
         d&apos;avis à tout moment depuis le bas de page.{" "}
         <Link href="/politique-de-confidentialite" className="font-semibold text-primary underline">

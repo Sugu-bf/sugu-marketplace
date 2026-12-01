@@ -3,14 +3,14 @@ import Link from "next/link";
 import { ShieldAlert, Eye, Lock, UserX, BarChart3, Bell, Scale, Shield, Fingerprint, Ban, AlertTriangle, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Politique Anti-Fraude — Sugu",
+  title: "Politique Anti-Fraude — Feredia",
   description:
-    "Mesures de protection contre la fraude et les abus sur la marketplace Sugu dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo). Scoring de fiabilité, vérification de livraison, protection des paiements et sanctions.",
+    "Mesures de protection contre la fraude et les abus sur la marketplace Feredia dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo). Scoring de fiabilité, vérification de livraison, protection des paiements et sanctions.",
   alternates: { canonical: "/politique-anti-fraude" },
   openGraph: {
-    title: "Politique Anti-Fraude — Sugu",
+    title: "Politique Anti-Fraude — Feredia",
     description:
-      "Découvrez les systèmes de protection de Sugu contre la fraude : scoring automatique, vérification en 3 étapes et sécurité financière.",
+      "Découvrez les systèmes de protection de Feredia contre la fraude : scoring automatique, vérification en 3 étapes et sécurité financière.",
     type: "article",
   },
 };
@@ -79,7 +79,7 @@ export default function AntiFraudPolicyPage() {
             Politique Anti-Fraude
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Sugu met en œuvre des mesures avancées pour protéger acheteurs, vendeurs
+            Feredia met en œuvre des mesures avancées pour protéger acheteurs, vendeurs
             et livreurs contre la fraude et les comportements abusifs.
           </p>
         </div>
@@ -112,7 +112,7 @@ export default function AntiFraudPolicyPage() {
           {/* 1 — Engagement */}
           <Section icon={Shield} title="Notre engagement" id="engagement">
             <p>
-              Chez Sugu, la confiance est le fondement de notre marketplace. Nous investissons
+              Chez Feredia, la confiance est le fondement de notre marketplace. Nous investissons
               continuellement dans des systèmes de détection et de prévention de la fraude
               pour garantir une expérience sûre à toutes les parties prenantes.
             </p>
@@ -173,7 +173,7 @@ export default function AntiFraudPolicyPage() {
           {/* 3 — Scoring */}
           <Section icon={BarChart3} title="Système de scoring de fiabilité" id="scoring">
             <p>
-              Sugu opère un <strong>système de scoring automatique</strong> qui évalue la fiabilité
+              Feredia opère un <strong>système de scoring automatique</strong> qui évalue la fiabilité
               de chaque acteur. Ce score est calculé quotidiennement sur la base des 90 derniers jours
               d&apos;activité.
             </p>
@@ -285,7 +285,7 @@ export default function AntiFraudPolicyPage() {
 
             <p>
               Le code de livraison est limité à <strong>3 tentatives</strong>. Après 3 échecs,
-              le système se verrouille et un administrateur Sugu doit intervenir manuellement.
+              le système se verrouille et un administrateur Feredia doit intervenir manuellement.
               Cette mesure prévient les tentatives de devinette du code par des coursiers malveillants.
             </p>
           </Section>
@@ -293,7 +293,7 @@ export default function AntiFraudPolicyPage() {
           {/* 5 — Sécurité paiements */}
           <Section icon={Lock} title="Sécurité des paiements" id="securite-paiements">
             <p>
-              Les transactions financières sur Sugu bénéficient de protections à plusieurs niveaux :
+              Les transactions financières sur Feredia bénéficient de protections à plusieurs niveaux :
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
@@ -345,7 +345,7 @@ export default function AntiFraudPolicyPage() {
           {/* 7 — Sanctions */}
           <Section icon={Ban} title="Sanctions" id="sanctions">
             <p>
-              En cas de fraude avérée ou de comportement abusif, Sugu applique des sanctions
+              En cas de fraude avérée ou de comportement abusif, Feredia applique des sanctions
               graduelles :
             </p>
             <div className="space-y-2 mt-2">
@@ -373,7 +373,7 @@ export default function AntiFraudPolicyPage() {
 
             <p>
               En cas de contestation d&apos;une sanction, vous pouvez faire appel auprès du support
-              Sugu. L&apos;appel est examiné sous <strong>5 jours ouvrés</strong>.
+              Feredia. L&apos;appel est examiné sous <strong>5 jours ouvrés</strong>.
             </p>
           </Section>
 
@@ -381,7 +381,7 @@ export default function AntiFraudPolicyPage() {
           <Section icon={Bell} title="Signaler un abus" id="signalement">
             <p>
               Si vous êtes témoin ou victime d&apos;une fraude ou d&apos;un comportement abusif
-              sur Sugu, vous pouvez le signaler de plusieurs manières :
+              sur Feredia, vous pouvez le signaler de plusieurs manières :
             </p>
             <div className="space-y-3">
               {[
@@ -391,7 +391,7 @@ export default function AntiFraudPolicyPage() {
                   method: "Via le chat support",
                   desc: (
                     <>
-                      Écrivez à l&apos;équipe Sugu depuis le{" "}
+                      Écrivez à l&apos;équipe Feredia depuis le{" "}
                       <Link href="/support-chat" className="text-[#F15412] hover:underline">chat support</Link>
                     </>
                   ),
@@ -439,7 +439,7 @@ export default function AntiFraudPolicyPage() {
           <Section icon={Mail} title="Contact anti-fraude" id="contact-fraude">
             <p>Pour signaler une fraude ou poser une question sur nos mesures de sécurité :</p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5 text-sm">
-              <p><strong>Équipe Anti-Fraude Sugu</strong></p>
+              <p><strong>Équipe Anti-Fraude Feredia</strong></p>
               <p>Email : <a href="mailto:fraude@sugu.pro" className="text-[#F15412] hover:underline">fraude@sugu.pro</a></p>
               <p>Email DPO : <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline">dpo@sugu.pro</a></p>
               <p>Chat : <Link href="/support-chat" className="text-[#F15412] hover:underline">ouvrir le chat support</Link></p>

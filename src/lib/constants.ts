@@ -1,8 +1,16 @@
 // ─── Site / Brand ────────────────────────────────────────────
-export const SITE_NAME = "Sugu";
+export const SITE_NAME = "Feredia";
+export const PUBLISHER = { name: "SCYENS SARL", url: "https://scyens.com/" } as const;
 export const SITE_TAGLINE = "La plus grande plateforme de vente en ligne";
 /** The site's public origin: NEXT_PUBLIC_APP_URL, the one variable for it. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sugu.pro").replace(/\/+$/, "");
+const configuredSiteUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://feredia.com").replace(/\/+$/, "");
+const publicAliases: Record<string, string> = {
+  "https://sugu.pro": "https://feredia.com",
+  "https://www.sugu.pro": "https://feredia.com",
+  "https://zk47m.sugu.pro": "https://zk47m.feredia.com",
+};
+export const SITE_URL = publicAliases[configuredSiteUrl] ?? configuredSiteUrl;
+export const IS_STAGING = SITE_URL === "https://zk47m.feredia.com";
 export const CDN_URL = "https://cdn.sugu.pro";
 
 // ─── Analytics ───────────────────────────────────────────────
@@ -22,7 +30,7 @@ export const SEO = {
   defaultTitle: `${SITE_NAME} — Votre marketplace en ligne`,
   titleTemplate: `%s | ${SITE_NAME}`,
   defaultDescription:
-    "Découvrez des milliers de produits au meilleur prix sur Sugu. Livraison rapide, paiement sécurisé, et un large choix de catégories.",
+    "Découvrez des milliers de produits au meilleur prix sur Feredia. Livraison rapide, paiement sécurisé, et un large choix de catégories.",
   locale: "fr_BF",
   type: "website",
   twitterHandle: "@sugu_pro",

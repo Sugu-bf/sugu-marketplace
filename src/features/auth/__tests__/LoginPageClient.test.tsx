@@ -42,7 +42,7 @@ describe("LoginPageClient — a limited number", () => {
 
     expect(await screen.findByText("Trop de tentatives")).toBeInTheDocument();
     expect(screen.getByText(/Réessayez dans 9 min/)).toBeInTheDocument();
-    expect(screen.queryByText("Nouveau sur Sugu ?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nouveau sur Feredia ?")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Continuer/ })).toBeDisabled();
   });
 });

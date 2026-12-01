@@ -13,7 +13,7 @@ export default function BecomeSellerCTA() {
           <div className="flex items-center gap-2 mb-1">
             <Store size={22} className="text-white" />
             <h2 className="text-xl sm:text-2xl font-bold text-white">
-              Devenez vendeur sur SUGU
+              Devenez vendeur sur Feredia
             </h2>
           </div>
           <p className="text-sm text-white/80 mt-1">

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Truck, Package, RotateCcw, Clock, MapPin, Shield, AlertTriangle, CreditCard, CheckCircle, XCircle, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Politique de Livraison & Retours — Sugu",
+  title: "Politique de Livraison & Retours — Feredia",
   description:
-    "Conditions de livraison, retours et remboursements sur la marketplace Sugu. Délais, zones couvertes, vérification des produits et processus de retour dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+    "Conditions de livraison, retours et remboursements sur la marketplace Feredia. Délais, zones couvertes, vérification des produits et processus de retour dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
   alternates: { canonical: "/politique-livraison-retours" },
   openGraph: {
-    title: "Politique de Livraison & Retours — Sugu",
+    title: "Politique de Livraison & Retours — Feredia",
     description:
-      "Tout savoir sur la livraison et les retours sur Sugu : délais, frais, vérification et remboursements.",
+      "Tout savoir sur la livraison et les retours sur Feredia : délais, frais, vérification et remboursements.",
     type: "article",
   },
 };
@@ -112,7 +112,7 @@ export default function DeliveryPolicyPage() {
           {/* 1 — Zones */}
           <Section icon={MapPin} title="Zones de livraison" id="zones">
             <p>
-              Sugu déploie progressivement ses services dans les 8 pays de la zone{" "}
+              Feredia déploie progressivement ses services dans les 8 pays de la zone{" "}
               <strong>UEMOA</strong>, regroupés en deux blocs régionaux :
               l&apos;<strong>Alliance des États du Sahel (AES)</strong> — Burkina Faso, Mali, Niger —
               et la <strong>CEDEAO</strong> — Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo.
@@ -180,7 +180,7 @@ export default function DeliveryPolicyPage() {
               accessibilité de l&apos;adresse de livraison.
             </p>
             <p>
-              Sugu ne peut être tenu responsable des retards de livraison, sauf en cas de faute
+              Feredia ne peut être tenu responsable des retards de livraison, sauf en cas de faute
               avérée de la plateforme. Cependant, si un délai raisonnable est dépassé, vous pouvez
               adresser une réclamation au support à <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a>.
             </p>
@@ -246,7 +246,7 @@ export default function DeliveryPolicyPage() {
           {/* 5 — Réception et vérification */}
           <Section icon={CheckCircle} title="Réception et vérification" id="reception">
             <p>
-              La réception d&apos;une commande sur Sugu suit un <strong>processus de vérification en 3 étapes</strong>{" "}
+              La réception d&apos;une commande sur Feredia suit un <strong>processus de vérification en 3 étapes</strong>{" "}
               conçu pour protéger toutes les parties :
             </p>
 
@@ -325,7 +325,7 @@ export default function DeliveryPolicyPage() {
               </li>
               <li>
                 <strong>3 tentatives maximum</strong> — si le coursier entre un code incorrect 3 fois,
-                le système se verrouille et un agent Sugu intervient
+                le système se verrouille et un agent Feredia intervient
               </li>
               <li>
                 <strong>Stocké sous forme chiffrée</strong> — le code brut n&apos;est jamais
@@ -373,7 +373,7 @@ export default function DeliveryPolicyPage() {
                   <strong>Retour du colis</strong> — Le coursier reprend le colis et le retourne au vendeur.
                 </li>
                 <li>
-                  <strong>Résolution</strong> — L&apos;équipe Sugu examine la réclamation et propose une résolution
+                  <strong>Résolution</strong> — L&apos;équipe Feredia examine la réclamation et propose une résolution
                   sous <strong>5 jours ouvrés</strong>.
                 </li>
               </ol>
@@ -418,7 +418,7 @@ export default function DeliveryPolicyPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    <tr><td className="py-2.5 pr-4">Cash-on-Delivery (COD)</td><td className="py-2.5 pr-4">Crédit wallet Sugu</td><td className="py-2.5">Immédiat</td></tr>
+                    <tr><td className="py-2.5 pr-4">Cash-on-Delivery (COD)</td><td className="py-2.5 pr-4">Crédit wallet Feredia</td><td className="py-2.5">Immédiat</td></tr>
                     <tr><td className="py-2.5 pr-4">Mobile Money</td><td className="py-2.5 pr-4">Retour sur le compte Mobile Money</td><td className="py-2.5">3 – 5 jours ouvrés</td></tr>
                   </tbody>
                 </table>
@@ -467,7 +467,7 @@ export default function DeliveryPolicyPage() {
           <Section icon={Mail} title="Contact livraison" id="contact-livraison">
             <p>Pour toute question relative à votre livraison :</p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5 text-sm">
-              <p><strong>Support Client Sugu</strong></p>
+              <p><strong>Support Client Feredia</strong></p>
               <p>Email : <a href="mailto:support@sugu.pro" className="text-[#F15412] hover:underline">support@sugu.pro</a></p>
               <p>Chat en ligne : <Link href="/support-chat" className="text-[#F15412] hover:underline">ouvrir le chat support</Link></p>
             </div>
