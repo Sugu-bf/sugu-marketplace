@@ -160,7 +160,7 @@ export default function Footer() {
             </div>
 
             <p className="text-sm text-gray-500 leading-relaxed mb-5 max-w-[280px]">
-              Feredia est la plus grande plateforme de vente en ligne en Afrique
+              Feredia est la place de marché de SCYENS SARL. Commandez auprès des boutiques et suivez vos livraisons.
             </p>
 
             {/* Contact info */}
