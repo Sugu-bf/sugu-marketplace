@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Documents de travail locaux (jamais versionnés)
+/AGENTS.md
+/docs/AUDIT_FIXES_REPRISE.md
+/docs/AUDIT_PRE_PRODUCTION_2026-10-29.md
+/docs/AUDIT_PRE_PRODUCTION_2026-10-29_NOTES.md
+/docs/PLAN_VIDEOS_FONCTIONNALITES.md
+/docs/audit-fix-reports/
