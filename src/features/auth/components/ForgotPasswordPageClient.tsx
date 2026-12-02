@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,6 +15,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import { OtpInput } from "@/components/ui";
+import { isApiError } from "@/lib/api/errors";
 import { passwordPolicyError } from "../models/password-policy";
 import {
   forgotPassword,
@@ -26,6 +27,8 @@ import {
 } from "../services/auth-service";
 
 type ForgotStep = "email" | "otp" | "new-password" | "success";
+
+const RESEND_DELAY_SECONDS = 60;
 
 // Un compte ouvert avec un numéro de téléphone n'a pas de mot de passe : il se
 // connecte avec le code reçu par SMS. La réinitialisation se fait par e-mail.
@@ -49,6 +52,14 @@ function ForgotPasswordPageClient() {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [successMessage, setSuccessMessage] = useState("");
 
+  // Le délai entre deux e-mails est imposé par le serveur : le décompte part dès
+  // le premier envoi et reprend la durée qu'il annonce en cas de refus.
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((seconds) => seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   // ─── Step 1: Envoyer l'email de réinitialisation ───────────
   const handleSendEmail = useCallback(
     async (e: React.FormEvent) => {
@@ -61,6 +72,7 @@ function ForgotPasswordPageClient() {
       try {
         await forgotPassword(emailValue.trim());
         setStep("otp");
+        setResendCooldown(RESEND_DELAY_SECONDS);
       } catch (err) {
         setError(getAuthErrorMessage(err));
       } finally {
@@ -150,14 +162,11 @@ function ForgotPasswordPageClient() {
       });
       setSuccessMessage("Code renvoyé !");
       setTimeout(() => setSuccessMessage(""), 3000);
-      setResendCooldown(60);
-      const timer = setInterval(() => {
-        setResendCooldown((prev) => {
-          if (prev <= 1) { clearInterval(timer); return 0; }
-          return prev - 1;
-        });
-      }, 1000);
+      setResendCooldown(RESEND_DELAY_SECONDS);
     } catch (err) {
+      if (isApiError(err) && err.status === 429) {
+        setResendCooldown(Math.ceil(err.details?.retryAfter ?? RESEND_DELAY_SECONDS));
+      }
       setError(getAuthErrorMessage(err));
     }
   }, [emailValue, resendCooldown]);
