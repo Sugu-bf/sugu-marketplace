@@ -15,6 +15,9 @@ export const DELIVERY_CODE_STATES = [
   "product_payment_pending",
   "delivered",
   "failed",
+  // Trop de codes erronés saisis : la remise est bloquée jusqu'au déblocage
+  // par l'agence ou le support. Le message du serveur dit quoi faire.
+  "locked",
   "order_closed",
 ] as const;
 

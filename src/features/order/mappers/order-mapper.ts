@@ -34,6 +34,7 @@ function mapShipments(raw: unknown[] | undefined): TrackedShipment[] {
     shipments.push({
       id: shipment.id,
       storeName: shipment.storeName ?? null,
+      status: shipment.status ?? null,
       agencyName: shipment.agency.name,
       agencyRating: shipment.agency.rating,
       shippingMethod: shippingMethodLabel(shipment.method),
@@ -116,12 +117,36 @@ const CLIENT_TIMELINE_LABEL: Record<string, string> = {
 };
 
 /**
+ * The last of the 4 buyer steps the order status proves reached, whatever the
+ * timeline recorded (-1: none). A delivered order whose history missed a
+ * milestone still shows its steps reached. An order that ended without
+ * delivery proves nothing: its timeline alone tells how far it went.
+ */
+const STATUS_STEP_FLOOR: Record<BackendOrderStatus, number> = {
+  pending: -1,
+  awaiting_payment: -1,
+  confirmed: 0,
+  processing: 1,
+  packed: 1,
+  shipped: 2,
+  delivered: 3,
+  canceled: -1,
+  returned: -1,
+  failed: -1,
+};
+
+/**
  * D3b — derive the 4-step short stepper from the canonical projection (same
  * source as the detailed timeline). The N canonical keys are mapped onto the 4
  * existing buyer steps; internal keys (vendor_handoff, agency_accepted, …) never
  * leak into the stepper. Always returns exactly 4 steps with their prior labels.
+ * A step the order status proves reached is shown reached, with no date when
+ * the timeline has none.
  */
-function deriveStepperFromCanonical(steps: CanonicalTimelineStep[]): TrackingStep[] {
+function deriveStepperFromCanonical(
+  steps: CanonicalTimelineStep[],
+  statusCode?: BackendOrderStatus,
+): TrackingStep[] {
   const byKey = new Map(steps.map((s) => [s.key, s] as const));
   const defs = [
     { id: "confirmed", label: "Confirmée", key: "vendor_confirmed" },
@@ -129,20 +154,20 @@ function deriveStepperFromCanonical(steps: CanonicalTimelineStep[]): TrackingSte
     { id: "shipping", label: "En livraison", key: "in_transit" },
     { id: "delivered", label: "Livrée", key: "delivered" },
   ];
+  const floor = statusCode ? STATUS_STEP_FLOOR[statusCode] ?? -1 : -1;
 
   const reachedAt = defs.map((d) => byKey.get(d.key)?.timestamp ?? null);
+  const reached = reachedAt.map((ts, i) => !!ts || i <= floor);
   let lastReached = -1;
-  reachedAt.forEach((ts, i) => {
-    if (ts) lastReached = i;
+  reached.forEach((isReached, i) => {
+    if (isReached) lastReached = i;
   });
 
   return defs.map((d, i) => {
     const ts = reachedAt[i];
-    const status: "completed" | "current" | "upcoming" = ts
-      ? i === lastReached
-        ? "current"
-        : "completed"
-      : "upcoming";
+    // Every step before the last one reached is behind the order.
+    const status: "completed" | "current" | "upcoming" =
+      i < lastReached ? "completed" : i === lastReached ? "current" : "upcoming";
     return {
       id: d.id,
       label: d.label,
@@ -151,6 +176,37 @@ function deriveStepperFromCanonical(steps: CanonicalTimelineStep[]): TrackingSte
       dateLabel: ts ? formatTimelineDate(ts) : null,
     };
   });
+}
+
+/**
+ * Whether the delivery of an open order did not go as planned: a shipment
+ * goes or went back to the seller, or the last attempt failed (no courier
+ * left again since). Read from the shipments when the backend gives their
+ * status, else from the timeline.
+ */
+function deriveDeliveryIssue(
+  api: OrderTrackingApiData,
+  shipments: TrackedShipment[],
+): TrackedOrder["deliveryIssue"] {
+  // An order that ended says so itself (cancelled, returned, failed, delivered).
+  if (api.statusCode !== "shipped" && api.statusCode !== "packed" && api.statusCode !== "processing") {
+    return null;
+  }
+
+  const statuses = shipments.map((s) => s.status ?? null);
+  if (statuses.includes("returned")) return "returned";
+  if (statuses.includes("returning")) return "returning";
+  if (statuses.includes("delivery_failed")) return "failed";
+  // The shipments tell where they stand: none failed.
+  if (statuses.some((status) => status !== null)) return null;
+
+  const failed = api.canonical_timeline.find((s) => s.key === "delivery_failed" && s.status !== "upcoming");
+  if (!failed) return null;
+  const leftAgain = api.canonical_timeline.find((s) => s.key === "in_transit" && s.timestamp);
+  if (leftAgain?.timestamp && failed.timestamp && Date.parse(leftAgain.timestamp) > Date.parse(failed.timestamp)) {
+    return null;
+  }
+  return "failed";
 }
 
 /**
@@ -168,6 +224,7 @@ export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
   const historySteps = canonicalGlobal.filter(
     (s) => s.status !== "upcoming" || COD_KEYS.has(s.key),
   );
+  const shipments = mapShipments(api.shipments);
 
   return {
     orderNumber: api.reference,
@@ -179,10 +236,16 @@ export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
     codFlowType: api.cod_flow_type ?? null,
     codPrepaid: api.cod_prepaid ?? false,
 
+    // What the buyer may still do — never offered unless the backend says so.
+    canCancel: api.can_cancel ?? false,
+    canRequestReturn: api.can_request_return ?? false,
+
+    deliveryIssue: deriveDeliveryIssue(api, shipments),
+
     // D3b — both representations now derive from the single canonical projection.
     // api.statusSteps / api.timeline (legacy) are no longer read.
     // Stepper: exactly 4 steps, derived from canonical (internal keys never leak).
-    trackingSteps: deriveStepperFromCanonical(canonicalGlobal),
+    trackingSteps: deriveStepperFromCanonical(canonicalGlobal, api.statusCode),
 
     // Detailed "Historique": reached milestones + COD jalons, newest first
     // (preserves the prior buyer ordering). Buyer labels preserved.
@@ -226,7 +289,7 @@ export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
     stores: mapOrderStores(api.stores),
 
     // Every shipment of the order
-    shipments: mapShipments(api.shipments),
+    shipments,
 
     // Pricing
     subtotal: api.pricing.subtotal,

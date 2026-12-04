@@ -34,6 +34,9 @@ function order(codMixte: Partial<CodMixte> = {}, overrides: Partial<TrackedOrder
     timeline: [],
     codFlowType: "mixte",
     codPrepaid: false,
+    canCancel: false,
+    canRequestReturn: false,
+    deliveryIssue: null,
     shipmentId: null,
     agencyName: "Livo",
     agencyRating: 4.5,
@@ -70,6 +73,12 @@ describe("hasTrackedOrderChanged", () => {
   test("sees a pay URL appear or change", () => {
     expect(hasTrackedOrderChanged(order({ payDeliveryFeeUrl: null }), order())).toBe(true);
     expect(hasTrackedOrderChanged(order(), order({ payProductFeeUrl: "https://api.sugu.test/api/v1/public/orders/x/pay-product-fee" }))).toBe(true);
+  });
+
+  test("sees what the buyer may do change, and a delivery that did not go as planned", () => {
+    expect(hasTrackedOrderChanged(order({}, { canCancel: true }), order({}, { canCancel: false }))).toBe(true);
+    expect(hasTrackedOrderChanged(order(), order({}, { canRequestReturn: true }))).toBe(true);
+    expect(hasTrackedOrderChanged(order(), order({}, { deliveryIssue: "failed" }))).toBe(true);
   });
 
   test("sees the order prepaid", () => {

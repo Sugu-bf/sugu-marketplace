@@ -25,7 +25,7 @@ vi.mock("@/lib/api", async () => {
 
 import { ApiError } from "@/lib/api/errors";
 import { DeliveryCodeCard } from "../components/DeliveryCodeCard";
-import { MAX_VERIFIED_AGE } from "../hooks/useDeliveryCode";
+import { MAX_LOADING_TIME, MAX_VERIFIED_AGE } from "../hooks/useDeliveryCode";
 import { queryDeliveryCode } from "../queries/order-queries";
 import { isDeliveryCodeSettled, mapDeliveryCodeEntry } from "../models/delivery-code";
 
@@ -386,5 +386,63 @@ describe("DeliveryCodeCard", () => {
     expect(JSON.stringify({ ...sessionStorage })).not.toContain(CODE);
     expect(document.cookie).not.toContain(CODE);
     expect(JSON.stringify(getMock.mock.calls)).not.toContain(CODE);
+  });
+});
+
+// ─── UAT 2026-11 (BUG-043 / BUG-045) ─────────────────────────
+
+describe("DeliveryCodeCard — a locked delivery and a reading that never ends", () => {
+  const LOCKED = entry(
+    "locked",
+    CODE,
+    "Trop de codes erronés ont été saisis : la remise est bloquée. L'agence de livraison va vous recontacter.",
+  );
+
+  test("reads the locked state, never with a code", () => {
+    expect(mapDeliveryCodeEntry(LOCKED)).toMatchObject({ state: "locked", code: null });
+    expect(isDeliveryCodeSettled([mapDeliveryCodeEntry(LOCKED)])).toBe(false);
+  });
+
+  test("shows the server's message for a locked delivery, without a spinner", async () => {
+    getMock.mockResolvedValue(answer(LOCKED));
+    renderWithProviders(card());
+
+    expect(await screen.findByText(LOCKED.message)).toBeInTheDocument();
+    expect(screen.queryByText("Chargement de votre code…")).toBeNull();
+    expect(shownCode()).toBeNull();
+  });
+
+  test("shows the server's message for a failed attempt, without a spinner", async () => {
+    const FAILED = entry("failed", null, "La tentative de livraison a échoué.");
+    getMock.mockResolvedValue(answer(FAILED));
+    renderWithProviders(card());
+
+    expect(await screen.findByText(FAILED.message)).toBeInTheDocument();
+    expect(screen.queryByText("Chargement de votre code…")).toBeNull();
+  });
+
+  test("stops loading after a while and offers to try again", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      getMock.mockReturnValueOnce(new Promise(() => {}));
+      renderWithProviders(card());
+      expect(screen.getByText("Chargement de votre code…")).toBeInTheDocument();
+
+      await act(async () => {
+        vi.advanceTimersByTime(MAX_LOADING_TIME + 100);
+      });
+
+      expect(screen.queryByText("Chargement de votre code…")).toBeNull();
+      expect(screen.getByText(UNVERIFIED)).toBeInTheDocument();
+
+      getMock.mockResolvedValueOnce(answer(AVAILABLE));
+      const again = screen.getByRole("button", { name: "Réessayer" });
+      expect(again).toBeEnabled();
+      fireEvent.click(again);
+      await vi.waitFor(() => expect(shownCode()).toHaveTextContent(CODE));
+      expect(getMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

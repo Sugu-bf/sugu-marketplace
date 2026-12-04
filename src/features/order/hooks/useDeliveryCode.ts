@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isApiError } from "@/lib/api";
 import { queryDeliveryCode } from "../queries/order-queries";
 import { isDeliveryCodeSettled } from "../models/delivery-code";
@@ -15,6 +15,12 @@ const REFRESH_INTERVAL = 20_000;
  * ont manqué (onglet en arrière-plan, appareil en veille, requête en panne).
  */
 export const MAX_VERIFIED_AGE = 2 * REFRESH_INTERVAL + 5_000;
+
+/**
+ * Au-delà de cette attente, une lecture qui n'aboutit pas est dite en échec :
+ * le client voit pourquoi et peut réessayer, jamais un chargement sans fin.
+ */
+export const MAX_LOADING_TIME = 15_000;
 
 export type DeliveryCodeProblem = "sign_in" | "not_yours" | "unverified";
 
@@ -35,8 +41,10 @@ export type DeliveryCodeProblem = "sign_in" | "not_yours" | "unverified";
  * navigateur.
  */
 export function useDeliveryCode(orderId: string, signal: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ["order", orderId, "delivery-code", signal];
   const query = useQuery<DeliveryCodeEntry[]>({
-    queryKey: ["order", orderId, "delivery-code", signal],
+    queryKey,
     queryFn: () => queryDeliveryCode(orderId),
     staleTime: 0,
     gcTime: 0,
@@ -62,7 +70,7 @@ export function useDeliveryCode(orderId: string, signal: string) {
     if (outdated && !isFetching) void refetch();
   }, [outdated, isFetching, refetch]);
 
-  const problem: DeliveryCodeProblem | null = !query.error
+  const failure: DeliveryCodeProblem | null = !query.error
     ? null
     : isApiError(query.error) && query.error.status === 401
       ? "sign_in"
@@ -70,15 +78,40 @@ export function useDeliveryCode(orderId: string, signal: string) {
         ? "not_yours"
         : "unverified";
 
+  // Première lecture, ou relecture d'une réponse trop ancienne.
+  const loading = query.isPending || (outdated && !failure);
+  // Une lecture qui dure trop est dite en échec : elle reste relançable.
+  // Un nouvel essai du client redonne à la lecture tout son temps.
+  const [attempt, setAttempt] = useState(0);
+  const loadingKey = loading
+    ? `${signal}|${query.dataUpdatedAt}|${query.errorUpdatedAt}|${attempt}`
+    : null;
+  const [stalledKey, setStalledKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (loadingKey === null) return;
+    const timer = setTimeout(() => setStalledKey(loadingKey), MAX_LOADING_TIME);
+    return () => clearTimeout(timer);
+  }, [loadingKey]);
+  const stalled = loadingKey !== null && stalledKey === loadingKey;
+
+  const problem: DeliveryCodeProblem | null = failure ?? (stalled ? "unverified" : null);
+
   return {
     // Seulement ce que le serveur vient de confirmer.
     deliveries: problem || outdated ? undefined : query.data,
-    // Première lecture, ou relecture d'une réponse trop ancienne.
-    isLoading: query.isPending || (outdated && !problem),
-    isRetrying: query.isFetching && problem === "unverified",
+    isLoading: loading && !stalled,
+    // Pas pendant une lecture bloquée : le client peut toujours redemander.
+    isRetrying: query.isFetching && problem === "unverified" && !stalled,
     problem,
     retry: () => {
-      void query.refetch();
+      // Une lecture qui n'a jamais abouti est d'abord abandonnée : redemander
+      // ne ferait que l'attendre.
+      if (stalled) {
+        setAttempt((n) => n + 1);
+        void queryClient.cancelQueries({ queryKey }).then(() => query.refetch());
+      } else {
+        void query.refetch();
+      }
     },
   };
 }

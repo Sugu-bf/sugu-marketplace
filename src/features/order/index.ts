@@ -10,6 +10,7 @@ export {
   OrderTrackingResponseSchema,
   PaymentStatusSchema,
   canPrepayCodClassic,
+  canRetryOnlinePayment,
 } from "./models/order";
 
 export type {
@@ -32,8 +33,15 @@ export {
   queryDeliveryCode,
   startOrderPayment,
   confirmOrderProducts,
+  cancelOrder,
+  requestOrderReturn,
 } from "./queries/order-queries";
-export type { OrderPaymentAction, OrderPaymentStartResponse } from "./queries/order-queries";
+export type {
+  OrderPaymentAction,
+  OrderPaymentStartResponse,
+  OrderReturnInput,
+  OrderReturnItemInput,
+} from "./queries/order-queries";
 
 export { isDeliveryCodeSettled } from "./models/delivery-code";
 export type { DeliveryCodeEntry, DeliveryCodeState } from "./models/delivery-code";

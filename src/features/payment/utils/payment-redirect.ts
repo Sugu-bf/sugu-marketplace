@@ -12,6 +12,11 @@
  * The trusted hosts come from `NEXT_PUBLIC_PAYMENT_REDIRECT_HOSTS`
  * (comma-separated hostnames, inlined at build time), with the production
  * providers as default.
+ *
+ * A local sandbox (e.g. SuguPay's payment page on `http://localhost:5173`)
+ * can be trusted outside production only, through
+ * `NEXT_PUBLIC_PAYMENT_REDIRECT_DEV_ORIGINS`: comma-separated full origins,
+ * matched exactly (scheme, host and port). A production build ignores it.
  */
 
 export const DEFAULT_PAYMENT_REDIRECT_HOSTS = ["app.ligdicash.com", "api.sugupay.net"] as const;
@@ -31,17 +36,63 @@ export const PAYMENT_REDIRECT_HOSTS: readonly string[] = parsePaymentRedirectHos
 );
 
 /**
+ * The local sandbox origins trusted outside production, from a
+ * comma-separated list of full origins (`http://localhost:5173`). Each entry
+ * is normalized to its origin; anything that is not an http(s) origin is
+ * left out. A production build trusts none, whatever the list says.
+ */
+export function parsePaymentRedirectDevOrigins(
+  raw: string | undefined,
+  nodeEnv: string | undefined = process.env.NODE_ENV
+): string[] {
+  if (nodeEnv === "production") return [];
+
+  const origins: string[] = [];
+  for (const entry of (raw ?? "").split(",")) {
+    const value = entry.trim();
+    if (value === "") continue;
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") continue;
+      if (parsed.username !== "" || parsed.password !== "") continue;
+      if (!origins.includes(parsed.origin)) origins.push(parsed.origin);
+    } catch {
+      // Not an origin: left out.
+    }
+  }
+  return origins;
+}
+
+export const PAYMENT_REDIRECT_DEV_ORIGINS: readonly string[] = parsePaymentRedirectDevOrigins(
+  process.env.NEXT_PUBLIC_PAYMENT_REDIRECT_DEV_ORIGINS
+);
+
+/**
  * The URL to send the buyer to, normalized, or `null` when it is not a
  * trusted payment provider URL.
  */
 export function safePaymentRedirectUrl(
   url: unknown,
-  allowedHosts: readonly string[] = PAYMENT_REDIRECT_HOSTS
+  allowedHosts: readonly string[] = PAYMENT_REDIRECT_HOSTS,
+  devOrigins: readonly string[] = PAYMENT_REDIRECT_DEV_ORIGINS
 ): string | null {
   if (typeof url !== "string" || url.length === 0) return null;
   // The WHATWG parser silently trims whitespace and turns "\" into "/";
   // a provider URL never needs either, so refuse rather than reinterpret.
   if (url !== url.trim() || url.includes("\\")) return null;
+
+  // A local sandbox, trusted outside production only: same scheme, host and port.
+  if (devOrigins.length > 0 && /^https?:\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.username === "" && parsed.password === "" && devOrigins.includes(parsed.origin)) {
+        return parsed.href;
+      }
+    } catch {
+      return null;
+    }
+  }
+
   if (!/^https:\/\//i.test(url)) return null;
 
   let parsed: URL;
@@ -61,7 +112,8 @@ export function safePaymentRedirectUrl(
 
 export function isTrustedPaymentUrl(
   url: unknown,
-  allowedHosts: readonly string[] = PAYMENT_REDIRECT_HOSTS
+  allowedHosts: readonly string[] = PAYMENT_REDIRECT_HOSTS,
+  devOrigins: readonly string[] = PAYMENT_REDIRECT_DEV_ORIGINS
 ): boolean {
-  return safePaymentRedirectUrl(url, allowedHosts) !== null;
+  return safePaymentRedirectUrl(url, allowedHosts, devOrigins) !== null;
 }

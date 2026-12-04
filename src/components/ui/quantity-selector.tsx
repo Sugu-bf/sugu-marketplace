@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Minus, Plus } from "lucide-react";
 
@@ -15,24 +16,26 @@ interface QuantitySelectorProps {
 const sizeStyles = {
   sm: {
     button: "h-7 w-7",
-    text: "w-8 text-sm",
+    text: "min-w-8 text-sm",
     icon: 12,
   },
   md: {
     button: "h-9 w-9",
-    text: "w-10 text-base",
+    text: "min-w-10 text-base",
     icon: 14,
   },
   lg: {
     button: "h-11 w-11",
-    text: "w-12 text-lg",
+    text: "min-w-12 text-lg",
     icon: 16,
   },
 } as const;
 
 /**
- * Reusable quantity selector with increment/decrement buttons.
- * Client component — requires state management.
+ * Reusable quantity selector with increment/decrement buttons and a field the
+ * buyer can type a quantity in (a bulk order of 1 000 units is not 999 clicks).
+ * What is typed is kept between `min` and `max` once the field is left or
+ * Enter is pressed. Client component — requires state management.
  */
 function QuantitySelector({
   value,
@@ -45,6 +48,19 @@ function QuantitySelector({
   const styles = sizeStyles[size];
   const canDecrement = value > min;
   const canIncrement = value < max;
+  // What is being typed, until the field is left: null shows the value.
+  const [draft, setDraft] = useState<string | null>(null);
+  // Wide enough for the largest quantity allowed, in digits.
+  const digits = Math.max(String(Math.max(max, value)).length, 2);
+
+  const commit = () => {
+    if (draft === null) return;
+    setDraft(null);
+    const typed = Number.parseInt(draft, 10);
+    if (Number.isNaN(typed)) return;
+    const clamped = Math.min(max, Math.max(min, typed));
+    if (clamped !== value) onChange(clamped);
+  };
 
   return (
     <div
@@ -70,16 +86,31 @@ function QuantitySelector({
         <Minus size={styles.icon} />
       </button>
 
-      <span
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        autoComplete="off"
+        value={draft ?? String(value)}
+        onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 7))}
+        onFocus={(e) => e.target.select()}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          } else if (e.key === "Escape") {
+            setDraft(null);
+          }
+        }}
         className={cn(
-          "flex items-center justify-center font-semibold text-foreground select-none border-x border-border",
+          "self-stretch bg-transparent text-center font-semibold text-foreground border-x border-border tabular-nums",
+          "focus:outline-none focus:bg-primary/5",
           styles.text
         )}
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {value}
-      </span>
+        style={{ width: `${digits + 2}ch` }}
+        aria-label="Quantité"
+      />
 
       <button
         type="button"

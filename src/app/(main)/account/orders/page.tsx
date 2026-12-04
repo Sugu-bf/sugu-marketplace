@@ -17,7 +17,8 @@ export const metadata = createMetadata({ title: "Mes Commandes", description: "C
 // COD Mixte step labels for the orders list
 const COD_STEP_LABELS: Record<string, string> = {
   awaiting_vendor: "Attente vendeur",
-  awaiting_negotiation: "Négociation",
+  // Before the agency accepted the delivery; after, see COD_COURIER_PENDING_LABEL.
+  awaiting_negotiation: "Attente agence",
   awaiting_delivery_payment: "Payer livraison",
   awaiting_pickup: "Collecte",
   awaiting_inspection: "Inspection",
@@ -25,6 +26,9 @@ const COD_STEP_LABELS: Record<string, string> = {
   awaiting_code: "Code livraison",
   completed: "Terminée",
 };
+
+/** awaiting_negotiation once the agency accepted: a courier is being assigned. */
+const COD_COURIER_PENDING_LABEL = "Attribution livreur";
 
 export default async function OrdersPage({
   searchParams,
@@ -92,7 +96,12 @@ export default async function OrdersPage({
             const isCodLegacyAwaitingCash =
               order.cod_flow_type === "legacy" &&
               order.paymentStatusCode === "cod_pending";
-            const codStep = order.cod_current_step ? COD_STEP_LABELS[order.cod_current_step] : null;
+            const codStep =
+              order.cod_current_step === "awaiting_negotiation" && order.agencyAccepted === true
+                ? COD_COURIER_PENDING_LABEL
+                : order.cod_current_step
+                  ? COD_STEP_LABELS[order.cod_current_step]
+                  : null;
             // C1-res — the « Payer livraison » indicator must NOT fire before the
             // agency has accepted (parity with the 6C-4 track-order gate); a missing
             // agencyAccepted defaults to false upstream, so it never re-opens payment.

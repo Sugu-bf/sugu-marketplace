@@ -141,6 +141,16 @@ describe("trust ceilings on the join form", () => {
     expect(screen.getByText(/Votre part estimée/).textContent?.replace(/\D/g, "")).toContain("11800");
   });
 
+  it("keeps a typed quantity within the viewer's ceiling", () => {
+    render(<GroupBuyPageClient {...props} initial={groupResponse({ my_standing: viewerStanding({ max_qty_here: 2 }) })} />);
+
+    const input = screen.getByRole("textbox", { name: "Quantité" });
+    fireEvent.change(input, { target: { value: "50" } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue("2");
+    expect(screen.getByRole("button", { name: "Augmenter la quantité" })).toBeDisabled();
+  });
+
   it("warns before someone reserves a quantity that pays first", () => {
     render(
       <GroupBuyPageClient

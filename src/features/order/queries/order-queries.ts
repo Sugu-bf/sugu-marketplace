@@ -122,3 +122,50 @@ export async function confirmOrderProducts(orderId: string): Promise<void> {
   const url = publicUrl(`orders/${encodeURIComponent(orderId)}/verify-products`);
   await api.post(url, { body: { accepted: true } });
 }
+
+/**
+ * The buyer cancels the order, before any courier has picked the parcel up.
+ * The backend decides (`can_cancel` of the tracking payload says when the
+ * page may offer it); a refusal comes back as a 422 with its reason.
+ *
+ * Endpoint: POST /api/v1/orders/{orderId}/cancel — body `{ reason? }`
+ * Auth: the buyer of the order — Bearer injected by the Web BFF.
+ * Never retried: the cancellation is done once.
+ *
+ * @throws ApiError
+ */
+export async function cancelOrder(orderId: string, reason?: string): Promise<void> {
+  const url = v1Url(`orders/${encodeURIComponent(orderId)}/cancel`);
+  const trimmed = reason?.trim();
+  await api.post(url, { body: trimmed ? { reason: trimmed } : {}, retries: 0 });
+}
+
+/** One line of a return request: the order item and how many of its units. */
+export interface OrderReturnItemInput {
+  order_item_id: string;
+  qty: number;
+  condition?: string;
+  reason?: string;
+}
+
+export interface OrderReturnInput {
+  order_id: string;
+  /** What the buyer says of the return (required by the backend). */
+  reason: string;
+  reason_code?: string;
+  items: OrderReturnItemInput[];
+}
+
+/**
+ * The buyer asks to return items of a delivered order, within the return
+ * window (`can_request_return` of the tracking payload says when).
+ *
+ * Endpoint: POST /api/v1/returns — body `{ order_id, reason, reason_code?, items }`
+ * Auth: the buyer of the order — Bearer injected by the Web BFF.
+ * Never retried: each call would open a new request.
+ *
+ * @throws ApiError
+ */
+export async function requestOrderReturn(input: OrderReturnInput): Promise<void> {
+  await api.post(v1Url("returns"), { body: input, retries: 0 });
+}

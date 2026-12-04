@@ -8,6 +8,7 @@ import {
   CreditCard,
   KeyRound,
   Loader2,
+  Lock,
   RefreshCw,
   WifiOff,
 } from "lucide-react";
@@ -150,6 +151,8 @@ function DeliveryCodeEntryView({
         return { icon: CheckCircle2, tone: "success" as const };
       case "failed":
         return { icon: AlertCircle, tone: "warning" as const };
+      case "locked":
+        return { icon: Lock, tone: "warning" as const };
       default:
         return { icon: Clock, tone: "neutral" as const };
     }

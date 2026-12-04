@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 
 /**
  * Messages layout — auth guard + full-height container.
- * Does NOT use the account sidebar — chat fills the full width.
+ * Does NOT use the account sidebar — chat fills the full width, and the
+ * height left under the header by the (chat) layout.
  */
 export default async function MessagesLayout({
   children,
@@ -24,7 +25,7 @@ export default async function MessagesLayout({
   }
 
   return (
-    <div className="h-[calc(100dvh-64px)] overflow-hidden">
+    <div className="h-full overflow-hidden">
       {children}
     </div>
   );

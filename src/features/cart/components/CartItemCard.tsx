@@ -124,7 +124,7 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
                   )
                 }
                 min={line.minOrderQuantity}
-                max={line.maxQuantity ?? 500}
+                max={Math.max(line.minOrderQuantity, Math.min(line.maxQuantity ?? 500, 500))}
                 size="sm"
               />
               {/* Loading overlay on stepper */}

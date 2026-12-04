@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api";
 import { Button, Badge, buttonVariants } from "@/components/ui";
 import {
+  Check,
   CheckCircle2,
   Headphones,
   Clock,
@@ -20,14 +21,17 @@ import {
   Banknote,
   MessageCircle,
   Undo2,
+  RefreshCw,
 } from "lucide-react";
 import { useStartCourierConversation } from "@/features/messaging/hooks";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
 import { openSupportChat } from "@/features/support-chat/launcher";
 import { formatPrice } from "@/lib/constants";
-import { canPrepayCodClassic } from "@/features/order";
+import { canPrepayCodClassic, canRetryOnlinePayment } from "@/features/order";
 import { safePaymentRedirectUrl } from "@/features/payment/utils/payment-redirect";
+import { retryOrderPayment } from "@/features/payment/api/payment.api";
 import { confirmOrderProducts, startOrderPayment } from "../queries/order-queries";
+import { OrderAfterSaleActions } from "./OrderAfterSaleActions";
 import type { OrderPaymentAction } from "../queries/order-queries";
 import type { OrderItem, TrackedOrder } from "@/features/order";
 import type { OrderStore } from "../models/order";
@@ -40,9 +44,11 @@ const COD_MIXTE_STEP_LABELS: Record<string, { label: string; description: string
     description: "Le vendeur vérifie la disponibilité de vos produits.",
     icon: Package,
   },
+  // The agency has not accepted the delivery yet (agencyAccepted false);
+  // once it has, see COD_MIXTE_COURIER_PENDING.
   awaiting_negotiation: {
-    label: "Négociation livraison",
-    description: "L'agence négocie les frais de livraison avec vous.",
+    label: "En attente de l'agence de livraison",
+    description: "L'agence de livraison examine votre commande.",
     icon: Truck,
   },
   awaiting_delivery_payment: {
@@ -76,6 +82,28 @@ const COD_MIXTE_STEP_LABELS: Record<string, { label: string; description: string
     icon: CheckCircle2,
   },
 };
+
+/**
+ * awaiting_negotiation once the agency accepted the delivery: what is left is
+ * to assign a courier, nothing is negotiated with the buyer.
+ */
+const COD_MIXTE_COURIER_PENDING = {
+  label: "Attribution d'un livreur",
+  description: "L'agence va assigner un livreur à votre commande.",
+  icon: Truck,
+};
+
+/** The label of a COD Mixte step, as the buyer reads it. */
+function codMixteStepInfo(codMixte: Pick<NonNullable<TrackedOrder["codMixte"]>, "currentStep" | "agencyAccepted">) {
+  if (codMixte.currentStep === "awaiting_negotiation" && codMixte.agencyAccepted) {
+    return COD_MIXTE_COURIER_PENDING;
+  }
+  return COD_MIXTE_STEP_LABELS[codMixte.currentStep] ?? {
+    label: "Commande en cours",
+    description: "",
+    icon: Clock,
+  };
+}
 
 // ─── Errors of the order actions ──────────────────────────────
 
@@ -113,11 +141,19 @@ interface TrackingOrderSummaryProps {
   total: number;
   paymentMethod: string;
   paymentStatus: TrackedOrder["paymentStatus"];
+  /** Where the order stands: gates what is still offered (pay, cancel). */
+  status?: TrackedOrder["status"];
   codMixte: TrackedOrder["codMixte"];
   codFlowType?: TrackedOrder["codFlowType"];
   codPrepaid?: TrackedOrder["codPrepaid"];
   shipmentId?: string | null;
   hasCourier?: boolean;
+  /** The backend allows the buyer to cancel the order now. */
+  canCancel?: boolean;
+  /** The backend allows the buyer to ask for a return now. */
+  canRequestReturn?: boolean;
+  /** Called once the buyer changed the order (cancelled, return asked). */
+  onOrderChanged?: () => void;
   className?: string;
 }
 
@@ -137,17 +173,24 @@ function TrackingOrderSummary({
   total,
   paymentMethod,
   paymentStatus,
+  status,
   codMixte,
   codFlowType,
   codPrepaid,
   shipmentId,
   hasCourier,
+  canCancel = false,
+  canRequestReturn = false,
+  onOrderChanged,
   className,
 }: TrackingOrderSummaryProps) {
   const isCodMixte = codMixte?.isCodMixte ?? false;
   // C2-paiement — COD classic can be prepaid online (cumulative). OPTION only:
   // the cash-at-delivery path stays available while not yet prepaid.
-  const showCodClassicPay = canPrepayCodClassic({ codFlowType: codFlowType ?? null, codPrepaid: codPrepaid ?? false, total, paymentStatus, codMixte });
+  const showCodClassicPay = canPrepayCodClassic({ codFlowType: codFlowType ?? null, codPrepaid: codPrepaid ?? false, total, paymentStatus, codMixte, status });
+  // An online order whose payment did not go through can be paid again
+  // until the order moves on (the backend refuses an order no longer payable).
+  const showOnlinePaymentRetry = canRetryOnlinePayment({ codFlowType: codFlowType ?? null, codMixte, paymentStatus, status });
   const startCourierConv = useStartCourierConversation();
   const router = useRouter();
   // The live support chat of the page (SupportChatWidget, rendered by the
@@ -217,12 +260,13 @@ function TrackingOrderSummary({
                 </p>
                 {item.quantity > 1 && (
                   <p className="text-xs text-muted-foreground">
-                    {item.quantity} quantité
+                    {item.quantity} × {formatPrice(item.price)}
                   </p>
                 )}
               </div>
+              {/* The line total: the sum of the lines is the subtotal below. */}
               <span className="flex-shrink-0 text-sm font-bold text-foreground">
-                {formatPrice(item.price)}
+                {formatPrice(item.total)}
               </span>
             </div>
           ))}
@@ -292,6 +336,7 @@ function TrackingOrderSummary({
           paymentStatus={paymentStatus}
           paymentMethod={paymentMethod}
           codMixte={codMixte}
+          status={status}
         />
 
         {/* ═══ COD Mixte Payment Action Buttons ═══ */}
@@ -303,6 +348,20 @@ function TrackingOrderSummary({
         {showCodClassicPay && (
           <CodClassicPayAction orderId={orderId} total={total} />
         )}
+
+        {/* ═══ Online payment that did not go through — pay again ═══ */}
+        {showOnlinePaymentRetry && (
+          <OnlinePaymentRetryAction orderId={orderId} total={total} />
+        )}
+
+        {/* ═══ Cancel before pickup / ask for a return once delivered ═══ */}
+        <OrderAfterSaleActions
+          orderId={orderId}
+          items={items}
+          canCancel={canCancel}
+          canRequestReturn={canRequestReturn}
+          onChanged={onOrderChanged}
+        />
 
         {/* Support buttons — the help centre, and the live support chat of
             this page (SupportChatWidget, rendered by the tracking page) */}
@@ -362,11 +421,7 @@ function TrackingOrderSummary({
 // ─── COD Mixte Status Card ──────────────────────────────────────
 
 function CodMixteStatusCard({ codMixte }: { codMixte: NonNullable<TrackedOrder["codMixte"]> }) {
-  const stepInfo = COD_MIXTE_STEP_LABELS[codMixte.currentStep] ?? {
-    label: codMixte.currentStep,
-    description: "",
-    icon: Clock,
-  };
+  const stepInfo = codMixteStepInfo(codMixte);
 
   const StepIcon = stepInfo.icon;
   const isActionRequired =
@@ -449,8 +504,9 @@ function ProgressSegment({ label, filled }: { label: string; filled: boolean }) 
           filled ? "bg-green-500" : "bg-gray-200"
         )}
       />
-      <p className="text-[10px] text-muted-foreground mt-1 text-center">
-        {label} {filled ? "✓" : ""}
+      <p className="text-[10px] text-muted-foreground mt-1 flex items-center justify-center gap-0.5">
+        {label}
+        {filled && <Check size={10} strokeWidth={3} className="text-green-600" aria-label="payé" />}
       </p>
     </div>
   );
@@ -510,6 +566,66 @@ function CodClassicPayAction({
       <p className="text-center text-[11px] text-muted-foreground">
         Optionnel — vous pouvez aussi régler en espèces à la livraison.
       </p>
+    </div>
+  );
+}
+
+// ─── Online payment that did not go through ─────────────────────
+
+function retryPaymentError(err: unknown): string {
+  if (isApiError(err)) {
+    if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") return NETWORK_ERROR;
+    if (err.status === 409) {
+      return "Cette commande ne peut plus être payée en ligne : elle est déjà payée, annulée ou en cours de vérification.";
+    }
+    if (err.status === 429) return "Trop de tentatives. Veuillez patienter un moment.";
+  }
+  return PAYMENT_START_ERROR;
+}
+
+function OnlinePaymentRetryAction({ orderId, total }: { orderId: string; total: number }) {
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const handleRetry = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // Same as the checkout's « Réessayer le paiement »: a new provider
+      // checkout for this order, the page goes to it.
+      const result = await retryOrderPayment(orderId);
+      const paymentUrl = safePaymentRedirectUrl(result.payment_url);
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return;
+      }
+      setError(PAYMENT_START_ERROR);
+    } catch (err) {
+      setError(retryPaymentError(err));
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="space-y-2">
+      {error && (
+        <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700" role="alert">
+          {error}
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={handleRetry}
+        disabled={loading}
+        className="flex items-center justify-center gap-2 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+      >
+        {loading ? (
+          <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+        ) : (
+          <RefreshCw size={16} />
+        )}
+        {loading ? "Redirection..." : `Relancer le paiement — ${formatPrice(total)}`}
+      </button>
     </div>
   );
 }
@@ -676,10 +792,12 @@ function PaymentStatusBanner({
   paymentStatus,
   paymentMethod,
   codMixte,
+  status,
 }: {
   paymentStatus: string;
   paymentMethod: string;
   codMixte: TrackedOrder["codMixte"];
+  status?: TrackedOrder["status"];
 }) {
   const isCodMixte = codMixte?.isCodMixte ?? false;
 
@@ -722,6 +840,21 @@ function PaymentStatusBanner({
 
   // COD Legacy — cash on delivery, no online payment expected
   if (paymentStatus === "cod_pending") {
+    // Delivered: the cash was handed over at the door, nothing is left to pay.
+    if (status === "delivered") {
+      return (
+        <div className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2.5">
+          <Banknote size={18} className="text-green-600 flex-shrink-0" />
+          <span className="text-sm font-medium text-green-700">
+            Réglé en espèces à la livraison
+          </span>
+        </div>
+      );
+    }
+    // Ended without delivery: no cash will be asked.
+    if (status === "cancelled" || status === "returned" || status === "failed") {
+      return null;
+    }
     return (
       <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5">
         <Banknote size={18} className="text-amber-700 flex-shrink-0" />

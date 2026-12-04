@@ -23,53 +23,60 @@ export function GroupBuyProgress({ tiers, reservedQty, size = "md", className }:
 
   return (
     <div className={cn("w-full", className)}>
-      <div
-        className={cn("relative w-full rounded-full bg-primary-50", size === "md" ? "h-3" : "h-2")}
-        role="progressbar"
-        aria-label="Quantité réservée par le groupe"
-        aria-valuemin={0}
-        aria-valuemax={top}
-        aria-valuenow={reservedQty}
-        aria-valuetext={`${reservedQty} réservé${reservedQty > 1 ? "s" : ""} sur ${top} pour le meilleur prix`}
-      >
+      {/* Room on both sides for the half of the first and last marks that
+          sits outside the bar: they are centred on their quantity. */}
+      <div className={size === "md" ? "px-2.5" : "px-2"}>
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary-light to-primary transition-[width] duration-700 ease-out"
-          style={{ width: `${fill}%` }}
-        />
-        {sorted.map((tier) => {
-          const reached = reservedQty >= tier.min_qty;
-          return (
-            <span
-              key={tier.min_qty}
-              className={cn(
-                "absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white",
-                size === "md" ? "h-5 w-5" : "h-3.5 w-3.5",
-                reached ? "bg-primary" : "bg-primary-200",
-              )}
-              style={{ left: `${position(tier.min_qty)}%` }}
-              aria-hidden="true"
-            >
-              {reached && size === "md" && <Check size={11} strokeWidth={3} className="text-white" />}
-            </span>
-          );
-        })}
+          className={cn("relative w-full rounded-full bg-primary-50", size === "md" ? "h-3" : "h-2")}
+          role="progressbar"
+          aria-label="Quantité réservée par le groupe"
+          aria-valuemin={0}
+          aria-valuemax={top}
+          aria-valuenow={reservedQty}
+          aria-valuetext={`${reservedQty} réservé${reservedQty > 1 ? "s" : ""} sur ${top} pour le meilleur prix`}
+        >
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary-light to-primary transition-[width] duration-700 ease-out"
+            style={{ width: `${fill}%` }}
+          />
+          {sorted.map((tier) => {
+            const reached = reservedQty >= tier.min_qty;
+            return (
+              <span
+                key={tier.min_qty}
+                className={cn(
+                  "absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white",
+                  size === "md" ? "h-5 w-5" : "h-3.5 w-3.5",
+                  reached ? "bg-primary" : "bg-primary-200",
+                )}
+                style={{ left: `${position(tier.min_qty)}%` }}
+                aria-hidden="true"
+              >
+                {reached && size === "md" && <Check size={11} strokeWidth={3} className="text-white" />}
+              </span>
+            );
+          })}
+        </div>
       </div>
 
       {size === "md" && sorted.length > 0 && (
-        <ol className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Paliers de prix">
+        <ol
+          className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2"
+          aria-label="Paliers de prix"
+        >
           {sorted.map((tier) => {
             const reached = reservedQty >= tier.min_qty;
             return (
               <li
                 key={tier.min_qty}
                 className={cn(
-                  "min-w-[96px] flex-1 rounded-xl border px-2.5 py-2 text-center",
+                  "min-w-0 rounded-xl border px-2 py-2 text-center",
                   reached ? "border-primary/40 bg-primary-50" : "border-border bg-white",
                 )}
               >
                 <p className={cn("text-[11px] font-semibold", reached ? "text-primary-700" : "text-foreground/70")}>
                   {reached && <Check size={11} strokeWidth={3} className="mr-0.5 inline -mt-0.5" aria-hidden="true" />}
-                  Dès {tier.min_qty}
+                  Dès {tier.min_qty.toLocaleString("fr-FR")}
                 </p>
                 <p className={cn("text-sm font-bold", reached ? "text-primary" : "text-foreground")}>
                   {formatCentimes(tier.unit_price)}

@@ -17,7 +17,7 @@ const ERROR_BACKOFF_MAX = 60_000;     // 60s max on error
 /** What the page shows of each shipment of the order. */
 function shipmentsSignature(order: TrackedOrder): string {
   return order.shipments
-    .map((s) => [s.id, s.agencyName, s.driver?.name ?? "", s.driver?.phone ?? "", s.estimatedDate ?? "", s.estimatedTimeRange ?? ""].join("~"))
+    .map((s) => [s.id, s.status ?? "", s.agencyName, s.driver?.name ?? "", s.driver?.phone ?? "", s.estimatedDate ?? "", s.estimatedTimeRange ?? ""].join("~"))
     .join("|");
 }
 
@@ -35,6 +35,9 @@ export function hasTrackedOrderChanged(prev: TrackedOrder, next: TrackedOrder): 
     prev.estimatedDate === next.estimatedDate &&
     prev.paymentStatus === next.paymentStatus &&
     prev.codPrepaid === next.codPrepaid &&
+    prev.canCancel === next.canCancel &&
+    prev.canRequestReturn === next.canRequestReturn &&
+    prev.deliveryIssue === next.deliveryIssue &&
     shipmentsSignature(prev) === shipmentsSignature(next) &&
     // COD Mixte: split payment state and what gates its pay buttons
     prev.codMixte?.deliveryFeePaid === next.codMixte?.deliveryFeePaid &&
@@ -137,6 +140,8 @@ export function useOrderPolling(
 
     // Schedule next poll
     if (isMountedRef.current && !isHiddenRef.current) {
+      // One loop only, even when a refresh ran alongside a poll.
+      if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
         pollRef.current();
       }, getInterval());
@@ -197,5 +202,21 @@ export function useOrderPolling(
     };
   }, [initialData.status]);
 
-  return { order, isPolling, error };
+  /**
+   * Read the order again now — after the buyer acted on it (cancellation,
+   * return request): the page shows the new state without waiting for the
+   * next poll, and polls again until it is settled.
+   */
+  const refresh = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    stablePollsRef.current = 0;
+    terminalConfirmRef.current = 0;
+    setIsPolling(true);
+    void pollRef.current();
+  }, []);
+
+  return { order, isPolling, error, refresh };
 }

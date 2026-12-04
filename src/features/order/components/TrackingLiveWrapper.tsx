@@ -1,6 +1,8 @@
 "use client";
 
 import { useOrderPolling } from "../hooks/useOrderPolling";
+import { useDeliveryCode } from "../hooks/useDeliveryCode";
+import { canRetryOnlinePayment } from "../models/order";
 import type { TrackedOrder } from "../models/order";
 import type { StepperStep } from "@/components/ui";
 
@@ -19,6 +21,13 @@ const END_STATUS_MESSAGES: Partial<Record<TrackedOrder["status"], string>> = {
   failed: "Votre commande n'a pas abouti",
 };
 
+/** The delivery of an open order did not go as planned. */
+const DELIVERY_ISSUE_MESSAGES: Record<NonNullable<TrackedOrder["deliveryIssue"]>, string> = {
+  failed: "La livraison n'a pas pu aboutir — votre colis n'a pas été remis",
+  returning: "Votre colis est retourné au vendeur",
+  returned: "Votre colis a été retourné au vendeur",
+};
+
 interface TrackingLiveWrapperProps {
   orderId: string;
   initialData: TrackedOrder;
@@ -34,7 +43,7 @@ export function TrackingLiveWrapper({
   orderId,
   initialData,
 }: TrackingLiveWrapperProps) {
-  const { order, isPolling, error } = useOrderPolling(orderId, initialData);
+  const { order, isPolling, error, refresh } = useOrderPolling(orderId, initialData);
 
   // Map tracking steps to Stepper format
   const stepperSteps: StepperStep[] = order.trackingSteps.map((s) => ({
@@ -59,7 +68,14 @@ export function TrackingLiveWrapper({
     order.driver?.name ?? "",
     order.codMixte?.currentStep ?? "",
     order.codMixte?.productFeePaid ? "paid" : "",
+    order.deliveryIssue ?? "",
   ].join("|");
+
+  // The delivery code answer also tells a failed attempt (same query as the
+  // code card below: one request for both).
+  const { deliveries } = useDeliveryCode(orderId, deliveryCodeSignal);
+  const attemptFailed =
+    order.deliveryIssue === "failed" || (deliveries ?? []).some((d) => d.state === "failed");
 
   // Determine map status message
   const mapStatusMessage = (() => {
@@ -67,13 +83,28 @@ export function TrackingLiveWrapper({
     const endMessage = END_STATUS_MESSAGES[order.status];
     if (endMessage) return endMessage;
 
+    // The parcel goes back, or the last attempt failed: never « en route ».
+    if (order.deliveryIssue === "returning" || order.deliveryIssue === "returned") {
+      return DELIVERY_ISSUE_MESSAGES[order.deliveryIssue];
+    }
+    if (attemptFailed && order.status !== "delivered") {
+      return DELIVERY_ISSUE_MESSAGES.failed;
+    }
+
+    // An online order not paid yet is not « confirmée ».
+    if (canRetryOnlinePayment(order)) {
+      return order.paymentStatus === "failed" ? "Le paiement n'a pas abouti" : "Paiement en attente";
+    }
+
     // COD Mixte-specific messages
     if (order.codMixte?.isCodMixte) {
       switch (order.codMixte.currentStep) {
         case "awaiting_vendor":
           return "En attente de confirmation du vendeur";
         case "awaiting_negotiation":
-          return "Négociation des frais de livraison en cours";
+          return order.codMixte.agencyAccepted
+            ? "L'agence va assigner un livreur"
+            : "En attente de l'agence de livraison";
         case "awaiting_delivery_payment":
           return "Payez la livraison pour déclencher le déplacement";
         case "awaiting_pickup":
@@ -176,11 +207,15 @@ export function TrackingLiveWrapper({
             total={order.total}
             paymentMethod={order.paymentMethod}
             paymentStatus={order.paymentStatus}
+            status={order.status}
             codMixte={order.codMixte}
             codFlowType={order.codFlowType}
             codPrepaid={order.codPrepaid}
             shipmentId={order.shipmentId}
             hasCourier={!!order.driver}
+            canCancel={order.canCancel}
+            canRequestReturn={order.canRequestReturn}
+            onOrderChanged={refresh}
           />
 
           {/* Estimated Delivery */}

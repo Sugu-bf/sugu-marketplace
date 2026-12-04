@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button, QuantitySelector } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
 import { ShoppingCart, Zap, Truck, RotateCcw, ShieldCheck, Loader2, XCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
@@ -22,6 +23,9 @@ import {
   isStockQuantityUnknown,
   resolveApiVariant,
 } from "../utils/product-availability";
+
+/** The most units one cart line accepts (the cart API refuses more). */
+const CART_LINE_MAX_QUANTITY = 500;
 
 interface ProductActionsProps {
   product: Product;
@@ -206,6 +210,23 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       return atLeastMinimum;
     });
   }, [currentStock, isStockUnlimited, minimumQuantity]);
+
+  // The stock, and never more than one cart line holds.
+  const maximumQuantity = Math.max(
+    minimumQuantity,
+    !isStockUnlimited && currentStock !== null
+      ? Math.min(currentStock, CART_LINE_MAX_QUANTITY)
+      : CART_LINE_MAX_QUANTITY
+  );
+
+  // One click to the first quantity of each volume tier the buyer can order.
+  const tierShortcuts = useMemo(
+    () =>
+      [...new Set((activeBulkPrices ?? []).map((tier) => tier.minQty))]
+        .filter((qty) => qty > 1 && qty >= minimumQuantity && qty <= maximumQuantity)
+        .sort((a, b) => a - b),
+    [activeBulkPrices, minimumQuantity, maximumQuantity]
+  );
 
   const canMeetMinimum = isStockUnlimited
     || currentStock === null
@@ -447,13 +468,33 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
             value={quantity}
             onChange={setQuantity}
             min={minimumQuantity}
-            max={!isStockUnlimited && currentStock !== null ? Math.max(minimumQuantity, currentStock) : 500}
+            max={maximumQuantity}
             size="md"
           />
           {minimumQuantity > 1 && (
             <p className="text-xs text-muted-foreground">
               Minimum de commande : {minimumQuantity}
             </p>
+          )}
+          {tierShortcuts.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Quantités des paliers">
+              {tierShortcuts.map((qty) => (
+                <button
+                  key={qty}
+                  type="button"
+                  onClick={() => setQuantity(qty)}
+                  aria-pressed={quantity === qty}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
+                    quantity === qty
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border text-foreground hover:border-primary/40 hover:bg-primary/5"
+                  )}
+                >
+                  Dès {qty.toLocaleString("fr-FR")}
+                </button>
+              ))}
+            </div>
           )}
         </div>
         {quantity > 1 && (

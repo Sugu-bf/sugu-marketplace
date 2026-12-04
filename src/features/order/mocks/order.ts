@@ -11,6 +11,9 @@ export function getMockTrackedOrder(): TrackedOrder {
     shipmentId: null,
     codFlowType: null,
     codPrepaid: false,
+    canCancel: false,
+    canRequestReturn: false,
+    deliveryIssue: null,
 
     trackingSteps: [
       {

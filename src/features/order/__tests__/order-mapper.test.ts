@@ -154,6 +154,17 @@ describe("canPrepayCodClassic — the online prepayment of a COD classic order",
     expect(canPrepayCodClassic({ ...cash, paymentStatus })).toBe(false);
   });
 
+  test.each(["shipping", "delivered", "cancelled", "returned", "failed"] as const)(
+    "is not offered once the order is %s",
+    (status) => {
+      expect(canPrepayCodClassic({ ...cash, status })).toBe(false);
+    },
+  );
+
+  test.each(["confirmed", "preparing"] as const)("is offered while the order is %s", (status) => {
+    expect(canPrepayCodClassic({ ...cash, status })).toBe(true);
+  });
+
   test("is not offered when already prepaid, on a COD Mixte order, or on an order that is not COD", () => {
     expect(canPrepayCodClassic({ ...cash, codPrepaid: true })).toBe(false);
     expect(canPrepayCodClassic({ ...cash, codMixte: codMixteBlock() })).toBe(false);
@@ -272,5 +283,118 @@ describe("mapApiToTrackedOrder — delivery details", () => {
       ["S2", null],
     ]);
     expect(mapApiToTrackedOrder(baseApiOrder()).shipments).toEqual([]);
+  });
+});
+
+describe("mapApiToTrackedOrder — the stepper follows the order status (BUG-022/028)", () => {
+  const confirmedOnly = [
+    { key: "vendor_confirmed", label: "Confirmée", status: "done" as const, timestamp: "2026-11-11T08:04:00Z" },
+  ];
+
+  test("a delivered order shows its 4 steps reached even when the history missed some", () => {
+    const steps = mapApiToTrackedOrder({ ...baseApiOrder(), statusCode: "delivered", canonical_timeline: confirmedOnly }).trackingSteps;
+    expect(steps.map((s) => s.status)).toEqual(["completed", "completed", "completed", "current"]);
+    // No date is invented for a step the history did not date.
+    expect(steps.map((s) => s.dateLabel)).toEqual(["11 Nov 08:04", null, null, null]);
+  });
+
+  test("a shipped order shows « En livraison » as its current step", () => {
+    const steps = mapApiToTrackedOrder({ ...baseApiOrder(), statusCode: "shipped", canonical_timeline: confirmedOnly }).trackingSteps;
+    expect(steps.map((s) => s.status)).toEqual(["completed", "completed", "current", "upcoming"]);
+  });
+
+  test("an order waiting for its payment has no step reached by its status", () => {
+    const steps = mapApiToTrackedOrder({ ...baseApiOrder(), statusCode: "awaiting_payment" }).trackingSteps;
+    expect(steps.map((s) => s.status)).toEqual(["upcoming", "upcoming", "upcoming", "upcoming"]);
+  });
+
+  test("an order that ended without delivery keeps what its history says", () => {
+    const steps = mapApiToTrackedOrder({ ...baseApiOrder(), statusCode: "canceled", canonical_timeline: confirmedOnly }).trackingSteps;
+    expect(steps.map((s) => s.status)).toEqual(["current", "upcoming", "upcoming", "upcoming"]);
+  });
+});
+
+describe("mapApiToTrackedOrder — what the buyer may still do (BUG-037)", () => {
+  test("offers nothing when the backend does not say so", () => {
+    const mapped = mapApiToTrackedOrder(baseApiOrder());
+    expect(mapped.canCancel).toBe(false);
+    expect(mapped.canRequestReturn).toBe(false);
+  });
+
+  test("reads can_cancel and can_request_return of the payload", () => {
+    const mapped = mapApiToTrackedOrder({ ...baseApiOrder(), can_cancel: true, can_request_return: true });
+    expect(mapped.canCancel).toBe(true);
+    expect(mapped.canRequestReturn).toBe(true);
+  });
+
+  test("an unreadable flag never fails the payload, and offers nothing", () => {
+    const parsed = OrderTrackingApiSchema.safeParse({ ...baseApiOrder(), can_cancel: "yes", can_request_return: 1 });
+    expect(parsed.success).toBe(true);
+    const mapped = mapApiToTrackedOrder(parsed.data!);
+    expect(mapped.canCancel).toBe(false);
+    expect(mapped.canRequestReturn).toBe(false);
+  });
+});
+
+describe("OrderTrackingApiSchema — a COD Mixte step this version does not know", () => {
+  test("still parses the whole payload and keeps the step as sent", () => {
+    const parsed = OrderTrackingApiSchema.safeParse({
+      ...baseApiOrder(),
+      codMixte: codMixteBlock({ currentStep: "awaiting_courier" }),
+    });
+    expect(parsed.success).toBe(true);
+    expect(mapApiToTrackedOrder(parsed.data!).codMixte?.currentStep).toBe("awaiting_courier");
+  });
+});
+
+describe("mapApiToTrackedOrder — a delivery that did not go as planned (BUG-043)", () => {
+  const shipment = (status?: string) => ({
+    id: "S1",
+    status,
+    agency: { name: "Livo", rating: 4.2 },
+    method: { label: "Standard", isExpress: false },
+    driver: null,
+    eta: { date: null, timeRange: null },
+  });
+
+  test.each([
+    ["delivery_failed", "failed"],
+    ["returning", "returning"],
+    ["returned", "returned"],
+    ["in_transit", null],
+  ] as const)("a shipment %s is told %s", (status, issue) => {
+    expect(mapApiToTrackedOrder({ ...baseApiOrder(), shipments: [shipment(status)] }).deliveryIssue).toBe(issue);
+  });
+
+  test("an unknown shipment status changes nothing", () => {
+    expect(mapApiToTrackedOrder({ ...baseApiOrder(), shipments: [shipment("teleported")] }).deliveryIssue).toBeNull();
+  });
+
+  test("without shipment status, a failed attempt is read from the history", () => {
+    const api = {
+      ...baseApiOrder(),
+      canonical_timeline: [
+        { key: "in_transit", label: "Expédiée", status: "done" as const, timestamp: "2026-11-11T09:51:00Z" },
+        { key: "delivery_failed", label: "Échec livraison", status: "current" as const, timestamp: "2026-11-11T10:00:00Z" },
+      ],
+    };
+    expect(mapApiToTrackedOrder(api).deliveryIssue).toBe("failed");
+  });
+
+  test("a courier who left again after the failure is on the way", () => {
+    const api = {
+      ...baseApiOrder(),
+      canonical_timeline: [
+        { key: "delivery_failed", label: "Échec livraison", status: "done" as const, timestamp: "2026-11-11T10:00:00Z" },
+        { key: "in_transit", label: "Expédiée", status: "current" as const, timestamp: "2026-11-12T08:00:00Z" },
+      ],
+    };
+    expect(mapApiToTrackedOrder(api).deliveryIssue).toBeNull();
+  });
+
+  test("an order that ended says so itself", () => {
+    expect(
+      mapApiToTrackedOrder({ ...baseApiOrder(), statusCode: "returned", shipments: [shipment("returned")] }).deliveryIssue,
+    ).toBeNull();
   });
 });

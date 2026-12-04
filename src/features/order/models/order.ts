@@ -127,6 +127,9 @@ export const OrderStoreSchema = z.object({
 export const TrackingShipmentApiSchema = z.object({
   id: z.string(),
   storeName: z.string().nullable().optional(),
+  // Where the shipment stands (delivery_failed, returning, returned…), when
+  // the backend says it. Any value is read: an unknown one changes nothing.
+  status: z.string().nullable().optional().catch(null),
   agency: z.object({ name: z.string(), rating: z.number() }),
   method: z.object({ label: z.string(), isExpress: z.boolean() }),
   driver: DeliveryDriverSchema.nullable(),
@@ -136,6 +139,7 @@ export const TrackingShipmentApiSchema = z.object({
 export const TrackedShipmentSchema = z.object({
   id: z.string(),
   storeName: z.string().nullable(),
+  status: z.string().nullable().optional(),
   agencyName: z.string(),
   agencyRating: z.number(),
   shippingMethod: z.string(),
@@ -158,6 +162,11 @@ export const OrderTrackingApiSchema = z.object({
   // « Payer la commande », 'mixte' → existing « Payer les frais de livraison »).
   cod_flow_type: z.string().nullable().optional(),
   cod_prepaid: z.boolean().optional(),
+
+  // What the buyer may still do with the order, decided by the backend.
+  // Absent (older backend) or unreadable: nothing is offered.
+  can_cancel: z.boolean().optional().catch(undefined),
+  can_request_return: z.boolean().optional().catch(undefined),
 
   // D3b-liste — legacy, now OPTIONAL: the buyer view derives both the 4-step
   // stepper and the detailed history from `canonical_timeline` (single source).
@@ -223,16 +232,23 @@ export const OrderTrackingApiSchema = z.object({
     shipmentId: z.string().nullable().optional(),
     /** 6C-4: true when agency has formally accepted the shipment */
     agencyAccepted: z.boolean().optional(),
-    /** Current step in the COD Mixte flow */
-    currentStep: z.enum([
-      "awaiting_vendor",    // Waiting for vendor stock confirmation
-      "awaiting_negotiation", // Delivery fee negotiation in progress
-      "awaiting_delivery_payment", // Client must pay delivery fee
-      "awaiting_pickup",    // Courier en route to collect
-      "awaiting_inspection", // Client inspecting products
-      "awaiting_product_payment", // Client must pay product fee
-      "awaiting_code",      // Client received code, giving to courier
-      "completed",          // Both fees paid, delivery done
+    /**
+     * Current step in the COD Mixte flow. A step this version does not know
+     * is kept as sent (the page shows a neutral state): a closed list failed
+     * the whole tracking payload on any new step.
+     */
+    currentStep: z.union([
+      z.enum([
+        "awaiting_vendor",    // Waiting for vendor stock confirmation
+        "awaiting_negotiation", // Agency to accept / courier to assign (see agencyAccepted)
+        "awaiting_delivery_payment", // Client must pay delivery fee
+        "awaiting_pickup",    // Courier en route to collect
+        "awaiting_inspection", // Client inspecting products
+        "awaiting_product_payment", // Client must pay product fee
+        "awaiting_code",      // Client received code, giving to courier
+        "completed",          // Both fees paid, delivery done
+      ]),
+      z.string(),
     ]),
   }).nullable().optional(),
 });
@@ -259,6 +275,14 @@ export const TrackedOrderSchema = z.object({
 
   // Shipment context for courier messaging (6F)
   shipmentId: z.string().nullable(),
+
+  // What the buyer may still do with the order (backend decides)
+  canCancel: z.boolean(),
+  canRequestReturn: z.boolean(),
+
+  // The delivery did not go as planned while the order is still open:
+  // an attempt failed, or the parcel goes (went) back to the seller.
+  deliveryIssue: z.enum(["failed", "returning", "returned"]).nullable(),
 
   // Delivery info
   agencyName: z.string(),
@@ -322,14 +346,41 @@ export type TrackedOrder = z.infer<typeof TrackedOrderSchema>;
 // ─── Rules ───────────────────────────────────────────────────
 
 /**
+ * The order statuses (UI vocabulary) in which a COD classic order may still be
+ * prepaid: before the courier leaves. Once on the way, delivered (the cash is
+ * collected at the door), cancelled, returned or failed, nothing is to prepay.
+ */
+const COD_PREPAY_OPEN_STATUSES: ReadonlySet<OrderStatus> = new Set(["confirmed", "preparing"]);
+
+/**
  * C2-paiement — whether a COD classic order may still be prepaid online.
  * An OPTION while the cash is still to collect; nothing is left to prepay once
  * the order is paid (cash collected at the door included), refunded, or its
- * payment held for review.
+ * payment held for review — nor once the order left for delivery or ended.
  */
 export function canPrepayCodClassic(
-  order: Pick<TrackedOrder, "codFlowType" | "codPrepaid" | "total" | "paymentStatus" | "codMixte">,
+  order: Pick<TrackedOrder, "codFlowType" | "codPrepaid" | "total" | "paymentStatus" | "codMixte"> & {
+    status?: OrderStatus;
+  },
 ): boolean {
   const paymentOpen = order.paymentStatus !== "paid" && order.paymentStatus !== "refunded" && order.paymentStatus !== "hold";
-  return order.codFlowType === "legacy" && !order.codPrepaid && !order.codMixte?.isCodMixte && order.total > 0 && paymentOpen;
+  const orderOpen = order.status === undefined || COD_PREPAY_OPEN_STATUSES.has(order.status);
+  return order.codFlowType === "legacy" && !order.codPrepaid && !order.codMixte?.isCodMixte && order.total > 0 && paymentOpen && orderOpen;
+}
+
+/**
+ * BUG-031 — whether the online payment of an order can be started again: an
+ * order paid online (not COD), still waiting for its payment (the backend's
+ * pending / awaiting_payment, read « confirmed » here), whose payment failed
+ * or never completed. The backend refuses an order no longer payable (409).
+ */
+export function canRetryOnlinePayment(
+  order: Pick<TrackedOrder, "codFlowType" | "codMixte" | "paymentStatus"> & { status?: OrderStatus },
+): boolean {
+  return (
+    order.codFlowType === null &&
+    !order.codMixte?.isCodMixte &&
+    order.status === "confirmed" &&
+    (order.paymentStatus === "failed" || order.paymentStatus === "pending")
+  );
 }

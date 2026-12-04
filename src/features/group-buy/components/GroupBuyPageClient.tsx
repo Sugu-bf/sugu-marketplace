@@ -266,12 +266,15 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
           </p>
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <Stat label="membres" value={group.members_count} />
-            <Stat label="réservés" value={group.reserved_qty} />
+            <Stat label={plural(group.members_count, "membre", "membres")} value={group.members_count} />
+            <Stat label={plural(group.reserved_qty, "réservé", "réservés")} value={group.reserved_qty} />
             {group.status === "open" ? (
-              <Stat label="unités encore possibles" value={group.remaining_qty} />
+              <Stat
+                label={plural(group.remaining_qty, "unité encore possible", "unités encore possibles")}
+                value={group.remaining_qty}
+              />
             ) : (
-              <Stat label="ont commandé" value={group.ordered_count ?? 0} />
+              <Stat label={plural(group.ordered_count ?? 0, "a commandé", "ont commandé")} value={group.ordered_count ?? 0} />
             )}
           </div>
 
