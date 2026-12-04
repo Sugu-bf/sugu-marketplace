@@ -1,5 +1,20 @@
 import type { Metadata } from "next";
 import { IS_STAGING, SEO, SITE_NAME, SITE_URL } from "./constants";
+import { DEFAULT_LOCALE, LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
+
+/** Chemin public d'une page dans une langue (français sans préfixe). */
+export function localizedPath(path: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+/** Les balises hreflang d'une page : une URL par langue + x-default. */
+export function languageAlternates(path: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of LOCALES) languages[locale] = `${SITE_URL}${localizedPath(path, locale)}`;
+  languages["x-default"] = `${SITE_URL}${localizedPath(path, DEFAULT_LOCALE)}`;
+  return languages;
+}
 
 interface PageMetadataOptions {
   title: string;
@@ -20,17 +35,19 @@ interface PageMetadataOptions {
    * `og:type = product` manually via metadata.other in the page.
    */
   type?: "website" | "article";
+  /** Langue de la page (défaut : français). Donne l'URL, og:locale et hreflang. */
+  locale?: Locale;
 }
 
 /**
  * Generate consistent `Metadata` for any page.
  *
  * @example
- * export const metadata = createMetadata({
- *   title: "Panier",
- *   description: "Consultez votre panier d'achat",
- *   path: "/cart",
- * });
+ * export async function generateMetadata({ params }) {
+ *   const { locale } = await params;
+ *   const t = await getTranslations({ locale, namespace: "cart" });
+ *   return createMetadata({ title: t("meta.title"), path: "/cart", locale });
+ * }
  */
 export function createMetadata({
   title,
@@ -40,8 +57,9 @@ export function createMetadata({
   noIndex = false,
   canonicalUrl,
   type,
+  locale = DEFAULT_LOCALE,
 }: PageMetadataOptions): Metadata {
-  const url = `${SITE_URL}${path}`;
+  const url = `${SITE_URL}${localizedPath(path, locale)}`;
   const ogImage = image ?? `${SITE_URL}/feredia-apercu.png`;
   const fullTitle = `${title} | ${SITE_NAME}`;
 
@@ -53,13 +71,18 @@ export function createMetadata({
     // A noindex page must NOT point its canonical at a different URL: Google
     // treats that as contradictory and can carry the noindex over to the
     // canonical target, deindexing the page we actually want ranked.
-    alternates: noIndex ? undefined : { canonical: canonicalUrl ?? url },
+    // Une page canonisée ailleurs (autre domaine) n'annonce pas de variantes.
+    alternates: noIndex
+      ? undefined
+      : canonicalUrl
+        ? { canonical: canonicalUrl }
+        : { canonical: url, languages: languageAlternates(path) },
     openGraph: {
       title: fullTitle,
       description,
       url,
       siteName: SITE_NAME,
-      locale: SEO.locale,
+      locale: LOCALE_META[locale].ogLocale,
       type: (type ?? SEO.type) as "website" | "article",
       images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },

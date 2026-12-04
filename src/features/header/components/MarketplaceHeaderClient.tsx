@@ -33,6 +33,11 @@ import {
   clearRecentSearches,
 } from "../state/recentSearches.cookie";
 import { getAuthUser, logout, type AuthUser } from "@/lib/api/auth";
+import { useLocale } from "next-intl";
+import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
+import { reconcileLocale } from "@/features/i18n/locale-preference";
+import { usePathname as useLocalizedPathname, useRouter as useLocalizedRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/locales";
 import { resetClientSession } from "@/lib/session/reset-client-session";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { hasAuthSession } from "@/features/auth/services/auth-service";
@@ -92,6 +97,16 @@ export default function MarketplaceHeaderClient({
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const userTimeout = useRef<NodeJS.Timeout | null>(null);
 
+  const currentLocale = useLocale() as Locale;
+  const localizedRouter = useLocalizedRouter();
+  const localizedPathname = useLocalizedPathname();
+  // checkAuth est stable (écouteur focus) : la langue et le chemin courants
+  // lui parviennent par une ref mise à jour après chaque rendu.
+  const localeRef = useRef({ locale: currentLocale, pathname: localizedPathname, router: localizedRouter });
+  useEffect(() => {
+    localeRef.current = { locale: currentLocale, pathname: localizedPathname, router: localizedRouter };
+  }, [currentLocale, localizedPathname, localizedRouter]);
+
   // ── Auth state detection ──
   const checkAuth = useCallback(async () => {
     // Quick check: the real auth token is HttpOnly; this only reads a
@@ -105,6 +120,15 @@ export default function MarketplaceHeaderClient({
     try {
       const user = await getAuthUser();
       setAuthUser(user);
+      // Reconnexion : la langue du compte s'applique (ou celle choisie
+      // juste avant de se connecter est enregistrée sur le compte).
+      if (user) {
+        const { locale, pathname, router } = localeRef.current;
+        const target = await reconcileLocale(user, locale);
+        if (target) {
+          router.replace(`${pathname}${window.location.search}`, { locale: target });
+        }
+      }
     } catch {
       setAuthUser(null);
     } finally {
@@ -272,6 +296,7 @@ export default function MarketplaceHeaderClient({
 
           {/* Right Icons */}
           <div className="flex items-center gap-1 flex-shrink-0">
+            <LanguageSwitcher className="mr-1 text-white [&_button]:text-white/75 [&_button[aria-pressed=true]]:text-white [&_svg]:text-white/75" />
             {/* Mobile search trigger */}
             <button
               className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"

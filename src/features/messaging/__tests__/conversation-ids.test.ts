@@ -19,10 +19,10 @@ vi.mock("next/navigation", () => ({ notFound, redirect }));
 
 const { getAuthUser } = vi.hoisted(() => ({ getAuthUser: vi.fn() }));
 vi.mock("@/lib/api/auth", () => ({ getAuthUser }));
-vi.mock("@/app/(chat)/messages/[conversationId]/ConversationPageClient", () => ({ ConversationPageClient: () => null }));
+vi.mock("@/app/[locale]/(chat)/messages/[conversationId]/ConversationPageClient", () => ({ ConversationPageClient: () => null }));
 
 import { fetchMessages, reportMessage } from "../api";
-import ConversationPage from "@/app/(chat)/messages/[conversationId]/page";
+import ConversationPage from "@/app/[locale]/(chat)/messages/[conversationId]/page";
 
 const CONV = "01jkqz3m5baxnp9c7hd2fewyr4";
 

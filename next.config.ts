@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertBuildEnv } from "./src/lib/env/build-env";
 import { securityHeaders } from "./src/lib/security/security-headers";
@@ -26,6 +27,9 @@ const privateRoutePatterns = [
   "/invoices/:path*",
   "/api/:path*",
 ];
+
+// Langue de chaque requête : src/i18n/request.ts (segment racine [locale]).
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -130,5 +134,5 @@ const nextConfig: NextConfig = {
  */
 export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD) assertBuildEnv(process.env);
-  return nextConfig;
+  return withNextIntl(nextConfig);
 }

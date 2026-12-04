@@ -17,7 +17,7 @@ vi.mock("@/lib/api", async () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
-import OrdersPage from "@/app/(main)/account/orders/page";
+import OrdersPage from "@/app/[locale]/(main)/account/orders/page";
 import { fetchOrders } from "../api/account.api";
 import {
   ORDER_STATUS_FILTERS,

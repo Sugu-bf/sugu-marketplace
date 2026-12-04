@@ -8,6 +8,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     exclude: ["node_modules", ".next"],
+    // next-intl importe « next/server » sans extension : Vite doit le résoudre.
+    server: { deps: { inline: ["next-intl"] } },
   },
   resolve: {
     alias: {

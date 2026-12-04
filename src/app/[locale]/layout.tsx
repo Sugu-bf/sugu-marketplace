@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { LOCALE_META, LOCALES, isLocale } from "@/i18n/locales";
 import { fontQuicksand } from "@/lib/fonts";
 import { IS_STAGING, META_PIXEL_ID, PUBLISHER, SEO, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { fetchBranding } from "@/lib/branding.service";
@@ -11,33 +15,46 @@ import { TokenRefreshProvider } from "@/components/TokenRefreshProvider";
 import { ConsentBanner } from "@/features/consent/components/ConsentBanner";
 import { MetaPixelPageViews } from "@/features/consent/components/MetaPixelPageViews";
 import { organizationJsonLd, safeJsonLd, webSiteJsonLd } from "@/lib/seo/structured-data";
-import "./globals.css";
+import "../globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  applicationName: SITE_NAME,
-  publisher: PUBLISHER.name,
-  title: {
-    default: SEO.defaultTitle,
-    template: SEO.titleTemplate,
-  },
-  description: SEO.defaultDescription,
-  openGraph: {
-    type: "website",
-    locale: SEO.locale,
-    siteName: SITE_NAME,
-    title: SEO.defaultTitle,
-    description: SEO.defaultDescription,
-    url: SITE_URL,
-    images: [{ url: "/feredia-apercu.png", width: 1200, height: 630, alt: SITE_NAME }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    creator: SEO.twitterHandle,
-    images: ["/feredia-apercu.png"],
-  },
-  robots: { index: !IS_STAGING, follow: !IS_STAGING },
-};
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = isLocale(locale) ? locale : "fr";
+  const t = await getTranslations({ locale: lang, namespace: "seo" });
+  const defaultTitle = t("defaultTitle", { siteName: SITE_NAME });
+  const defaultDescription = t("defaultDescription");
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    publisher: PUBLISHER.name,
+    title: {
+      default: defaultTitle,
+      template: SEO.titleTemplate,
+    },
+    description: defaultDescription,
+    openGraph: {
+      type: "website",
+      locale: LOCALE_META[lang].ogLocale,
+      alternateLocale: LOCALES.filter((l) => l !== lang).map((l) => LOCALE_META[l].ogLocale),
+      siteName: SITE_NAME,
+      title: defaultTitle,
+      description: defaultDescription,
+      url: SITE_URL,
+      images: [{ url: "/feredia-apercu.png", width: 1200, height: 630, alt: SITE_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      creator: SEO.twitterHandle,
+      images: ["/feredia-apercu.png"],
+    },
+    robots: { index: !IS_STAGING, follow: !IS_STAGING },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -47,14 +64,19 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }>) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
   // Fetch branding data at the server level (ISR cached)
   const branding = await fetchBranding();
 
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={locale} dir={LOCALE_META[locale].dir} suppressHydrationWarning>
       <body className={`${fontQuicksand.variable} font-sans antialiased`} suppressHydrationWarning>
         <script
           type="application/ld+json"
@@ -65,6 +87,7 @@ export default async function RootLayout({
             }),
           }}
         />
+        <NextIntlClientProvider>
         <BrandingProvider branding={branding}>
           <QueryProvider>
             <WishlistProvider>
@@ -83,6 +106,7 @@ export default async function RootLayout({
             </WishlistProvider>
           </QueryProvider>
         </BrandingProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -11,8 +11,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { API_BASE_URL } from "@/lib/api/config";
 import { queryFaqItems } from "@/features/faq/queries/faq-queries";
 import { fetchBranding } from "@/lib/branding.service";
-import { generateMetadata as blogPostMetadata } from "@/app/(main)/blog/[slug]/page";
-import { generateMetadata as cmsPageMetadata } from "@/app/(main)/pages/[slug]/page";
+import { generateMetadata as blogPostMetadata } from "@/app/[locale]/(main)/blog/[slug]/page";
+import { generateMetadata as cmsPageMetadata } from "@/app/[locale]/(main)/pages/[slug]/page";
 
 const fetchMock = vi.fn();
 

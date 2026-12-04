@@ -18,6 +18,7 @@
  * - All requests go through this module
  */
 
+import { DEFAULT_LOCALE, normalizeLocale } from "@/i18n/locales";
 import type { z } from "zod";
 import {
   API_BASE_URL,
@@ -179,6 +180,23 @@ async function getVisitorAddressHeaders(): Promise<Record<string, string>> {
   return getServerClientIpHeaders();
 }
 
+/**
+ * La langue de l'écran, envoyée au backend (X-Locale) : ses messages
+ * d'erreur et de succès reviennent dans cette langue. Côté serveur, elle
+ * vient du segment [locale] (statique, compatible ISR) — jamais des cookies.
+ */
+async function getRequestLocale(): Promise<string> {
+  if (typeof window !== "undefined") {
+    return normalizeLocale(document.documentElement.lang) ?? DEFAULT_LOCALE;
+  }
+  try {
+    const { getLocale } = await import("next-intl/server");
+    return normalizeLocale(await getLocale()) ?? DEFAULT_LOCALE;
+  } catch {
+    return DEFAULT_LOCALE; // Hors rendu de page (route handler, test).
+  }
+}
+
 function shouldProxyThroughBff(url: string, skipCredentials: boolean): boolean {
   if (skipCredentials) return false;
   if (typeof window === "undefined") return false;
@@ -240,6 +258,10 @@ async function executeRequest<T>(
 
   if (!headers.has("Accept")) {
     headers.set("Accept", "application/json");
+  }
+
+  if (!headers.has("X-Locale")) {
+    headers.set("X-Locale", await getRequestLocale());
   }
 
   const cachedServerRead = isCachedServerRead(method, revalidate, tags, restInit.cache);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { LOCALE_COOKIE, normalizeLocale } from "@/i18n/locales";
 import { API_BASE_URL } from "@/lib/api/config";
 import { clientIpHeaders } from "@/lib/server/client-ip";
 import { readCappedBody } from "@/lib/server/read-capped-body";
@@ -46,6 +47,8 @@ const ALLOWED_RESPONSE_HEADERS = [
 const FORWARDED_REQUEST_HEADERS = [
   "accept",
   "accept-language",
+  // La langue de l'écran (src/lib/api/client.ts) : réponses dans cette langue.
+  "x-locale",
   "content-type",
   "if-none-match",
   "user-agent",
@@ -87,6 +90,12 @@ async function buildForwardHeaders(request: NextRequest): Promise<Headers> {
   // x-forwarded-for chain itself, which the visitor can write).
   for (const [name, value] of Object.entries(await clientIpHeaders(request.headers))) {
     headers.set(name, value);
+  }
+
+  // Appel sans X-Locale (lien direct, ancien onglet) : la langue choisie.
+  if (!headers.has("x-locale")) {
+    const chosen = normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value);
+    if (chosen) headers.set("x-locale", chosen);
   }
 
   const token = request.cookies.get(AUTH_TOKEN_COOKIE)?.value;

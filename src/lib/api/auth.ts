@@ -38,6 +38,15 @@ export interface AuthUser {
   roles?: string[];
   store?: { id: string; name: string; slug: string; logo_url: string | null } | null;
   agency?: { id: string; name: string; logo_url: string | null } | null;
+  /** Langue enregistrée (repli : langue par défaut). */
+  locale?: string;
+  /** Langue, devise, fuseau : trois choix distincts du compte. */
+  preferences_locale?: {
+    locale: string;
+    locale_chosen: boolean;
+    currency: string;
+    timezone: string;
+  };
   created_at: string;
 }
 
