@@ -40,6 +40,10 @@ const ApiProductItemSchema = z.object({
   total_stock: z.number().default(0),
   sales_count: z.number().default(0),
   discount_percent: z.number().nullable().optional(),
+  /** Active marketing promotion (same fields as formatProductForApi), UAT-006. */
+  promo_price: z.number().nullable().optional(),
+  promo_percent: z.number().nullable().optional(),
+  promo_ends_at: z.string().nullable().optional(),
   /** Typesense highlight with <mark> tags (search only) */
   highlight_name: z.string().optional(),
   store: ApiProductStoreSchema.nullable().optional(),

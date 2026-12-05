@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { QuantitySelector } from "@/components/ui";
@@ -41,7 +41,7 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
         className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-muted sm:h-28 sm:w-28"
       >
         {line.image ? (
-          <Image
+          <SafeImage
             src={line.image}
             alt={line.name}
             fill

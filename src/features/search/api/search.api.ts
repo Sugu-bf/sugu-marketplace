@@ -21,32 +21,27 @@ import type { SearchQueryState, SearchProductItem, FilterCategoryFacet } from ".
 import { buildBackendParams, SEARCH_PER_PAGE } from "../utils/buildBackendParams";
 import { DEFAULT_PRICE_RANGES } from "@/lib/constants";
 import type { PriceRange } from "../models/search";
-
-// ─── Constants ───────────────────────────────────────────────
-
-const FALLBACK_THUMBNAIL = "https://cdn.sugu.pro/s/theme/fallback-product.png";
+import { PRODUCT_FALLBACK_IMAGE } from "@/lib/images/image-hosts";
+import { resolveListingPrice } from "@/features/product/utils/listing-price";
 
 // ─── Normalizer: API → UI ProductItem ────────────────────────
 
 /** Single product item from Zod-parsed API response */
 type ApiProduct = SearchResponseData["data"]["products"][number];
 
-function normalizeProduct(raw: ApiProduct): SearchProductItem {
-  const effectivePrice = raw.sale_price ?? raw.price;
-  const comparePrice = raw.compare_price ?? (raw.sale_price ? raw.price : null);
-  const hasDiscount = comparePrice !== null && comparePrice > effectivePrice;
+export function normalizeProduct(raw: ApiProduct): SearchProductItem {
+  // sale_price, compare_price and the active promotion (UAT-006).
+  const { price, originalPrice, discount } = resolveListingPrice(raw);
 
   return {
     id: String(raw.id),
     slug: raw.slug,
     name: raw.name,
     highlightName: raw.highlight_name || undefined,
-    price: effectivePrice,
-    originalPrice: hasDiscount ? comparePrice : null,
-    discount: raw.discount_percent ?? (hasDiscount && comparePrice
-      ? Math.round(((comparePrice - effectivePrice) / comparePrice) * 100)
-      : null),
-    thumbnail: raw.thumbnail || FALLBACK_THUMBNAIL,
+    price,
+    originalPrice,
+    discount,
+    thumbnail: raw.thumbnail || PRODUCT_FALLBACK_IMAGE,
     rating: raw.avg_rating ?? 0,
     reviewCount: raw.review_count ?? 0,
     stock: raw.total_stock ?? 0,

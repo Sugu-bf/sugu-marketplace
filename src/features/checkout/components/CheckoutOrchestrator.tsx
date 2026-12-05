@@ -9,7 +9,8 @@ import { AddressPreview } from "./AddressPreview";
 import { AddressModal } from "./AddressModal";
 import { CheckoutOrderSummary } from "./CheckoutOrderSummary";
 import { PaymentInitFailedPanel } from "./PaymentInitFailedPanel";
-import { Package, MapPin, Plus, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Package, MapPin, Plus, Loader2, AlertTriangle, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui";
 import type {
   CheckoutSessionApi,
@@ -45,6 +46,15 @@ import {
 } from "../utils/address";
 import { placeOrderNextStep, type UnpaidOnlineOrder } from "../utils/place-order-next-step";
 import { emitCartChanged } from "@/features/cart/events/cart-events";
+import { useToast } from "@/features/toast/toast-store";
+import {
+  CONVERTED_ORDER_MESSAGE,
+  ORDERS_PAGE,
+  ORDER_OUTCOME_UNKNOWN_MESSAGE,
+  convertedCheckoutDestination,
+  convertedCheckoutOf,
+  isOrderOutcomeUnknown,
+} from "../utils/order-recovery";
 import { DEFAULT_COUNTRY_CODE, formatPrice } from "@/lib/constants";
 
 // ─── Props ───────────────────────────────────────────────────
@@ -169,6 +179,8 @@ function CheckoutOrchestrator({
   // Loading/error states
   const [placingOrder, setPlacingOrder] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  /** The order request got no answer: the order may exist (UAT-008). */
+  const [orderOutcomeUnknown, setOrderOutcomeUnknown] = useState(false);
   /** Commande en ligne créée mais dont le paiement n'a pas pu être lancé. */
   const [unpaidOrder, setUnpaidOrder] = useState<UnpaidOnlineOrder | null>(null);
   /** Avertissement non bloquant (ex : carnet indisponible). */
@@ -306,6 +318,21 @@ function CheckoutOrchestrator({
     }
   }, []);
 
+  // ─── Session already converted into an order (UAT-008) ───
+  // The server placed the order (an earlier attempt it finished after the
+  // browser stopped waiting): go to that order instead of failing.
+  const recoverConvertedCheckout = useCallback(
+    (err: unknown): boolean => {
+      const converted = convertedCheckoutOf(err);
+      if (!converted) return false;
+      emitCartChanged({ action: "update" });
+      useToast.getState().success(CONVERTED_ORDER_MESSAGE);
+      router.push(convertedCheckoutDestination(converted));
+      return true;
+    },
+    [router]
+  );
+
   // ─── Refresh session from backend ────────────────────────
   const refreshSession = useCallback(async () => {
     try {
@@ -348,11 +375,12 @@ function CheckoutOrchestrator({
         })
         .catch((err) => {
           if (request !== deliveryRequest.current) return;
+          if (recoverConvertedCheckout(err)) return;
           setSelectedMethodId(session.shipping_rate_id ?? null);
           setActionError(checkoutErrorMessage(err));
         });
     },
-    [sessionId, selectedAgencyId, applySession, session.shipping_rate_id]
+    [sessionId, selectedAgencyId, applySession, session.shipping_rate_id, recoverConvertedCheckout]
   );
 
   /** The buyer names the delivery zone of the address when it says none. */
@@ -508,6 +536,10 @@ function CheckoutOrchestrator({
 
       setPlacingOrder(true);
       setActionError(null);
+      setOrderOutcomeUnknown(false);
+      // Set once the order request leaves: from then on, an unanswered
+      // request may still have created the order.
+      let orderSubmitted = false;
 
       try {
         // ── CRIT-02 FIX: Persist selections on the backend before placing order ──
@@ -519,6 +551,7 @@ function CheckoutOrchestrator({
           shipping_rate_id: selectedMethodId,
         });
 
+        orderSubmitted = true;
         const result = await placeOrder({
           checkout_session_id: sessionId,
           // Never cash on delivery when the session requires online payment.
@@ -538,6 +571,13 @@ function CheckoutOrchestrator({
           router.push(`/track-order?order=${nextStep.orderId}`);
         }
       } catch (err) {
+        if (recoverConvertedCheckout(err)) return;
+        if (orderSubmitted && isOrderOutcomeUnknown(err)) {
+          // Not "Problème de connexion": the order may well exist.
+          emitCartChanged({ action: "update" });
+          setOrderOutcomeUnknown(true);
+          return;
+        }
         if (isPriceChangedError(err)) {
           const updated = await refreshSession();
           const fee = paymentMethod === "cod" ? updated?.totals.cod_fee ?? 0 : 0;
@@ -558,7 +598,7 @@ function CheckoutOrchestrator({
         setPlacingOrder(false);
       }
     },
-    [hasAddress, selectedAgencyId, selectedMethodId, displayAddress, sessionId, router, refreshSession, onlinePaymentRequired]
+    [hasAddress, selectedAgencyId, selectedMethodId, displayAddress, sessionId, router, refreshSession, onlinePaymentRequired, recoverConvertedCheckout]
   );
 
   // ─── Render ──────────────────────────────────────────────
@@ -568,6 +608,28 @@ function CheckoutOrchestrator({
 
   return (
     <>
+      {/* The order request got no answer: the order may exist (UAT-008). */}
+      {orderOutcomeUnknown && (
+        <div
+          className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          role="alert"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
+            <div className="space-y-2">
+              <p>{ORDER_OUTCOME_UNKNOWN_MESSAGE}</p>
+              <Link
+                href={ORDERS_PAGE}
+                className="inline-flex items-center gap-1.5 font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
+              >
+                <ClipboardList size={14} />
+                Voir mes commandes
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Error banner */}
       {actionError && (
         <div
@@ -759,6 +821,7 @@ function CheckoutOrchestrator({
             items={orderItems}
             subtotal={subtotal}
             shippingCost={shippingCost}
+            shippingPending={!session.shipping_rate_id}
             discount={discount}
             total={total}
             codFee={codFee}

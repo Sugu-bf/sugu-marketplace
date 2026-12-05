@@ -13,6 +13,7 @@ export { OtpInput, type OtpInputProps } from "./otp-input";
 export { ScrollArrows, ScrollArrow } from "./scroll-arrows";
 export { ViewAllButton } from "./view-all-button";
 export { ProductCard } from "./product-card";
+export { SafeImage, type SafeImageProps } from "./safe-image";
 export { Pagination } from "./pagination";
 export { Breadcrumb, type BreadcrumbItem } from "./breadcrumb";
 export { StarRating } from "./star-rating";

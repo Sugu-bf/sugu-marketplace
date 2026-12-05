@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { ShoppingCart, Loader2, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProductListItem } from "@/features/product";
@@ -96,7 +96,7 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
       {/* Product Image */}
       <div className="relative mb-3 aspect-square overflow-hidden rounded-2xl bg-white border border-border-light/60 shadow-xs transition-all duration-500 group-hover:shadow-xl group-hover:shadow-primary/10">
         <FavoriteHeart productId={String(product.id)} />
-        <Image
+        <SafeImage
           src={product.thumbnail}
           alt={product.name}
           fill
@@ -148,6 +148,11 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
               {formatPrice(product.originalPrice!)}
             </span>
           )}
+          {hasDiscount && product.discount ? (
+            <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+              -{product.discount}%
+            </span>
+          ) : null}
         </div>
         {product.sold > 0 && (
           <div className="flex items-center gap-3 text-xs">

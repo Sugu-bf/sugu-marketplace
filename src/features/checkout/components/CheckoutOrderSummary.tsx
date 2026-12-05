@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
@@ -16,6 +16,11 @@ interface CheckoutOrderSummaryProps {
   items: OrderSummaryItem[];
   subtotal: number;
   shippingCost: number;
+  /**
+   * No delivery rate chosen yet: the server's shipping amount is a
+   * placeholder 0, not free delivery (UAT-007).
+   */
+  shippingPending?: boolean;
   discount: number;
   total: number;
   /** Added to the total when paying on delivery (server amount). */
@@ -59,6 +64,7 @@ function CheckoutOrderSummary({
   items,
   subtotal,
   shippingCost,
+  shippingPending = false,
   discount,
   total,
   codFee = 0,
@@ -157,7 +163,7 @@ function CheckoutOrderSummary({
               {/* Thumbnail */}
               <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
                 {item.thumbnail && item.thumbnail !== "/products/default.png" ? (
-                  <Image
+                  <SafeImage
                     src={item.thumbnail}
                     alt={item.name}
                     fill
@@ -203,8 +209,20 @@ function CheckoutOrderSummary({
           <SummaryRow label="Sous-total" value={formatPrice(subtotal)} />
           <SummaryRow
             label="Livraison"
-            value={shippingCost === 0 ? "Gratuite" : formatPrice(shippingCost)}
-            valueClassName={shippingCost === 0 ? "text-success" : undefined}
+            value={
+              shippingPending
+                ? "Selon le tarif choisi"
+                : shippingCost === 0
+                  ? "Gratuite"
+                  : formatPrice(shippingCost)
+            }
+            valueClassName={
+              shippingPending
+                ? "text-muted-foreground font-normal"
+                : shippingCost === 0
+                  ? "text-success"
+                  : undefined
+            }
             badge={shippingLabel}
           />
           {discount > 0 && (
@@ -222,12 +240,21 @@ function CheckoutOrderSummary({
         {/* Divider */}
         <div className="border-t border-dashed border-border" />
 
-        {/* Total */}
-        <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">Total</span>
-          <span className="text-xl font-bold text-primary sm:text-2xl">
-            {formatPrice(payable)}
-          </span>
+        {/* Total — not final until a delivery rate is chosen (UAT-007). */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-base font-bold text-foreground">
+              {shippingPending ? "Total hors livraison" : "Total"}
+            </span>
+            <span className="text-xl font-bold text-primary sm:text-2xl">
+              {formatPrice(payable)}
+            </span>
+          </div>
+          {shippingPending && (
+            <p className="text-xs text-muted-foreground">
+              Choisissez un tarif de livraison pour connaître le total à payer.
+            </p>
+          )}
         </div>
 
         {/* Coupon code — none on a group part: the group price already applies. */}

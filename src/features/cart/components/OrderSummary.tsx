@@ -89,21 +89,30 @@ function OrderSummary({
           )}
           <SummaryRow
             label="Livraison"
-            value={totals.shippingFree ? "Gratuite" : formatPrice(totals.shipping)}
-            valueClassName={totals.shippingFree ? "text-green-600 font-semibold" : undefined}
-            icon={totals.shippingFree ? <Truck size={14} className="text-green-600" /> : undefined}
+            value={totals.shippingPending ? "Calculée à l'étape suivante" : formatPrice(totals.shipping)}
+            valueClassName={totals.shippingPending ? "text-muted-foreground font-normal" : undefined}
           />
         </div>
 
         {/* Divider */}
         <div className="border-t border-dashed border-border" />
 
-        {/* Total — from backend */}
-        <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">Total</span>
-          <span className="text-xl font-bold text-primary sm:text-2xl">
-            {formatPrice(totals.total)}
-          </span>
+        {/* Total — from backend. Without a delivery rate it is not final. */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-base font-bold text-foreground">
+              {totals.shippingPending ? "Total hors livraison" : "Total"}
+            </span>
+            <span className="text-xl font-bold text-primary sm:text-2xl">
+              {formatPrice(totals.total)}
+            </span>
+          </div>
+          {totals.shippingPending && (
+            <p className="text-xs text-muted-foreground">
+              Les frais de livraison s&apos;ajoutent selon l&apos;adresse et le tarif choisis au
+              paiement.
+            </p>
+          )}
         </div>
 
         {/* Coupon code */}

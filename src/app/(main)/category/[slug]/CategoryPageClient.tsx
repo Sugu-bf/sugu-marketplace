@@ -11,7 +11,7 @@ import {
   Star,
   PackageSearch,
 } from "lucide-react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatPrice, DEFAULT_PRICE_RANGES } from "@/lib/constants";
@@ -661,7 +661,7 @@ function CategoryListItem({ product }: { product: ProductListItem }) {
       {/* Image */}
       <div className="relative h-32 w-32 flex-shrink-0 overflow-hidden rounded-xl bg-white border border-border-light/60">
         {product.thumbnail ? (
-          <Image
+          <SafeImage
             src={product.thumbnail}
             alt={product.name}
             fill

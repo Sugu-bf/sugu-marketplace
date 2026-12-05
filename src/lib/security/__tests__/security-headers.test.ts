@@ -89,6 +89,25 @@ describe("contentSecurityPolicy", () => {
     );
   });
 
+  it("allows the declared image origins once, ignoring malformed ones (UAT-005)", () => {
+    const policy = directives(
+      contentSecurityPolicy({
+        ...PROD,
+        imageOrigins: [
+          "https://cdn.sugu.pro",
+          "https://api.mysugu.com",
+          "http://localhost:9000",
+          "https://bad.example; script-src *",
+        ],
+      }),
+    );
+    const images = policy.get("img-src") ?? [];
+    expect(images).toEqual(expect.arrayContaining(["http://localhost:9000", "https://cdn.sugu.pro"]));
+    expect(images.filter((value) => value === "https://cdn.sugu.pro")).toHaveLength(1);
+    expect(images.filter((value) => value === "https://api.mysugu.com")).toHaveLength(1);
+    expect(images.some((value) => value.includes("bad.example"))).toBe(false);
+  });
+
   it("names a non-default socket port and a plain socket outside TLS", () => {
     const policy = directives(
       contentSecurityPolicy({

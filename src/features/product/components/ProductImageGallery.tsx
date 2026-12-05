@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/features/product";
 import { FavoriteHeart } from "@/features/wishlist/components/FavoriteHeart";
@@ -26,7 +26,7 @@ function ProductImageGallery({ images, productName, productId }: ProductImageGal
     <div className="flex flex-col gap-3">
       {/* Main Image */}
       <div className="group relative aspect-square overflow-hidden rounded-2xl bg-white border border-border/80 shadow-sm">
-        <Image
+        <SafeImage
           src={currentImage.url}
           alt={currentImage.alt || productName}
           fill
@@ -61,7 +61,7 @@ function ProductImageGallery({ images, productName, productId }: ProductImageGal
               aria-label={`Voir image ${idx + 1}`}
               aria-current={idx === selectedIndex ? "true" : undefined}
             >
-              <Image
+              <SafeImage
                 src={img.url}
                 alt={img.alt || `${productName} - vue ${idx + 1}`}
                 fill

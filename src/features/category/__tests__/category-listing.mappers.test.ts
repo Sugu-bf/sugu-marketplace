@@ -59,7 +59,8 @@ describe("mapApiProductsToListItems — /web-products contract", () => {
     expect(items[0].price).toBe(15000);
     expect(items[0].originalPrice).toBe(18000);
     expect(items[1].price).toBe(20000);
-    expect(items[1].originalPrice).toBeUndefined();
+    // A sale price strikes the regular price through, as on /search (UAT-006).
+    expect(items[1].originalPrice).toBe(25000);
   });
 
   it("keeps each product's ULID, so cart, favorites and keys address the right product", () => {

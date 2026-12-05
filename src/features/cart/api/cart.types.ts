@@ -67,7 +67,12 @@ export interface CartTotalsUI {
   itemCount: number;
   qtyTotal: number;
   currency: string;
-  shippingFree: boolean;
+  /**
+   * Delivery not priced yet: the cart has no address nor rate, the backend
+   * sends shipping 0 as a placeholder (GetCartAction). The summary then says
+   * "Calculée à l'étape suivante", never "Gratuite" (UAT-007).
+   */
+  shippingPending: boolean;
 }
 
 /** Full cart state for the UI */

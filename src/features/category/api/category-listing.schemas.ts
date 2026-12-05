@@ -58,6 +58,10 @@ export const ProductListingItemSchema = z.object({
   sale_price: z.number().nullable().optional(),
   currency: z.string().default("XOF"),
   discount_percent: z.number().nullable().optional(),
+  /** Active marketing promotion (same fields as formatProductForApi), UAT-006. */
+  promo_price: z.number().nullable().optional(),
+  promo_percent: z.number().nullable().optional(),
+  promo_ends_at: z.string().nullable().optional(),
   thumbnail: z.string().nullable().optional(),
   avg_rating: z.number().default(0),
   review_count: z.number().default(0),
