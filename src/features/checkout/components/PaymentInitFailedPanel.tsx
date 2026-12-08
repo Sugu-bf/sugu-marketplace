@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { AlertCircle, CreditCard, Loader2, Package } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui";
 import { isApiError } from "@/lib/api/errors";
 import { retryOrderPayment } from "@/features/payment/api/payment.api";
 import { safePaymentRedirectUrl } from "@/features/payment/utils/payment-redirect";
-import { checkoutErrorMessage } from "../api/checkout.api";
+import { checkoutErrorMessage, type CheckoutErrorTranslator } from "../api/checkout.api";
 import type { UnpaidOnlineOrder } from "../utils/place-order-next-step";
 
 interface RetryFailure {
@@ -16,33 +17,34 @@ interface RetryFailure {
   canRetry: boolean;
 }
 
-const INIT_FAILED_MESSAGE =
-  "Le paiement n'a toujours pas pu être lancé. Veuillez réessayer dans un instant.";
+type PanelKey = "outOfStock" | "notPayable" | "notFound" | "initFailed";
 
-function retryFailure(error: unknown): RetryFailure {
+function retryFailure(
+  error: unknown,
+  t: (key: PanelKey) => string,
+  tErrors: CheckoutErrorTranslator,
+): RetryFailure {
   if (isApiError(error)) {
     if (error.status === 409 && error.details?.errorCode === "OUT_OF_STOCK") {
       return {
-        message:
-          "Un ou plusieurs articles de cette commande ne sont plus en stock : son paiement ne peut plus être lancé.",
+        message: t("outOfStock"),
         canRetry: false,
       };
     }
     if (error.status === 409) {
       return {
-        message:
-          "Cette commande ne peut plus être payée en ligne : elle est déjà payée, annulée ou en cours de vérification.",
+        message: t("notPayable"),
         canRetry: false,
       };
     }
     if (error.status === 404) {
-      return { message: "Cette commande est introuvable.", canRetry: false };
+      return { message: t("notFound"), canRetry: false };
     }
     if (error.status === 502) {
-      return { message: INIT_FAILED_MESSAGE, canRetry: true };
+      return { message: t("initFailed"), canRetry: true };
     }
   }
-  return { message: checkoutErrorMessage(error), canRetry: true };
+  return { message: checkoutErrorMessage(error, tErrors), canRetry: true };
 }
 
 /**
@@ -51,6 +53,8 @@ function retryFailure(error: unknown): RetryFailure {
  * orders — it is never told the order is paid.
  */
 export function PaymentInitFailedPanel({ order }: { order: UnpaidOnlineOrder }) {
+  const t = useTranslations("checkout.paymentInitFailed");
+  const tErrors = useTranslations("checkout.errors");
   const [retrying, setRetrying] = useState(false);
   const [failure, setFailure] = useState<RetryFailure | null>(null);
 
@@ -64,9 +68,9 @@ export function PaymentInitFailedPanel({ order }: { order: UnpaidOnlineOrder }) 
         window.location.href = url;
         return;
       }
-      setFailure({ message: INIT_FAILED_MESSAGE, canRetry: true });
+      setFailure({ message: t("initFailed"), canRetry: true });
     } catch (error) {
-      setFailure(retryFailure(error));
+      setFailure(retryFailure(error, t, tErrors));
     }
     setRetrying(false);
   };
@@ -80,11 +84,13 @@ export function PaymentInitFailedPanel({ order }: { order: UnpaidOnlineOrder }) 
       </div>
 
       <h2 className="text-xl font-bold text-foreground mb-2">
-        Le paiement n&apos;a pas pu être lancé
+        {t("title")}
       </h2>
       <p className="text-sm text-muted-foreground max-w-md mb-6">
-        Votre commande <span className="font-semibold text-foreground">n° {order.number}</span> est
-        enregistrée mais n&apos;est pas payée. Aucun montant n&apos;a été débité.
+        {t.rich("lead", {
+          number: order.number,
+          strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+        })}
       </p>
 
       {failure && (
@@ -97,7 +103,7 @@ export function PaymentInitFailedPanel({ order }: { order: UnpaidOnlineOrder }) 
         {canRetry && (
           <Button variant="primary" size="lg" onClick={handleRetry} disabled={retrying}>
             {retrying ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}
-            {retrying ? "Redirection…" : "Réessayer le paiement"}
+            {retrying ? t("redirecting") : t("retry")}
           </Button>
         )}
         <Link
@@ -105,10 +111,10 @@ export function PaymentInitFailedPanel({ order }: { order: UnpaidOnlineOrder }) 
           className={buttonVariants({ variant: canRetry ? "outline" : "primary", size: "lg" })}
         >
           <Package size={16} />
-          Voir la commande
+          {t("viewOrder")}
         </Link>
         <Link href="/account/orders" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-          Mes commandes
+          {t("myOrders")}
         </Link>
       </div>
     </div>

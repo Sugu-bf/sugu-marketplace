@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface StarRatingProps {
   rating: number;
@@ -28,11 +29,12 @@ function StarRating({
   reviewCount,
   className,
 }: StarRatingProps) {
+  const t = useTranslations("catalog.rating");
   const iconSize = sizeMap[size];
   const textSize = size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm";
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)} aria-label={`Note : ${rating} sur ${maxStars}`}>
+    <div className={cn("flex items-center gap-1.5", className)} aria-label={t("label", { rating, max: maxStars })}>
       <div className="flex items-center gap-0.5">
         {Array.from({ length: maxStars }, (_, i) => {
           const fillPercentage = Math.min(1, Math.max(0, rating - i));
@@ -87,7 +89,7 @@ function StarRating({
       )}
       {reviewCount !== undefined && (
         <span className={cn("text-muted-foreground", textSize)}>
-          ({reviewCount} avis)
+          {t("reviewCount", { count: reviewCount })}
         </span>
       )}
     </div>

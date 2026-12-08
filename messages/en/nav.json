@@ -1,1 +1,120 @@
-{}
+{
+  "header": {
+    "homeLabel": "Feredia — Home",
+    "logoAlt": "Feredia logo",
+    "mainNav": "Main navigation",
+    "mobileNav": "Mobile navigation",
+    "links": {
+      "products": "Products",
+      "suppliers": "Suppliers",
+      "news": "News"
+    },
+    "openSearch": "Open search",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "account": {
+      "links": {
+        "account": "My account",
+        "orders": "My orders",
+        "messages": "Messages",
+        "addresses": "My addresses",
+        "coupons": "My coupons",
+        "trackOrder": "Track my order"
+      },
+      "signIn": "Sign in",
+      "logout": "Sign out",
+      "guestTitle": "My Account",
+      "guestSubtitle": "Manage your profile"
+    }
+  },
+  "search": {
+    "dialogLabel": "Search Feredia",
+    "close": "Close search",
+    "placeholder": "Search by product name",
+    "inputLabel": "Search products",
+    "clearQuery": "Clear search",
+    "submit": "Search",
+    "suggestionsLabel": "Search suggestions",
+    "loading": "Searching…",
+    "suggestedProducts": "Suggested products",
+    "seeAllResults": "See all results",
+    "seeAllResultsFor": "See all results for \"{query}\"",
+    "noProducts": "No products found",
+    "noProductsFor": "No products found for \"{query}\"",
+    "fullSearch": "Run the full search",
+    "recent": "Recent searches",
+    "clearAll": "Clear all",
+    "clearRecent": "Clear all recent searches",
+    "remove": "Remove {term}",
+    "removeRecent": "Remove {term} from recent searches",
+    "searchTerm": "Search {term}",
+    "popular": "Popular searches"
+  },
+  "categories": {
+    "openMenu": "Open the categories menu",
+    "all": "All categories",
+    "list": "Category list",
+    "subcategoriesOf": "Subcategories of {name}",
+    "browseFeatured": "Browse featured selections",
+    "seeMore": "See more",
+    "allSelections": "All selections"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "triggerLabelCount": "Wishlist ({count, plural, one {# item} other {# items}})",
+    "empty": "Your wishlist is empty",
+    "discover": "Discover products"
+  },
+  "cart": {
+    "triggerLabel": "Cart",
+    "triggerLabelCount": "Cart ({count, plural, one {# item} other {# items}})",
+    "title": "My Cart",
+    "empty": "Your cart is empty",
+    "discover": "Discover products",
+    "subtotal": "Subtotal",
+    "viewCart": "View cart"
+  },
+  "footer": {
+    "tagline": "Feredia is the marketplace of SCYENS SARL. Order from shops and track your deliveries.",
+    "legal": "Feredia is published by SCYENS SARL. © {year} SCYENS SARL.",
+    "weAccept": "We accept",
+    "backToTop": "Back to top",
+    "about": {
+      "title": "About",
+      "stores": "All our stores",
+      "suppliers": "Our suppliers",
+      "sellerSpace": "Seller area",
+      "deliveryAgencies": "Delivery agencies",
+      "becomeCourier": "Become a courier",
+      "sugupay": "SuguPay",
+      "contact": "Contact us"
+    },
+    "support": {
+      "title": "Customer Service",
+      "helpCenter": "Help centre",
+      "chat": "Chat support",
+      "contact": "Contact us",
+      "reportAbuse": "Report abuse",
+      "reportOrder": "Report an order problem",
+      "shippingReturns": "Shipping & Returns"
+    },
+    "account": {
+      "title": "My Account",
+      "account": "My account",
+      "orders": "My orders",
+      "cart": "Cart",
+      "addresses": "My addresses",
+      "payments": "My payments",
+      "coupons": "My coupons",
+      "wishlist": "Wishlist"
+    },
+    "info": {
+      "title": "Information",
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "shippingReturns": "Shipping & Returns",
+      "antiFraud": "Anti-fraud policy",
+      "becomeSeller": "Become a seller"
+    }
+  }
+}

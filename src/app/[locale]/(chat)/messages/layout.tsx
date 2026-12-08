@@ -1,13 +1,24 @@
-import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
+import { isLocale } from "@/i18n/locales";
 import { getAuthUser } from "@/lib/api/auth";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Messages",
-  description: "Consultez et gérez vos conversations avec les vendeurs sur Feredia.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "fr";
+  const t = await getTranslations({ locale, namespace: "messaging" });
+  return {
+    title: t("meta.title"),
+    description: t("meta.description"),
+  };
+}
 
 /**
  * Messages layout — auth guard + full-height container.
@@ -21,7 +32,7 @@ export default async function MessagesLayout({
 }) {
   const user = await getAuthUser();
   if (!user) {
-    redirect("/login?redirect=/messages");
+    return redirect({ href: "/login?redirect=/messages", locale: await getLocale() });
   }
 
   return (

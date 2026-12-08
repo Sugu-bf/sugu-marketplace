@@ -1,1 +1,61 @@
-{}
+{
+  "faq": {
+    "noResults": "Aucun résultat trouvé",
+    "resultCount": "{count, plural, one {# résultat trouvé} other {# résultats trouvés}}",
+    "general": "Général",
+    "empty": "Aucune question fréquente pour le moment.",
+    "searchPlaceholder": "Rechercher dans la FAQ..."
+  },
+  "blog": {
+    "meta": {
+      "title": "Blog",
+      "titlePage": "Blog — Page {page}",
+      "description": "Découvrez les derniers articles, conseils et actualités de l’écosystème Feredia."
+    },
+    "breadcrumb": "Blog",
+    "quoted": "« {q} »",
+    "heroTitle": "Notre blog",
+    "heroText": "Conseils, actualités et découvertes pour vos achats sur Feredia.",
+    "articleCount": "{count, plural, =0 {0 articles} one {# article} other {# articles}}",
+    "searchPlaceholder": "Rechercher un article...",
+    "all": "Tous",
+    "clearAll": "Effacer tout",
+    "readingTime": "{minutes} min",
+    "readingTimeLong": "{minutes} min de lecture",
+    "emptyTitle": "Aucun article trouvé",
+    "emptyText": "Essayez de modifier vos filtres ou votre recherche.",
+    "seeAll": "Voir tous les articles",
+    "pagination": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "categories": "Catégories",
+    "allArticles": "Tous les articles",
+    "notFound": "Article introuvable",
+    "tags": "Tags",
+    "lastUpdated": "Dernière mise à jour : {date}",
+    "backToBlog": "Retour au blog"
+  },
+  "help": {
+    "meta": {
+      "title": "Centre d'aide - FAQ",
+      "description": "Trouvez des réponses à vos questions sur Feredia. FAQ, contact, support client."
+    },
+    "title": "Centre d'aide",
+    "subtitle": "Comment pouvons-nous vous aider ?",
+    "faqTitle": "Questions fréquentes",
+    "contactTitle": "Contactez-nous",
+    "email": "Email",
+    "needHelp": "Besoin d'aide ?",
+    "chatText": "Écrivez à l'équipe Feredia depuis le chat.",
+    "openChat": "Ouvrir le chat"
+  },
+  "cms": {
+    "notFound": "Page introuvable",
+    "lastUpdated": "Dernière mise à jour : {date}"
+  },
+  "banners": {
+    "title": "Promotions & Bannières",
+    "metaDescription": "Découvrez nos offres spéciales et promotions en cours sur Feredia.",
+    "text": "Toutes nos offres et promotions en cours."
+  }
+}

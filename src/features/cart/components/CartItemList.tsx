@@ -7,7 +7,8 @@
  */
 
 import { useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { CartLineUI } from "@/features/cart";
@@ -18,6 +19,7 @@ interface CartItemListProps {
 }
 
 function CartItemList({ initialItems }: CartItemListProps) {
+  const t = useTranslations("cart");
   const [items, setItems] = useState<CartLineUI[]>(initialItems);
 
   const handleUpdateQuantity = (lineId: number, quantity: number) => {
@@ -38,13 +40,13 @@ function CartItemList({ initialItems }: CartItemListProps) {
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-50">
           <ShoppingBag size={36} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-foreground">Votre panier est vide</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("empty.title")}</h2>
         <p className="text-sm text-muted-foreground max-w-sm">
-          Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats.
+          {t("empty.textShort")}
         </p>
         <Link href="/">
           <Button variant="primary" size="lg" pill>
-            Découvrir nos produits
+            {t("empty.cta")}
           </Button>
         </Link>
       </div>
@@ -55,13 +57,13 @@ function CartItemList({ initialItems }: CartItemListProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-muted-foreground">
-          {items.length} article{items.length > 1 ? "s" : ""}
+          {t("itemCount", { count: items.length })}
         </h2>
         <button
           onClick={() => setItems([])}
           className="text-xs font-medium text-error hover:underline transition-colors"
         >
-          Vider le panier
+          {t("clear")}
         </button>
       </div>
 
@@ -82,7 +84,7 @@ function CartItemList({ initialItems }: CartItemListProps) {
           className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft size={16} />
-          Continuer mes achats
+          {t("continueShopping")}
         </Link>
       </div>
     </div>

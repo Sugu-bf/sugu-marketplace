@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useBranding } from "@/components/BrandingProvider";
 
 /**
@@ -8,6 +9,7 @@ import { useBranding } from "@/components/BrandingProvider";
  * Never crashes if data is missing.
  */
 export default function AnnouncementBar() {
+  const t = useTranslations("common");
   const { announcement, colors } = useBranding();
 
   if (!announcement?.enabled || !announcement.text) {
@@ -29,7 +31,7 @@ export default function AnnouncementBar() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          En savoir plus →
+          {t("learnMore")} →
         </a>
       )}
     </div>

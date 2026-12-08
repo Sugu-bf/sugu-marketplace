@@ -15,6 +15,7 @@ import {
   Linkedin,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { StarRating } from "@/components/ui";
 import type { Store } from "../models/store";
 
@@ -22,8 +23,9 @@ interface StoreAboutSectionProps {
   store: Store;
 }
 
-const SOCIAL: Record<Store["socialLinks"][number]["network"], { label: string; icon: LucideIcon }> = {
-  website: { label: "Site web", icon: Globe },
+/** label: a brand name, or null for the translated "website" text. */
+const SOCIAL: Record<Store["socialLinks"][number]["network"], { label: string | null; icon: LucideIcon }> = {
+  website: { label: null, icon: Globe },
   whatsapp: { label: "WhatsApp", icon: MessageCircle },
   facebook: { label: "Facebook", icon: Facebook },
   instagram: { label: "Instagram", icon: Instagram },
@@ -39,6 +41,8 @@ const SOCIAL: Record<Store["socialLinks"][number]["network"], { label: string; i
  * Right column: rating distribution + recent reviews.
  */
 export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
+  const t = useTranslations("catalog.stores.about");
+  const tCard = useTranslations("catalog.stores.card");
   const dist = store.ratingDistribution;
   const ratingBars = [
     { stars: 5, pct: dist.stars5 },
@@ -54,7 +58,7 @@ export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
         {/* ─── Left: About ─────────────────────────────────────── */}
         <div className="lg:col-span-3 space-y-5">
           <h3 className="text-lg font-bold text-foreground">
-            À propos de {store.name}
+            {t("title", { name: store.name })}
           </h3>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -105,7 +109,7 @@ export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
 
           {/* Links the seller chose to show (settings of the pro portal) */}
           {store.socialLinks.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1" aria-label={`Retrouver ${store.name} en ligne`}>
+            <div className="flex flex-wrap gap-2 pt-1" aria-label={t("online", { name: store.name })}>
               {store.socialLinks.map(({ network, url }) => {
                 const { label, icon: Icon } = SOCIAL[network];
                 return (
@@ -117,7 +121,7 @@ export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
                     className="inline-flex items-center gap-1.5 rounded-full border border-border-light px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-200 hover:border-primary hover:text-primary"
                   >
                     <Icon size={14} className="text-primary" aria-hidden="true" />
-                    {label}
+                    {label ?? t("website")}
                   </a>
                 );
               })}
@@ -127,13 +131,13 @@ export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
 
         {/* ─── Right: Reviews ──────────────────────────────────── */}
         <div className="lg:col-span-2 space-y-5">
-          <h3 className="text-lg font-bold text-foreground">Avis clients</h3>
+          <h3 className="text-lg font-bold text-foreground">{t("reviewsTitle")}</h3>
 
           {/* Overall rating */}
           <div className="flex items-center gap-3">
             <StarRating rating={store.rating} size="lg" showValue />
             <span className="text-sm text-muted-foreground">
-              / 5 ({store.reviewCount} avis)
+              / 5 ({tCard("reviews", { count: store.reviewCount })})
             </span>
           </div>
 
@@ -180,7 +184,7 @@ export default function StoreAboutSection({ store }: StoreAboutSectionProps) {
 
           {/* View all link */}
           <button className="flex items-center gap-1 text-sm font-medium text-primary transition-colors duration-200 hover:text-primary-dark group">
-            Voir tous les avis
+            {t("allReviews")}
             <ChevronRight
               size={16}
               className="transition-transform duration-200 group-hover:translate-x-0.5"

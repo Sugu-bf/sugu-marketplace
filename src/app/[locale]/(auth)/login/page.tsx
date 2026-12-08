@@ -1,16 +1,22 @@
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/locales";
 import { createMetadata } from "@/lib/metadata";
 import { querySocialProviders } from "@/features/auth";
 import { LoginPageClient } from "@/features/auth/components/LoginPageClient";
 import LoginLoading from "./loading";
 
-export const metadata = createMetadata({
-  title: "Connexion",
-  description:
-    "Connectez-vous à votre compte Feredia par email ou téléphone.",
-  path: "/login",
-  noIndex: true,
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "auth.meta" });
+  return createMetadata({
+    title: t("login.title"),
+    description: t("login.description"),
+    path: "/login",
+    noIndex: true,
+    locale,
+  });
+}
 
 /**
  * Login page — Server Component.

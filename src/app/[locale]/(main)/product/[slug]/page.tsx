@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import { createMetadata } from "@/lib/metadata";
+import { getTranslations } from "next-intl/server";
+import { createMetadata, localizedPath } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { stripHtml } from "@/lib/html-utils";
 import { buildOgImageUrl } from "@/lib/og-image";
 import { SITE_URL } from "@/lib/constants";
@@ -48,16 +50,18 @@ export const revalidate = 120;
 
 // ─── Dynamic SEO Metadata ────────────────────────────────────
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: Locale }> }) {
+  const { slug, locale } = await params;
   const product = await queryProductBySlug(slug);
 
   if (!product) {
+    const t = await getTranslations({ locale, namespace: "catalog.product.notFound" });
     return createMetadata({
-      title: "Produit introuvable",
-      description: "Ce produit n'existe pas ou a été retiré.",
+      title: t("title"),
+      description: t("description"),
       path: `/product/${slug}`,
       noIndex: true,
+      locale,
     });
   }
 
@@ -88,6 +92,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: plainDescription,
       path: `/product/${slug}`,
       image: ogImage,
+      locale,
     }),
 
     // P1 + P2 — inject og:type=product and all product:* tags via `other`
@@ -111,8 +116,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 // ─── Page Component (Server) ─────────────────────────────────
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function ProductPage({ params }: { params: Promise<{ slug: string; locale: Locale }> }) {
+  const { slug, locale } = await params;
+  const tCommon = await getTranslations({ locale, namespace: "common.breadcrumb" });
+  const pageUrl = (path: string) => `${SITE_URL}${localizedPath(path, locale)}`;
 
   // Fetch product + related in parallel (zero waterfall)
   const [product, relatedProducts] = await Promise.all([
@@ -142,8 +149,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const priceValidUntil = product.promoEndsAt?.slice(0, 10);
 
   const vendorUrl = product.vendorSlug
-    ? `${SITE_URL}/store/${product.vendorSlug}`
-    : SITE_URL;
+    ? pageUrl(`/store/${product.vendorSlug}`)
+    : pageUrl("/");
 
   const categorySlug =
     product._api?.category?.slug ??
@@ -220,7 +227,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               },
               offers: {
                 "@type": "Offer",
-                url: `${SITE_URL}/product/${product.slug}`,
+                url: pageUrl(`/product/${product.slug}`),
                 priceCurrency: "XOF",
                 price: product.price,
                 availability:
@@ -254,20 +261,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {
                   "@type": "ListItem",
                   position: 1,
-                  name: "Accueil",
-                  item: SITE_URL,
+                  name: tCommon("home"),
+                  item: pageUrl("/"),
                 },
                 {
                   "@type": "ListItem",
                   position: 2,
                   name: product.categoryName,
-                  item: `${SITE_URL}/category/${categorySlug}`,
+                  item: pageUrl(`/category/${categorySlug}`),
                 },
                 {
                   "@type": "ListItem",
                   position: 3,
                   name: product.name,
-                  item: `${SITE_URL}/product/${product.slug}`,
+                  item: pageUrl(`/product/${product.slug}`),
                 },
               ],
             },

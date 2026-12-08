@@ -2,12 +2,14 @@
 
 import { useState, useRef, useCallback, useEffect, type KeyboardEvent, type ChangeEvent } from "react";
 import { Send, ImagePlus, X, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useTypingIndicator } from "@/lib/messaging/hooks/useTypingIndicator";
 import { isApiError } from "@/lib/api/errors";
 import { useSendMessage, sendTyping } from "../hooks";
 import { isAllowedMime } from "../security";
 import { newClientMessageId, draftSignature } from "../client-message-id";
+import type { MessagingTranslator } from "../contact-policy";
 
 interface ComposerProps {
   conversationId: string;
@@ -21,19 +23,19 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ACCEPTED_TYPES = ".jpeg,.jpg,.png,.gif,.webp,.pdf,.doc,.docx";
 
 /** What the buyer is told about files that were not added, and why. */
-function rejectedFilesText(reasons: Set<"size" | "type" | "count">): string | null {
+function rejectedFilesText(reasons: Set<"size" | "type" | "count">, t: MessagingTranslator): string | null {
   if (reasons.size === 0) return null;
   const parts: string[] = [];
-  if (reasons.has("type")) parts.push("seuls les images, PDF et documents Word sont acceptés");
-  if (reasons.has("size")) parts.push("10 Mo au plus par fichier");
-  if (reasons.has("count")) parts.push(`${MAX_FILES} fichiers au plus par message`);
-  return `Certains fichiers n'ont pas été ajoutés : ${parts.join(", ")}.`;
+  if (reasons.has("type")) parts.push(t("composer.rejected.type"));
+  if (reasons.has("size")) parts.push(t("composer.rejected.size"));
+  if (reasons.has("count")) parts.push(t("composer.rejected.count", { max: MAX_FILES }));
+  return t("composer.rejected.summary", { reasons: parts.join(", ") });
 }
 
 /** What the buyer is told when a send fails: the server's words for a refusal. */
-function sendErrorText(error: unknown): string {
+function sendErrorText(error: unknown, t: MessagingTranslator): string {
   if (isApiError(error) && error.isClientError && error.message) return error.message;
-  return "Votre message n'est pas parti. Réessayez.";
+  return t("composer.sendFailed");
 }
 
 /**
@@ -48,6 +50,7 @@ export function Composer(props: ComposerProps) {
 }
 
 function ConversationComposer({ conversationId, disabled: disabledProp, disabledReason }: ComposerProps) {
+  const t = useTranslations("messaging");
   const disabled = !!disabledProp || !!disabledReason;
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -139,7 +142,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
         else if (files.length + validFiles.length >= MAX_FILES) reasons.add("count");
         else validFiles.push(file);
       }
-      setRejectedFiles(rejectedFilesText(reasons));
+      setRejectedFiles(rejectedFilesText(reasons, t));
 
       const newFiles = [...files, ...validFiles];
       setFiles(newFiles);
@@ -158,7 +161,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
       // Reset input
       if (fileInputRef.current) fileInputRef.current.value = "";
     },
-    [files, filePreviews]
+    [files, filePreviews, t]
   );
 
   const removeFile = useCallback(
@@ -212,7 +215,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
               <button
                 onClick={() => removeFile(index)}
                 className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-foreground text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                aria-label={`Retirer ${file.name}`}
+                aria-label={t("composer.removeFile", { name: file.name })}
               >
                 <X size={10} strokeWidth={3} />
               </button>
@@ -228,7 +231,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className="flex-shrink-0 p-2 text-muted-foreground hover:text-primary transition-colors rounded-full hover:bg-primary-50"
-          aria-label="Ajouter une image"
+          aria-label={t("composer.addImage")}
           disabled={disabled || files.length >= MAX_FILES}
         >
           <ImagePlus size={20} />
@@ -249,7 +252,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
             value={text}
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
-            placeholder="Écrivez votre message..."
+            placeholder={t("composer.placeholder")}
             rows={1}
             disabled={disabled}
             className={cn(
@@ -273,7 +276,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
               ? "bg-primary text-white hover:bg-primary-dark shadow-md shadow-primary/20 active:scale-95"
               : "bg-muted text-muted-foreground cursor-not-allowed"
           )}
-          aria-label="Envoyer le message"
+          aria-label={t("composer.send")}
         >
           {sendMutation.isPending ? (
             <Loader2 size={18} className="animate-spin" />
@@ -296,7 +299,7 @@ function ConversationComposer({ conversationId, disabled: disabledProp, disabled
       {/* A send that failed: the text and files stay, sending again is safe */}
       {sendMutation.isError && (
         <p role="alert" className="mt-1.5 px-1 text-xs text-error">
-          {sendErrorText(sendMutation.error)}
+          {sendErrorText(sendMutation.error, t)}
         </p>
       )}
     </div>

@@ -1,0 +1,7 @@
+{
+  "indicative": "Montant indicatif, payé en FCFA",
+  "switcher": {
+    "label": "Devise d'affichage",
+    "hint": "Les prix restent payés en FCFA ; la devise choisie n'affiche qu'un équivalent indicatif."
+  }
+}

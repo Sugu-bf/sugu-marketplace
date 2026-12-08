@@ -1,1 +1,34 @@
-{}
+{
+  "boundary": {
+    "title": "Something went wrong",
+    "description": "This page could not be displayed. Try again in a moment; if the problem persists, go back to the home page.",
+    "retry": "Try again",
+    "retrying": "Retrying…",
+    "home": "Back to home",
+    "reference": "Reference: {digest}"
+  },
+  "serviceUnavailable": {
+    "title": "Service temporarily unavailable",
+    "description": "We can't verify your session right now. Your data is not lost: try again in a few moments.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "notFound": {
+    "meta": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved."
+    },
+    "title": "Oops! Page not found",
+    "description": "The page you are looking for does not exist, has been moved or is temporarily unavailable.",
+    "home": "Back to home",
+    "search": "Search for a product"
+  },
+  "section": {
+    "title": "Loading error",
+    "store": "Something went wrong while loading this store. Please try again.",
+    "stores": "Something went wrong while loading the stores. Please try again.",
+    "category": "Something went wrong while loading this category. Please try again.",
+    "retry": "Try again",
+    "home": "Home"
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useOrderPolling } from "../hooks/useOrderPolling";
 import { useDeliveryCode } from "../hooks/useDeliveryCode";
 import { canRetryOnlinePayment } from "../models/order";
@@ -15,18 +16,19 @@ import { TrackingOrderSummary } from "./TrackingOrderSummary";
 import { EstimatedDeliveryCard } from "./EstimatedDeliveryCard";
 import SupportChatWidget from "@/features/support-chat/SupportChatWidget";
 
-const END_STATUS_MESSAGES: Partial<Record<TrackedOrder["status"], string>> = {
-  cancelled: "Votre commande a été annulée",
-  returned: "Votre commande a été retournée",
-  failed: "Votre commande n'a pas abouti",
+/** Keys of `orders.statusMessage`. */
+const END_STATUS_MESSAGES: Partial<Record<TrackedOrder["status"], "cancelled" | "returned" | "failed">> = {
+  cancelled: "cancelled",
+  returned: "returned",
+  failed: "failed",
 };
 
-/** The delivery of an open order did not go as planned. */
-const DELIVERY_ISSUE_MESSAGES: Record<NonNullable<TrackedOrder["deliveryIssue"]>, string> = {
-  failed: "La livraison n'a pas pu aboutir — votre colis n'a pas été remis",
-  returning: "Votre colis est retourné au vendeur",
-  returned: "Votre colis a été retourné au vendeur",
-};
+/** The delivery of an open order did not go as planned (keys of `orders.statusMessage`). */
+const DELIVERY_ISSUE_MESSAGES = {
+  failed: "deliveryFailed",
+  returning: "parcelReturning",
+  returned: "parcelReturned",
+} as const satisfies Record<NonNullable<TrackedOrder["deliveryIssue"]>, string>;
 
 interface TrackingLiveWrapperProps {
   orderId: string;
@@ -43,6 +45,7 @@ export function TrackingLiveWrapper({
   orderId,
   initialData,
 }: TrackingLiveWrapperProps) {
+  const t = useTranslations("orders");
   const { order, isPolling, error, refresh } = useOrderPolling(orderId, initialData);
 
   // Map tracking steps to Stepper format
@@ -77,8 +80,8 @@ export function TrackingLiveWrapper({
   const attemptFailed =
     order.deliveryIssue === "failed" || (deliveries ?? []).some((d) => d.state === "failed");
 
-  // Determine map status message
-  const mapStatusMessage = (() => {
+  // Determine map status message (a key of `orders.statusMessage`)
+  const mapStatusKey = (() => {
     // An order that ended without delivery says so, whatever its COD step
     const endMessage = END_STATUS_MESSAGES[order.status];
     if (endMessage) return endMessage;
@@ -93,45 +96,46 @@ export function TrackingLiveWrapper({
 
     // An online order not paid yet is not « confirmée ».
     if (canRetryOnlinePayment(order)) {
-      return order.paymentStatus === "failed" ? "Le paiement n'a pas abouti" : "Paiement en attente";
+      return order.paymentStatus === "failed" ? "paymentFailed" : "paymentPending";
     }
 
     // COD Mixte-specific messages
     if (order.codMixte?.isCodMixte) {
       switch (order.codMixte.currentStep) {
         case "awaiting_vendor":
-          return "En attente de confirmation du vendeur";
+          return "codAwaitingVendor";
         case "awaiting_negotiation":
           return order.codMixte.agencyAccepted
-            ? "L'agence va assigner un livreur"
-            : "En attente de l'agence de livraison";
+            ? "codCourierPending"
+            : "codAwaitingAgency";
         case "awaiting_delivery_payment":
-          return "Payez la livraison pour déclencher le déplacement";
+          return "codAwaitingDeliveryPayment";
         case "awaiting_pickup":
-          return "Le coursier récupère vos produits";
+          return "codAwaitingPickup";
         case "awaiting_inspection":
-          return "Vérifiez les produits à la réception";
+          return "codAwaitingInspection";
         case "awaiting_product_payment":
-          return "Payez les produits pour recevoir votre code";
+          return "codAwaitingProductPayment";
         case "awaiting_code":
-          return "Communiquez le code au coursier";
+          return "codAwaitingCode";
         case "completed":
-          return "Livraison terminée — Bonne réception !";
+          return "codCompleted";
       }
     }
 
     // Standard flow messages
     switch (order.status) {
       case "shipping":
-        return "Votre livreur est en route";
+        return "shipping";
       case "delivered":
-        return "Votre commande a été livrée";
+        return "delivered";
       case "preparing":
-        return "Votre commande est en préparation";
+        return "preparing";
       default:
-        return "Votre commande est confirmée";
+        return "confirmed" as const;
     }
   })();
+  const mapStatusMessage = t(`statusMessage.${mapStatusKey}`);
 
   return (
     <>
@@ -144,17 +148,17 @@ export function TrackingLiveWrapper({
 
       {/* Page Header — updates order number reactively */}
       <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-        Suivi de commande
+        {t("live.title")}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Commande{" "}
-        <span className="font-semibold text-foreground">
-          #{order.orderNumber}
-        </span>
+        {t.rich("live.order", {
+          number: order.orderNumber,
+          ref: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+        })}
         {isPolling && (
           <span className="ml-2 inline-flex items-center gap-1 text-xs text-primary">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-            Suivi en direct
+            {t("live.polling")}
           </span>
         )}
       </p>

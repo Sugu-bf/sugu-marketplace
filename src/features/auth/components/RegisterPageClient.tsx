@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   ArrowRight, Loader2, User,
 } from "lucide-react";
@@ -26,6 +27,9 @@ type RegisterStep = "form" | "otp";
 
 function RegisterPageClient() {
   const searchParams = useSearchParams();
+  const t = useTranslations("auth.register");
+  const tc = useTranslations("auth.common");
+  const tErrors = useTranslations("auth.errors");
   // Open-redirect defence (safeRelativePath bloque `//evil.com`, `/\evil`, …)
   const safeRedirect = safeRelativePath(searchParams.get("redirect"));
 
@@ -82,9 +86,9 @@ function RegisterPageClient() {
     setFieldErrors({});
 
     const errs: Record<string, string> = {};
-    if (name.trim().length < 2) errs.name = "Entrez votre nom complet (min 2 car.)";
+    if (name.trim().length < 2) errs.name = t("nameError");
     const cleaned = phone.replace(/[\s\-(). ]/g, "");
-    if (cleaned.length < 7) errs.phone = "Numéro invalide";
+    if (cleaned.length < 7) errs.phone = t("phoneError");
     if (Object.keys(errs).length) { setFieldErrors(errs); return; }
 
     setLoading(true);
@@ -93,12 +97,12 @@ function RegisterPageClient() {
       setStep("otp");
       startResendCooldown();
     } catch (err) {
-      setError(getAuthErrorMessage(err));
+      setError(getAuthErrorMessage(err, tErrors));
     } finally {
       setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, phone, selectedCountry]);
+  }, [name, phone, selectedCountry, t, tErrors]);
 
   // ─── STEP 2 : OTP vérifié → register atomique → auto-login
   // Le PIN n'existe plus : à la vérification OTP, on enchaîne
@@ -116,7 +120,9 @@ function RegisterPageClient() {
 
       if (!verifyResult.verified_token) {
         // Anomalie serveur : token absent → on demande de réessayer.
-        throw new Error("Réponse de vérification incomplète. Veuillez réessayer.");
+        setError(t("incompleteVerification"));
+        setOtpAttemptKey((key) => key + 1);
+        return;
       }
 
       const registerResult = await registerUser({
@@ -128,13 +134,13 @@ function RegisterPageClient() {
 
       if (registerResult.user) onSuccess(registerResult.expires_at);
     } catch (err) {
-      setError(getAuthErrorMessage(err));
+      setError(getAuthErrorMessage(err, tErrors));
       setOtpAttemptKey((key) => key + 1);
     } finally {
       setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, phone, selectedCountry, safeRedirect]);
+  }, [name, phone, selectedCountry, safeRedirect, t, tErrors]);
 
   // ══════════════════════════════════════════════════════════
   // ─── RENDU ────────────────────────────────────────────────
@@ -144,8 +150,8 @@ function RegisterPageClient() {
     <div className="page-enter space-y-6">
 
       <div>
-        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Créer un compte</h1>
-        <p className="mt-2 text-sm text-muted-foreground">L&apos;aventure Feredia commence ici</p>
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">{t("title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
 
@@ -157,7 +163,7 @@ function RegisterPageClient() {
 
           {/* Nom */}
           <div className="space-y-1.5">
-            <label htmlFor="reg-name" className="text-sm font-medium text-foreground">Nom complet</label>
+            <label htmlFor="reg-name" className="text-sm font-medium text-foreground">{t("nameLabel")}</label>
             <div className="relative">
               <User className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -165,7 +171,7 @@ function RegisterPageClient() {
                 type="text"
                 value={name}
                 onChange={(e) => { setName(e.target.value); if (fieldErrors.name) setFieldErrors(p => ({ ...p, name: "" })); }}
-                placeholder="Prénom Nom"
+                placeholder={t("namePlaceholder")}
                 autoComplete="name"
                 className={`h-12 w-full rounded-xl border bg-background pl-11 pr-4 text-sm transition-all focus:outline-none focus:ring-2 ${
                   fieldErrors.name ? "border-error focus:ring-error/20" : "border-border focus:border-primary focus:ring-primary/20"
@@ -177,7 +183,7 @@ function RegisterPageClient() {
 
           {/* Téléphone */}
           <div className="space-y-1.5">
-            <label htmlFor="reg-phone" className="text-sm font-medium text-foreground">Numéro de téléphone</label>
+            <label htmlFor="reg-phone" className="text-sm font-medium text-foreground">{tc("phoneLabel")}</label>
             <div className={`flex items-center rounded-xl border bg-background transition-all focus-within:ring-2 ${
               fieldErrors.phone ? "border-error focus-within:ring-error/20" : "border-border focus-within:border-primary focus-within:ring-primary/20"
             }`}>
@@ -203,19 +209,19 @@ function RegisterPageClient() {
           <button type="submit" id="reg-submit-form" disabled={loading}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Envoi SMS...</span></> : <><span>Recevoir le code SMS</span><ArrowRight className="h-4 w-4" /></>}
+            {loading ? <><Loader2 className="h-4 w-4 animate-spin" /><span>{t("sending")}</span></> : <><span>{t("submit")}</span><ArrowRight className="h-4 w-4" /></>}
           </button>
 
           {/* ── Google ──────────────────────────────────── */}
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-            <div className="relative flex justify-center text-xs"><span className="bg-background px-4 text-muted-foreground">Ou</span></div>
+            <div className="relative flex justify-center text-xs"><span className="bg-background px-4 text-muted-foreground">{tc("or")}</span></div>
           </div>
           <GoogleSignInButton onError={(msg) => setError(msg)} className="w-full" />
 
           <p className="text-center text-sm text-muted-foreground">
-            Déjà un compte ?{" "}
-            <Link href="/login" className="font-semibold text-primary hover:underline">Se connecter</Link>
+            {t("haveAccount")}{" "}
+            <Link href="/login" className="font-semibold text-primary hover:underline">{tc("signIn")}</Link>
           </p>
         </form>
       )}
@@ -228,31 +234,31 @@ function RegisterPageClient() {
           <button type="button" onClick={() => { setStep("form"); setError(""); }}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            ← Retour
+            ← {tc("back")}
           </button>
 
           <div className="rounded-xl border border-border bg-muted/50 px-4 py-3">
-            <p className="text-sm text-muted-foreground">Code envoyé au</p>
+            <p className="text-sm text-muted-foreground">{tc("codeSentTo")}</p>
             <p className="mt-0.5 font-semibold text-foreground">{formatPhoneE164(phone)}</p>
           </div>
 
-          <p className="text-sm font-medium text-foreground">Entrez le code à 6 chiffres reçu par SMS</p>
+          <p className="text-sm font-medium text-foreground">{t("enterCode")}</p>
 
           <div className="flex justify-start">
             <OtpInput key={otpAttemptKey} length={6} onChange={() => setError("")} onComplete={handleOtpComplete} error={!!error} disabled={loading} />
           </div>
 
           {error   && <p className="text-xs text-error" role="alert">{error}</p>}
-          {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /><span>Création du compte...</span></div>}
+          {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /><span>{t("creating")}</span></div>}
 
           <p className="text-sm text-muted-foreground">
-            Pas reçu ?{" "}
+            {tc("notReceived")}{" "}
             <button type="button" disabled={resendCooldown > 0} onClick={async () => {
               if (resendCooldown > 0) return;
               try { await sendPhoneOtp(formatPhoneE164(phone)); startResendCooldown(); }
-              catch (err) { setError(getAuthErrorMessage(err)); }
+              catch (err) { setError(getAuthErrorMessage(err, tErrors)); }
             }} className="font-semibold text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed">
-              {resendCooldown > 0 ? `Renvoyer (${resendCooldown}s)` : "Renvoyer"}
+              {resendCooldown > 0 ? tc("resendIn", { seconds: resendCooldown }) : tc("resend")}
             </button>
           </p>
         </div>

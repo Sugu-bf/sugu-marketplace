@@ -1,1 +1,44 @@
-{}
+{
+  "result": {
+    "viewOrders": "View my orders",
+    "continueShopping": "Continue shopping",
+    "checking": {
+      "title": "Verifying your payment",
+      "lead": "We are waiting for your payment to be confirmed. This usually takes only a few seconds, please do not close this page.",
+      "leadWithOrder": "We are waiting for your payment for order no. {orderNumber} to be confirmed. This usually takes only a few seconds, please do not close this page."
+    },
+    "stillProcessing": {
+      "title": "Payment still processing",
+      "lead": "Confirming your payment is taking longer than expected. You will be notified as soon as it arrives; you can also follow your order from your orders.",
+      "leadWithOrder": "Confirming your payment for order no. {orderNumber} is taking longer than expected. You will be notified as soon as it arrives; you can also follow your order from your orders."
+    },
+    "succeeded": {
+      "title": "Payment confirmed!",
+      "lead": "Your payment of {amount} for order no. {orderNumber} has been confirmed.",
+      "emailNotice": "A confirmation email will be sent to you shortly."
+    },
+    "underReview": {
+      "title": "Payment under review by our team",
+      "lead": "Your payment for order no. {orderNumber} is being reviewed by our team. You will be notified as soon as the review is complete; no action is needed on your part."
+    },
+    "failed": {
+      "title": "Payment not completed",
+      "backToShop": "Back to the shop",
+      "lead": "The payment could not be completed. No amount has been charged to your account.",
+      "causesTitle": "Possible causes:",
+      "causeBalance": "Insufficient balance on your mobile money account",
+      "causeCancelled": "Transaction cancelled manually",
+      "causeTimeout": "Waiting time exceeded (timeout)",
+      "support": "Need help? Contact support"
+    },
+    "login": {
+      "title": "Sign in to see your payment",
+      "action": "Sign in",
+      "lead": "This order is linked to an account. Sign in to see the status of its payment."
+    },
+    "unknown": {
+      "title": "Payment status unavailable",
+      "lead": "We cannot show the status of this payment from this link. Find your order and its payment in your orders."
+    }
+  }
+}

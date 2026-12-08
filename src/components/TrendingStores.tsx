@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Container, SectionHeader, ScrollArrows, ViewAllButton, ProductCard } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 import type { Tag } from "@/features/home";
@@ -12,6 +13,8 @@ interface TrendingStoresProps {
 }
 
 export default function TrendingStores({ tags, products }: TrendingStoresProps) {
+  const t = useTranslations("home");
+  const tCommon = useTranslations("common");
   const productScrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -22,10 +25,10 @@ export default function TrendingStores({ tags, products }: TrendingStoresProps) 
     >
       {/* Section Header */}
       <SectionHeader
-        title="Favoris des Boutiques"
+        title={t("trendingStores.title")}
         action={
           <div className="flex items-center gap-3">
-            <ViewAllButton label="Voir tout" href="/stores" />
+            <ViewAllButton label={tCommon("viewAll")} href="/stores" />
             <div className="hidden sm:block">
               <ScrollArrows scrollRef={productScrollRef} />
             </div>

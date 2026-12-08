@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type ApiErrorCode } from "@/lib/api/errors";
 import { act, fireEvent, renderWithProviders, screen } from "@/test/render";
 import { ForgotPasswordPageClient } from "../components/ForgotPasswordPageClient";
-import { passwordPolicyError } from "../models/password-policy";
+import { PASSWORD_MIN_LENGTH, passwordPolicyError } from "../models/password-policy";
+import { testTranslator } from "@/test/intl";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -84,10 +85,16 @@ describe("ForgotPasswordPageClient — delay between two e-mails", () => {
 });
 
 describe("passwordPolicyError — the backend policy", () => {
+  const tPolicy = testTranslator("auth.passwordPolicy");
+  const shown = (password: string) => {
+    const key = passwordPolicyError(password);
+    return key && tPolicy(key, { min: PASSWORD_MIN_LENGTH });
+  };
+
   it("requires eight characters, a letter and a digit", () => {
-    expect(passwordPolicyError("abc1")).toMatch(/8 caractères/);
-    expect(passwordPolicyError("12345678")).toMatch(/lettre/);
-    expect(passwordPolicyError("abcdefgh")).toMatch(/chiffre/);
+    expect(shown("abc1")).toMatch(/8 caractères/);
+    expect(shown("12345678")).toMatch(/lettre/);
+    expect(shown("abcdefgh")).toMatch(/chiffre/);
     expect(passwordPolicyError("motdepasse7")).toBeNull();
     expect(passwordPolicyError("Éléphant9")).toBeNull();
   });

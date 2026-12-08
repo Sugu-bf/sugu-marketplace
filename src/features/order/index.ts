@@ -26,6 +26,7 @@ export type {
 } from "./models/order";
 
 export { mapApiToTrackedOrder } from "./mappers/order-mapper";
+export type { OrderMapperText } from "./mappers/order-mapper";
 
 export {
   queryTrackedOrder,

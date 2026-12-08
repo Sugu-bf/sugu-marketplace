@@ -1,1 +1,120 @@
-{}
+{
+  "header": {
+    "homeLabel": "Feredia — Accueil",
+    "logoAlt": "Logo Feredia",
+    "mainNav": "Navigation principale",
+    "mobileNav": "Navigation mobile",
+    "links": {
+      "products": "Produits",
+      "suppliers": "Fournisseurs",
+      "news": "Actualités"
+    },
+    "openSearch": "Ouvrir la recherche",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "account": {
+      "links": {
+        "account": "Mon compte",
+        "orders": "Mes commandes",
+        "messages": "Messages",
+        "addresses": "Mes adresses",
+        "coupons": "Mes coupons",
+        "trackOrder": "Suivre ma commande"
+      },
+      "signIn": "Se connecter",
+      "logout": "Déconnexion",
+      "guestTitle": "Mon Compte",
+      "guestSubtitle": "Gérez votre profil"
+    }
+  },
+  "search": {
+    "dialogLabel": "Rechercher sur Feredia",
+    "close": "Fermer la recherche",
+    "placeholder": "Rechercher par nom de produit",
+    "inputLabel": "Rechercher des produits",
+    "clearQuery": "Effacer la recherche",
+    "submit": "Rechercher",
+    "suggestionsLabel": "Suggestions de recherche",
+    "loading": "Recherche en cours…",
+    "suggestedProducts": "Produits suggérés",
+    "seeAllResults": "Voir tous les résultats",
+    "seeAllResultsFor": "Voir tous les résultats pour \"{query}\"",
+    "noProducts": "Aucun produit trouvé",
+    "noProductsFor": "Aucun produit trouvé pour \"{query}\"",
+    "fullSearch": "Lancer la recherche complète",
+    "recent": "Recherches récentes",
+    "clearAll": "Tout effacer",
+    "clearRecent": "Effacer toutes les recherches récentes",
+    "remove": "Supprimer {term}",
+    "removeRecent": "Supprimer {term} des recherches récentes",
+    "searchTerm": "Rechercher {term}",
+    "popular": "Recherches populaires"
+  },
+  "categories": {
+    "openMenu": "Ouvrir le menu des catégories",
+    "all": "Toutes les catégories",
+    "list": "Liste des catégories",
+    "subcategoriesOf": "Sous-catégories de {name}",
+    "browseFeatured": "Parcourir les sélections en vedette",
+    "seeMore": "Voir plus",
+    "allSelections": "Toutes les sélections"
+  },
+  "wishlist": {
+    "title": "Liste de souhaits",
+    "triggerLabelCount": "Liste de souhaits ({count, plural, one {# article} other {# articles}})",
+    "empty": "Votre liste de souhaits est vide",
+    "discover": "Découvrir des produits"
+  },
+  "cart": {
+    "triggerLabel": "Panier",
+    "triggerLabelCount": "Panier ({count, plural, one {# article} other {# articles}})",
+    "title": "Mon Panier",
+    "empty": "Votre panier est vide",
+    "discover": "Découvrir des produits",
+    "subtotal": "Sous-total",
+    "viewCart": "Voir le panier"
+  },
+  "footer": {
+    "tagline": "Feredia est la place de marché de SCYENS SARL. Commandez auprès des boutiques et suivez vos livraisons.",
+    "legal": "Feredia est éditée par SCYENS SARL. © {year} SCYENS SARL.",
+    "weAccept": "Nous acceptons",
+    "backToTop": "Retour en haut",
+    "about": {
+      "title": "À Propos",
+      "stores": "Tous nos magasins",
+      "suppliers": "Nos fournisseurs",
+      "sellerSpace": "Espace vendeur",
+      "deliveryAgencies": "Agences de livraison",
+      "becomeCourier": "Devenir coursier",
+      "sugupay": "SuguPay",
+      "contact": "Contactez-nous"
+    },
+    "support": {
+      "title": "Service Client",
+      "helpCenter": "Centre d'aide",
+      "chat": "Chat Support",
+      "contact": "Contactez-nous",
+      "reportAbuse": "Signaler un abus",
+      "reportOrder": "Signaler un problème de commande",
+      "shippingReturns": "Livraison & Retours"
+    },
+    "account": {
+      "title": "Mon Compte",
+      "account": "Mon compte",
+      "orders": "Mes commandes",
+      "cart": "Panier",
+      "addresses": "Mes adresses",
+      "payments": "Mes paiements",
+      "coupons": "Mes coupons",
+      "wishlist": "Liste de souhaits"
+    },
+    "info": {
+      "title": "Informations",
+      "terms": "Conditions générales",
+      "privacy": "Politique de confidentialité",
+      "shippingReturns": "Livraison & Retours",
+      "antiFraud": "Politique anti-fraude",
+      "becomeSeller": "Devenir vendeur"
+    }
+  }
+}

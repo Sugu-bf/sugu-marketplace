@@ -65,21 +65,19 @@ export const mockCountryCodes: CountryCode[] = [
 ];
 
 // ─── Social providers config ─────────────────────────────────
+/** Le libellé se lit dans `auth.social.providers.<id>`. */
 export interface SocialProviderConfig {
   id: SocialProvider;
-  label: string;
   iconPath: string;
 }
 
 export const mockSocialProviders: SocialProviderConfig[] = [
   {
     id: "meta",
-    label: "Sign in with Meta",
     iconPath: "/icons/meta.svg",
   },
   {
     id: "google",
-    label: "Sign in with Google",
     iconPath: "/icons/google.svg",
   },
 ];

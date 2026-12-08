@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui";
 
@@ -20,9 +21,10 @@ export function CheckoutError({
   title,
   message,
   linkHref = "/cart",
-  linkLabel = "Retour au panier",
+  linkLabel,
   onRetry,
 }: CheckoutErrorProps) {
+  const t = useTranslations("checkout.error");
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 mb-6">
@@ -35,13 +37,13 @@ export function CheckoutError({
       <div className="flex gap-3">
         {onRetry && (
           <Button variant="outline" size="lg" onClick={onRetry}>
-            Réessayer
+            {t("retry")}
           </Button>
         )}
         <Link href={linkHref}>
           <Button variant="primary" size="lg">
             <ArrowLeft size={16} />
-            {linkLabel}
+            {linkLabel ?? t("backToCart")}
           </Button>
         </Link>
       </div>

@@ -5,17 +5,22 @@
  * (`contact_policy.masked`), a message what was masked in it
  * (`metadata.masked`). An answer without them means nothing is masked.
  */
+import type { useTranslations } from "next-intl";
 import type { Conversation, Message } from "@/lib/messaging/types";
+import { intlLocale } from "@/i18n/locales";
+
+/** A translator for the `messaging` namespace (client or server). */
+export type MessagingTranslator = ReturnType<typeof useTranslations<"messaging">>;
 
 export type MaskedContactKind = "phone" | "email" | "link";
 
 const KINDS: readonly MaskedContactKind[] = ["phone", "email", "link"];
 
-const LABELS: Record<MaskedContactKind, string> = {
-  phone: "numéros de téléphone",
-  email: "e-mails",
-  link: "liens externes",
-};
+const LABEL_KEYS = {
+  phone: "contactPolicy.kinds.phone",
+  email: "contactPolicy.kinds.email",
+  link: "contactPolicy.kinds.link",
+} as const satisfies Record<MaskedContactKind, string>;
 
 function knownKinds(value: unknown): MaskedContactKind[] {
   if (!Array.isArray(value)) return [];
@@ -40,11 +45,13 @@ export function messageMaskedKinds(message: Pick<Message, "metadata">): MaskedCo
  * The notice shown above the composer, naming only what is masked.
  * Null when nothing is.
  */
-export function contactPolicyNotice(kinds: readonly MaskedContactKind[]): string | null {
+export function contactPolicyNotice(
+  kinds: readonly MaskedContactKind[],
+  t: MessagingTranslator,
+  locale: string,
+): string | null {
   if (kinds.length === 0) return null;
-  const labels = kinds.map((kind) => LABELS[kind]);
-  const list = labels.length === 1
-    ? labels[0]
-    : `${labels.slice(0, -1).join(", ")} et ${labels[labels.length - 1]}`;
-  return `Pour votre sécurité, les ${list} ne sont pas transmis. Restez sur Feredia pour être protégé.`;
+  const labels = kinds.map((kind) => t(LABEL_KEYS[kind]));
+  const list = new Intl.ListFormat(intlLocale(locale), { style: "long", type: "conjunction" }).format(labels);
+  return t("contactPolicy.notice", { list });
 }

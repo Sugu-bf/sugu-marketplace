@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { formatDate as formatLocaleDate } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 import Image from "next/image";
 import { Newspaper, Search, Clock, X } from "lucide-react";
-import { createMetadata } from "@/lib/metadata";
+import { createMetadata, localizedPath } from "@/lib/metadata";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
 import { Container, Breadcrumb } from "@/components/ui";
@@ -76,12 +79,8 @@ async function fetchCategories(): Promise<BlogCategory[]> {
   }
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+function formatDate(iso: string, locale: Locale) {
+  return formatLocaleDate(iso, { locale }, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function blogHref(opts: {
@@ -100,12 +99,16 @@ function blogHref(opts: {
 // ─── Metadata ────────────────────────────────────────────
 
 type PageProps = {
+  params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export async function generateMetadata({
+  params: routeParams,
   searchParams,
 }: PageProps): Promise<Metadata> {
+  const { locale } = await routeParams;
+  const t = await getTranslations({ locale, namespace: "content.blog.meta" });
   const params = await searchParams;
   const category =
     typeof params.category === "string" ? params.category : undefined;
@@ -117,9 +120,9 @@ export async function generateMetadata({
   const hasSearchOrFilter = Boolean(category || q);
 
   return createMetadata({
-    title: page > 1 && !hasSearchOrFilter ? `Blog — Page ${page}` : "Blog",
-    description:
-      "Découvrez les derniers articles, conseils et actualités de l’écosystème Feredia.",
+    title: page > 1 && !hasSearchOrFilter ? t("titlePage", { page }) : t("title"),
+    description: t("description"),
+    locale,
     path: page > 1 && !hasSearchOrFilter ? `/blog?page=${page}` : "/blog",
     noIndex: hasSearchOrFilter,
     type: "website",
@@ -128,7 +131,9 @@ export async function generateMetadata({
 
 // ─── Page Component ──────────────────────────────────────
 
-export default async function BlogIndexPage({ searchParams }: PageProps) {
+export default async function BlogIndexPage({ params: routeParams, searchParams }: PageProps) {
+  const { locale } = await routeParams;
+  const t = await getTranslations({ locale, namespace: "content.blog" });
   const params = await searchParams;
   const page = typeof params.page === "string" ? params.page : "1";
   const category =
@@ -158,11 +163,11 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
       <Container className="py-3">
         <Breadcrumb
           items={[
-            { label: "Blog" },
+            { label: t("breadcrumb") },
             ...(activeCategoryName
               ? [{ label: activeCategoryName }]
               : q
-                ? [{ label: `« ${q} »` }]
+                ? [{ label: t("quoted", { q }) }]
                 : []),
           ]}
         />
@@ -177,14 +182,14 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                Notre blog
+                {t("heroTitle")}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                Conseils, actualités et découvertes pour vos achats sur Feredia.
+                {t("heroText")}
               </p>
             </div>
             <span className="inline-flex items-center rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground self-start sm:self-center">
-              {meta.total} article{meta.total !== 1 ? "s" : ""}
+              {t("articleCount", { count: meta.total })}
             </span>
           </div>
         </div>
@@ -193,7 +198,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
       <Container as="section" className="py-6 sm:py-8">
         {/* Toolbar: search */}
         <form
-          action="/blog"
+          action={localizedPath("/blog", locale)}
           method="GET"
           className="relative mb-5 max-w-md"
         >
@@ -208,7 +213,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
             type="text"
             name="q"
             defaultValue={q ?? ""}
-            placeholder="Rechercher un article..."
+            placeholder={t("searchPlaceholder")}
             className="w-full rounded-full border border-border bg-white pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
           />
         </form>
@@ -225,7 +230,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                   : "border border-border text-muted-foreground hover:border-primary/40 hover:text-primary"
               )}
             >
-              Tous
+              {t("all")}
             </Link>
             {categories.map((cat) => (
               <Link
@@ -271,7 +276,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                 href={category ? `/blog?category=${category}` : "/blog"}
                 className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
               >
-                « {q} »
+                {t("quoted", { q })}
                 <X size={12} strokeWidth={2.5} />
               </Link>
             )}
@@ -279,7 +284,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
               href="/blog"
               className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary"
             >
-              Effacer tout
+              {t("clearAll")}
             </Link>
           </div>
         )}
@@ -353,13 +358,13 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                           )}
                           {post.author && <span aria-hidden>·</span>}
                           <time dateTime={post.published_at}>
-                            {formatDate(post.published_at)}
+                            {formatDate(post.published_at, locale)}
                           </time>
                         </div>
                         {post.reading_time != null && (
                           <span className="inline-flex flex-shrink-0 items-center gap-1">
                             <Clock size={12} strokeWidth={2} />
-                            {post.reading_time} min
+                            {t("readingTime", { minutes: post.reading_time })}
                           </span>
                         )}
                       </div>
@@ -373,16 +378,16 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                   <Newspaper size={32} className="text-primary" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-lg font-bold text-foreground">
-                  Aucun article trouvé
+                  {t("emptyTitle")}
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Essayez de modifier vos filtres ou votre recherche.
+                  {t("emptyText")}
                 </p>
                 <Link
                   href="/blog"
                   className="mt-6 inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"
                 >
-                  Voir tous les articles
+                  {t("seeAll")}
                 </Link>
               </div>
             )}
@@ -390,7 +395,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
             {meta.last_page > 1 && (
               <nav
                 className="mt-10 flex flex-wrap items-center justify-center gap-2"
-                aria-label="Pagination"
+                aria-label={t("pagination")}
               >
                 {meta.page > 1 && (
                   <Link
@@ -401,7 +406,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                     })}
                     className="rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
                   >
-                    Précédent
+                    {t("previous")}
                   </Link>
                 )}
 
@@ -441,7 +446,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                     })}
                     className="rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors"
                   >
-                    Suivant
+                    {t("next")}
                   </Link>
                 )}
               </nav>
@@ -454,7 +459,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
               <div className="sticky top-4 rounded-2xl border border-border-light bg-white p-5 shadow-sm">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-foreground">
                   <Newspaper size={16} className="text-primary" />
-                  Catégories
+                  {t("categories")}
                 </h2>
                 <ul className="space-y-1">
                   <li>
@@ -467,7 +472,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
-                      Tous les articles
+                      {t("allArticles")}
                     </Link>
                   </li>
                   {categories.map((cat) => (

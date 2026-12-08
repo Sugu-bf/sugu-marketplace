@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useTransition } from "react";
 import { Heart } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { followStore, unfollowStore } from "../api/store.api";
 import { ApiError } from "@/lib/api";
 
@@ -23,6 +24,7 @@ export default function FollowButton({
   initialIsFollowed,
   initialFollowerCount,
 }: FollowButtonProps) {
+  const t = useTranslations("catalog.stores.follow");
   const router = useRouter();
   const [isFollowed, setIsFollowed] = useState(initialIsFollowed);
   const [followerCount, setFollowerCount] = useState(initialFollowerCount);
@@ -75,16 +77,16 @@ export default function FollowButton({
             ? "bg-white border border-primary text-primary hover:bg-primary-50"
             : "bg-primary text-white hover:bg-primary-dark"
         }`}
-        aria-label={isFollowed ? "Ne plus suivre" : "Suivre la boutique"}
+        aria-label={isFollowed ? t("unfollow") : t("follow")}
       >
         <Heart
           size={16}
           className={isFollowed ? "fill-primary text-primary" : ""}
         />
-        {isFollowed ? "Suivi" : "Suivre la boutique"}
+        {isFollowed ? t("following") : t("follow")}
       </button>
       <span className="text-xs text-muted-foreground">
-        {followerCount.toLocaleString("fr-FR")} suiveurs
+        {t("followers", { count: followerCount })}
       </span>
     </div>
   );

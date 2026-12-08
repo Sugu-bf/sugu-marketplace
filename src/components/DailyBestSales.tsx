@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { ShoppingCart, ArrowRight, Camera, ShoppingBag, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container, SectionHeader } from "@/components/ui";
-import { formatPrice } from "@/lib/constants";
 import { addToCart } from "@/features/home";
 import type { DailyBestSaleProduct, DailyBestSalesPromo } from "@/features/home";
 import { emitCartChanged } from "@/features/cart/events/cart-events";
+import { Price } from "@/features/currency/Price";
 
 interface DailyBestSalesProps {
   products: DailyBestSaleProduct[];
@@ -17,8 +17,9 @@ interface DailyBestSalesProps {
 }
 
 function ProductCard({ product, index }: { product: DailyBestSaleProduct; index: number }) {
+  const t = useTranslations("home.dailyBestSales");
   const [isAdding, setIsAdding] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const router = useRouter();
   const href = product.slug ? `/product/${product.slug}` : "#";
 
@@ -29,7 +30,7 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
       return;
     }
     if (product.isInStock === false) {
-      setFeedback("Rupture de stock");
+      setFeedback({ ok: false, text: t("outOfStock") });
       return;
     }
     setIsAdding(true);
@@ -41,15 +42,19 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
         product_id: product.id,
         qty,
       });
-      setFeedback(result.success ? "✓ Ajouté" : (result.message || "Erreur"));
+      setFeedback(
+        result.success
+          ? { ok: true, text: t("added") }
+          : { ok: false, text: result.message || t("error") },
+      );
       if (result.success) emitCartChanged({ action: "add" });
     } catch {
-      setFeedback("Erreur");
+      setFeedback({ ok: false, text: t("error") });
     } finally {
       setIsAdding(false);
       setTimeout(() => setFeedback(null), 3000);
     }
-  }, [href, isAdding, product, router]);
+  }, [href, isAdding, product, router, t]);
 
   return (
     <Link
@@ -63,7 +68,7 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
       <div className="relative w-[100px] sm:w-[130px] flex-shrink-0 bg-white border-r border-border-light/60 flex items-center justify-center">
         {product.promoPercent && (
           <span className="absolute top-2 left-2 z-10 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
-            Promo {product.promoPercent}%
+            {t("promo", { percent: product.promoPercent })}
           </span>
         )}
         {product.image && !product.image.includes("fallback-product") ? (
@@ -89,11 +94,11 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
         {/* Price */}
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1.5">
           <span className="text-sm font-bold text-primary">
-            {formatPrice(product.price)}
+            <Price amountXof={product.price} mode="browse" />
           </span>
           {product.originalPrice > product.price && (
             <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice)}
+              <Price amountXof={product.originalPrice} mode="browse" single />
             </span>
           )}
         </div>
@@ -101,17 +106,17 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
         {/* Store */}
         <div className="flex items-center gap-1 mb-2 min-w-0">
           <ShoppingBag size={11} className="text-primary flex-shrink-0" />
-          <span className="text-[11px] text-muted-foreground truncate">Par {product.store}</span>
+          <span className="text-[11px] text-muted-foreground truncate">{t("byStore", { store: product.store || t("storeFallback") })}</span>
         </div>
 
         {/* Feedback */}
         {feedback && (
           <p
             className={`text-[10px] font-medium mb-1 ${
-              feedback.startsWith("✓") ? "text-green-600" : "text-error"
+              feedback.ok ? "text-green-600" : "text-error"
             }`}
           >
-            {feedback}
+            {feedback.text}
           </p>
         )}
 
@@ -125,11 +130,11 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
           {isAdding ? (
             <>
               <Loader2 size={12} className="animate-spin" />
-              Ajout...
+              {t("adding")}
             </>
           ) : (
             <>
-              Ajouter au panier
+              {t("addToCart")}
               <ShoppingCart size={12} />
             </>
           )}
@@ -141,6 +146,7 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
 
 /** The promo card is shown only when the API has one: no default offer. */
 export default function DailyBestSales({ products, promo }: DailyBestSalesProps) {
+  const t = useTranslations("home.dailyBestSales");
   return (
     <Container
       as="section"
@@ -148,7 +154,7 @@ export default function DailyBestSales({ products, promo }: DailyBestSalesProps)
       style={{ animation: "fadeSlideUp 0.5s ease-out 200ms both" }}
     >
       {/* Title */}
-      <SectionHeader title="Meilleures Ventes du Jour" />
+      <SectionHeader title={t("title")} />
 
       {/* Grid: product cards + promo card */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_280px] gap-4">
@@ -175,11 +181,11 @@ export default function DailyBestSales({ products, promo }: DailyBestSalesProps)
                 {promo.title}
               </p>
               <p className="text-xs text-muted-foreground mb-4">
-                {promo.subtitle}
+                {promo.subtitle || t("limitedOffer")}
               </p>
 
               <span className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 group-hover:bg-primary-dark group-hover:shadow-lg group-hover:shadow-primary/25 w-fit">
-                {promo.ctaLabel}
+                {promo.ctaLabel || t("buyNow")}
                 <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </div>

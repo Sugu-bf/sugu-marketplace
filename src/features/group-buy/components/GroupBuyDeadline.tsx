@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useSecondClock } from "@/lib/hydration";
 import { formatDeadline } from "../lib/group-buy-format";
 
@@ -10,10 +11,12 @@ import { formatDeadline } from "../lib/group-buy-format";
  * with the day when it is not today.
  */
 export function GroupBuyDeadline({ at, offset = 0 }: { at: string | null | undefined; offset?: number }) {
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
   const now = useSecondClock();
   const text =
     now === null
-      ? formatDeadline(at, { timeZone: "Africa/Ouagadougou", now: at ? Date.parse(at) : 0 })
-      : formatDeadline(at, { now: now + offset });
+      ? formatDeadline(at, { t, locale, timeZone: "Africa/Ouagadougou", now: at ? Date.parse(at) : 0 })
+      : formatDeadline(at, { t, locale, now: now + offset });
   return <time dateTime={at ?? undefined}>{text ?? "…"}</time>;
 }

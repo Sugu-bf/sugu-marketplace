@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, CheckCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface ReadReceiptProps {
@@ -12,12 +13,13 @@ interface ReadReceiptProps {
  * ReadReceipt — shows ✓ (sent) or ✓✓ blue (read).
  */
 export function ReadReceipt({ status, className }: ReadReceiptProps) {
+  const t = useTranslations("messaging.readReceipt");
   if (status === "read") {
     return (
       <CheckCheck
         size={14}
         className={cn("text-info flex-shrink-0", className)}
-        aria-label="Lu"
+        aria-label={t("read")}
       />
     );
   }
@@ -26,7 +28,7 @@ export function ReadReceipt({ status, className }: ReadReceiptProps) {
     <Check
       size={14}
       className={cn("text-muted-foreground flex-shrink-0", className)}
-      aria-label="Envoyé"
+      aria-label={t("sent")}
     />
   );
 }

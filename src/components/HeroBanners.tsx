@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import type { HeroBanner } from "@/features/home";
 
@@ -10,6 +11,7 @@ interface HeroBannersProps {
 }
 
 export default function HeroBanners({ heroBanner }: HeroBannersProps) {
+  const t = useTranslations("home.banners");
   const href = heroBanner.href || "/search";
 
   return (
@@ -21,7 +23,7 @@ export default function HeroBanners({ heroBanner }: HeroBannersProps) {
         <div className="relative aspect-[4/1] sm:aspect-[5/1] lg:aspect-[6/1]">
           <Image
             src={heroBanner.image}
-            alt={heroBanner.alt}
+            alt={heroBanner.alt || t("heroAlt")}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             sizes="100vw"

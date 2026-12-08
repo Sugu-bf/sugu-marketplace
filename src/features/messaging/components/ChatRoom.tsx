@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useCallback, useMemo, useSyncExternalStore } from "react";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   useMessages,
   useConversation,
@@ -56,6 +57,8 @@ export function ChatRoom({
   onBack,
   showBackButton = false,
 }: ChatRoomProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const userIsScrolledUpRef = useRef(false);
@@ -94,17 +97,17 @@ export function ChatRoom({
   const store = conversation?.store;
   const displayName = store?.name
     ?? conversation?.participants?.find((p) => p.type !== "customer")?.name
-    ?? "Chat";
+    ?? t("chatRoom.fallbackName");
   const avatarUrl = store?.logo_url ?? null;
   const isOnline = store?.is_online ?? false;
   // The server refuses a message in a closed or blocked conversation: say so.
   const closedReason = conversation?.status === "blocked"
-    ? "Cette conversation est bloquée : vous ne pouvez plus y écrire."
+    ? t("chatRoom.blocked")
     : conversation?.status === "closed"
-      ? "Cette conversation est fermée : vous ne pouvez plus y écrire."
+      ? t("chatRoom.closed")
       : null;
   // What this conversation does not pass on (numbers, e-mails, links).
-  const contactNotice = contactPolicyNotice(conversationMaskedKinds(conversation));
+  const contactNotice = contactPolicyNotice(conversationMaskedKinds(conversation), t, locale);
 
   // ─── Auto-scroll logic ──────────────────────────────────────
   const scrollToBottom = useCallback(() => {
@@ -191,7 +194,7 @@ export function ChatRoom({
             type="button"
             onClick={onBack}
             className="p-1.5 -ml-1.5 rounded-full hover:bg-muted transition-colors"
-            aria-label="Retour"
+            aria-label={t("chatRoom.back")}
           >
             <ArrowLeft size={20} className="text-foreground" />
           </button>
@@ -223,7 +226,7 @@ export function ChatRoom({
               isOnline ? "text-success" : "text-muted-foreground"
             )}
           >
-            {isOnline ? "● En ligne" : "Hors ligne"}
+            {isOnline ? `● ${t("presence.online")}` : t("presence.offline")}
           </p>
         </div>
       </div>

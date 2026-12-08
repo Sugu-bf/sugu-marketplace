@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { MessageCircle, Loader2 } from "lucide-react";
 import { startConversation } from "@/features/messaging/api";
 import { useToast } from "@/features/toast/toast-store";
@@ -9,9 +10,9 @@ import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 /** The server's words for a refusal; ours for anything else. */
-function startErrorText(err: unknown): string {
+function startErrorText(err: unknown, fallback: string): string {
   if (isApiError(err) && err.isClientError && err.message) return err.message;
-  return "La conversation n'a pas pu s'ouvrir. Réessayez.";
+  return fallback;
 }
 
 interface ContactSellerButtonProps {
@@ -42,9 +43,11 @@ export function ContactSellerButton({
   orderId,
   loginRedirect = "/messages",
   variant = "outline",
-  label = "Contacter",
+  label: labelProp,
   className,
 }: ContactSellerButtonProps) {
+  const t = useTranslations("messaging.contactSeller");
+  const label = labelProp ?? t("label");
   const router = useRouter();
   const showError = useToast((s) => s.error);
   const [isPending, setIsPending] = useState(false);
@@ -67,12 +70,12 @@ export function ContactSellerButton({
       if (status === 401) {
         router.push(`/login?redirect=${encodeURIComponent(loginRedirect)}`);
       } else {
-        showError(startErrorText(err));
+        showError(startErrorText(err, t("startFailed")));
       }
     } finally {
       setIsPending(false);
     }
-  }, [storeId, orderId, productId, loginRedirect, router, showError]);
+  }, [storeId, orderId, productId, loginRedirect, router, showError, t]);
 
   if (variant === "primary") {
     return (
@@ -92,7 +95,7 @@ export function ContactSellerButton({
         ) : (
           <MessageCircle size={16} />
         )}
-        {isPending ? "Connexion..." : label}
+        {isPending ? t("connecting") : label}
       </button>
     );
   }
@@ -138,7 +141,7 @@ export function ContactSellerButton({
       ) : (
         <MessageCircle size={16} />
       )}
-      {isPending ? "Connexion..." : label}
+      {isPending ? t("connecting") : label}
     </button>
   );
 }

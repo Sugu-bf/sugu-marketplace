@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { formatDate, formatMoney } from "@/i18n/format";
+import { Price } from "@/features/currency/Price";
 
 // A public invoice is read with its secret token: never kept by a cache,
 // always asked again of the backend.
@@ -49,16 +54,18 @@ export async function generateMetadata({
   params: Promise<{ token: string }>;
 }): Promise<Metadata> {
   const { token } = await params;
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "orders.invoice" });
   const invoice = await fetchInvoice(token);
   return {
     // The token is in the address: never sent on to another site.
     referrer: "no-referrer",
     title: invoice
-      ? `Facture ${invoice.invoice_number} — Feredia`
-      : "Facture introuvable — Feredia",
+      ? t("metaTitle", { number: invoice.invoice_number })
+      : t("metaNotFoundTitle"),
     description: invoice
-      ? `Voir votre facture ${invoice.invoice_number} de ${fmtCurrency(invoice.total, invoice.currency)}.`
-      : "Cette facture n'est plus disponible.",
+      ? t("metaDescription", { number: invoice.invoice_number, amount: fmtCurrency(invoice.total, locale, invoice.currency) })
+      : t("metaNotFoundDescription"),
     robots: { index: false, follow: false },
   };
 }
@@ -78,17 +85,12 @@ async function fetchInvoice(token: string): Promise<InvoiceData | null> {
   }
 }
 
-function fmtCurrency(amount: number, currency = "XOF"): string {
-  return `${amount.toLocaleString("fr-FR")} ${currency === "XOF" ? "FCFA" : currency}`;
+function fmtCurrency(amount: number, locale: string, currency = "XOF"): string {
+  return formatMoney(amount, { locale, currency });
 }
 
-function fmtDate(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+function fmtDate(iso: string | null, locale: string): string {
+  return formatDate(iso, { locale }, { day: "2-digit", month: "long", year: "numeric" }) || "—";
 }
 
 // ── Status badge colors ──
@@ -115,9 +117,18 @@ export default async function InvoicePage({
     notFound();
   }
 
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "orders.invoice" });
+  // Une facture en FCFA : l'équivalent indicatif s'ajoute après l'hydratation.
+  const money = (amount: number) =>
+    (invoice.currency ?? "XOF").toUpperCase() === "XOF" ? (
+      <Price amountXof={amount} mode="pay" />
+    ) : (
+      fmtCurrency(amount, locale, invoice.currency)
+    );
   const statusColors = STATUS_COLORS[invoice.status] ?? STATUS_COLORS.issued;
   const companyName = invoice.company?.name ?? "Feredia";
-  const customerName = invoice.customer?.name ?? "Client";
+  const customerName = invoice.customer?.name ?? t("customerFallback");
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-orange-50/30">
@@ -136,9 +147,11 @@ export default async function InvoicePage({
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
-                  Facture {invoice.invoice_number}
+                  {t("title", { number: invoice.invoice_number })}
                 </h1>
-                <p className="text-sm text-gray-500">Émise le {fmtDate(invoice.issued_at ?? invoice.created_at)}</p>
+                <p className="text-sm text-gray-500">
+                  {t("issuedOn", { date: fmtDate(invoice.issued_at ?? invoice.created_at, locale) })}
+                </p>
               </div>
             </div>
           </div>
@@ -155,7 +168,7 @@ export default async function InvoicePage({
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
-              Télécharger PDF
+              {t("download")}
             </a>
           </div>
         </header>
@@ -165,31 +178,31 @@ export default async function InvoicePage({
           {/* Company & Customer info */}
           <div className="grid grid-cols-1 gap-6 border-b border-gray-100 p-6 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#F15412]">De</p>
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#F15412]">{t("from")}</p>
               <p className="text-sm font-bold text-gray-900">{companyName}</p>
               {invoice.company?.address && (
                 <p className="mt-0.5 text-xs text-gray-500">{invoice.company.address}</p>
               )}
               {invoice.company?.phone && (
-                <p className="mt-0.5 text-xs text-gray-500">📞 {invoice.company.phone}</p>
+                <ContactLine icon={Phone} label={t("phone")}>{invoice.company.phone}</ContactLine>
               )}
               {invoice.company?.email && (
-                <p className="mt-0.5 text-xs text-gray-500">✉️ {invoice.company.email}</p>
+                <ContactLine icon={Mail} label={t("email")}>{invoice.company.email}</ContactLine>
               )}
             </div>
             <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#F15412]">Facturé à</p>
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#F15412]">{t("billedTo")}</p>
               <p className="text-sm font-bold text-gray-900">{customerName}</p>
               {invoice.customer?.phone && (
-                <p className="mt-0.5 text-xs text-gray-500">📞 {invoice.customer.phone}</p>
+                <ContactLine icon={Phone} label={t("phone")}>{invoice.customer.phone}</ContactLine>
               )}
               {invoice.customer?.email && (
-                <p className="mt-0.5 text-xs text-gray-500">✉️ {invoice.customer.email}</p>
+                <ContactLine icon={Mail} label={t("email")}>{invoice.customer.email}</ContactLine>
               )}
               {invoice.billing_address?.line1 && (
-                <p className="mt-0.5 text-xs text-gray-500">
-                  📍 {[invoice.billing_address.line1, invoice.billing_address.city].filter(Boolean).join(", ")}
-                </p>
+                <ContactLine icon={MapPin} label={t("address")}>
+                  {[invoice.billing_address.line1, invoice.billing_address.city].filter(Boolean).join(", ")}
+                </ContactLine>
               )}
             </div>
           </div>
@@ -199,10 +212,10 @@ export default async function InvoicePage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/80">
-                  <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">Article</th>
-                  <th className="px-4 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-gray-500">Qté</th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">Prix unit.</th>
-                  <th className="px-6 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">Total</th>
+                  <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">{t("item")}</th>
+                  <th className="px-4 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-gray-500">{t("qty")}</th>
+                  <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">{t("unitPrice")}</th>
+                  <th className="px-6 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">{t("total")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -211,15 +224,15 @@ export default async function InvoicePage({
                     <td className="px-6 py-3.5">
                       <p className="font-medium text-gray-900">{item.name}</p>
                       {item.sku && (
-                        <p className="mt-0.5 text-xs text-gray-400">SKU: {item.sku}</p>
+                        <p className="mt-0.5 text-xs text-gray-400">{t("sku", { sku: item.sku })}</p>
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-center text-gray-600">{item.qty}</td>
                     <td className="px-4 py-3.5 text-right text-gray-600">
-                      {fmtCurrency(item.unit_price, invoice.currency)}
+                      {money(item.unit_price)}
                     </td>
                     <td className="px-6 py-3.5 text-right font-semibold text-gray-900">
-                      {fmtCurrency(item.total, invoice.currency)}
+                      {money(item.total)}
                     </td>
                   </tr>
                 ))}
@@ -231,45 +244,45 @@ export default async function InvoicePage({
           <div className="border-t border-gray-100 bg-gray-50/40 p-6">
             <div className="ml-auto max-w-xs space-y-2">
               <div className="flex justify-between text-sm text-gray-600">
-                <span>Sous-total</span>
-                <span className="font-medium">{fmtCurrency(invoice.subtotal, invoice.currency)}</span>
+                <span>{t("subtotal")}</span>
+                <span className="font-medium">{money(invoice.subtotal)}</span>
               </div>
               {invoice.shipping > 0 && (
                 <div className="flex justify-between text-sm text-gray-600">
-                  <span>Livraison</span>
-                  <span className="font-medium">{fmtCurrency(invoice.shipping, invoice.currency)}</span>
+                  <span>{t("shipping")}</span>
+                  <span className="font-medium">{money(invoice.shipping)}</span>
                 </div>
               )}
               {invoice.discount > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Remise</span>
-                  <span className="font-medium text-red-500">-{fmtCurrency(invoice.discount, invoice.currency)}</span>
+                  <span className="text-gray-600">{t("discount")}</span>
+                  <span className="font-medium text-red-500">{(invoice.currency ?? "XOF").toUpperCase() === "XOF" ? <Price amountXof={invoice.discount} mode="pay" sign="-" /> : `-${fmtCurrency(invoice.discount, locale, invoice.currency)}`}</span>
                 </div>
               )}
               {invoice.tax > 0 && (
                 <div className="flex justify-between text-sm text-gray-600">
-                  <span>Taxes</span>
-                  <span className="font-medium">{fmtCurrency(invoice.tax, invoice.currency)}</span>
+                  <span>{t("taxes")}</span>
+                  <span className="font-medium">{money(invoice.tax)}</span>
                 </div>
               )}
               <div className="border-t border-gray-200 pt-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-bold text-gray-900">Total</span>
+                  <span className="text-base font-bold text-gray-900">{t("total")}</span>
                   <span className="text-xl font-extrabold text-[#F15412]">
-                    {fmtCurrency(invoice.total, invoice.currency)}
+                    {money(invoice.total)}
                   </span>
                 </div>
               </div>
               {invoice.paid > 0 && invoice.balance_due > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Payé</span>
-                  <span className="font-medium text-green-600">{fmtCurrency(invoice.paid, invoice.currency)}</span>
+                  <span className="text-gray-500">{t("paid")}</span>
+                  <span className="font-medium text-green-600">{money(invoice.paid)}</span>
                 </div>
               )}
               {invoice.balance_due > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="font-semibold text-gray-700">Reste à payer</span>
-                  <span className="font-bold text-amber-600">{fmtCurrency(invoice.balance_due, invoice.currency)}</span>
+                  <span className="font-semibold text-gray-700">{t("balanceDue")}</span>
+                  <span className="font-bold text-amber-600">{money(invoice.balance_due)}</span>
                 </div>
               )}
             </div>
@@ -278,15 +291,41 @@ export default async function InvoicePage({
 
         {/* Footer */}
         <footer className="mt-6 text-center text-xs text-gray-400">
-          <p>Facture générée automatiquement par <span className="font-semibold text-[#F15412]">Feredia</span></p>
+          <p>
+            {t.rich("generatedBy", {
+              brand: (chunks) => <span className="font-semibold text-[#F15412]">{chunks}</span>,
+            })}
+          </p>
           <p className="mt-1">
-            Pour toute question, contactez le vendeur directement ou notre support à{" "}
-            <a href="mailto:support@mysugu.com" className="text-[#F15412] hover:underline">
-              support@mysugu.com
-            </a>
+            {t.rich("contact", {
+              mail: (chunks) => (
+                <a href="mailto:support@mysugu.com" className="text-[#F15412] hover:underline">
+                  {chunks}
+                </a>
+              ),
+            })}
           </p>
         </footer>
       </div>
     </div>
+  );
+}
+
+/** A contact line of the invoice, its kind told by an icon (and to screen readers). */
+function ContactLine({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof Phone;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+      <Icon size={12} className="flex-shrink-0" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+      {children}
+    </p>
   );
 }

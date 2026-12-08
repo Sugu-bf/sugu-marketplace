@@ -12,6 +12,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import {
   fetchCart,
   updateLineQty,
@@ -22,6 +23,7 @@ import {
   createCheckoutSession,
   generateIdempotencyKey,
   getCartErrorMessage,
+  CART_UNEXPECTED_ERROR,
 } from "../api/cart.api";
 import type { CartUI } from "../api/cart.types";
 import { emitCartChanged } from "../events/cart-events";
@@ -84,6 +86,7 @@ const EMPTY_CART: CartUI = {
 // ─── Hook ────────────────────────────────────────────────────
 
 export function useCart(initialCart: CartUI): UseCartReturn {
+  const t = useTranslations("cart");
   const [cart, setCart] = useState<CartUI>(initialCart);
   // Start loading=true so the UI doesn't flash "empty cart" before
   // the client-side refetch has a chance to reconcile with the real backend data.
@@ -354,7 +357,7 @@ export function useCart(initialCart: CartUI): UseCartReturn {
     isClearing,
     isApplyingCoupon,
     isCheckingOut,
-    error,
+    error: error === CART_UNEXPECTED_ERROR ? t("unexpectedError") : error,
     clearError,
     updateQty,
     removeItem,

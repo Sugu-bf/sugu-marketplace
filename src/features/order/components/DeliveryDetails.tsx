@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Truck, Package, MapPin, Phone, Star, Calendar } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -18,7 +19,7 @@ interface DeliveryDetailsProps {
 /**
  * Delivery details card — agency, method, address, driver info.
  * An order that travels in several shipments shows each of them, not only
- * the first. Server Component — purely presentational.
+ * the first. Purely presentational.
  */
 function DeliveryDetails({
   agencyName,
@@ -29,6 +30,7 @@ function DeliveryDetails({
   shipments = [],
   className,
 }: DeliveryDetailsProps) {
+  const t = useTranslations("orders.delivery");
   const several = shipments.length > 1;
 
   return (
@@ -39,7 +41,7 @@ function DeliveryDetails({
       )}
     >
       <h2 className="text-base font-bold text-foreground mb-4">
-        Détails de livraison
+        {t("title")}
       </h2>
 
       <div className="space-y-3.5">
@@ -47,19 +49,19 @@ function DeliveryDetails({
           shipments.map((shipment, index) => (
             <section
               key={shipment.id}
-              aria-label={`Livraison ${index + 1} sur ${shipments.length}`}
+              aria-label={t("shipmentOf", { index: index + 1, total: shipments.length })}
               className="space-y-3.5 rounded-xl border border-border-light p-4"
             >
               <h3 className="text-sm font-semibold text-foreground">
-                Livraison {index + 1} sur {shipments.length}
+                {t("shipmentOf", { index: index + 1, total: shipments.length })}
                 {shipment.storeName ? ` — ${shipment.storeName}` : ""}
               </h3>
               <AgencyRow name={shipment.agencyName} rating={shipment.agencyRating} />
-              <DetailRow icon={<Package size={16} />} label="Méthode" value={shipment.shippingMethod} />
+              <DetailRow icon={<Package size={16} />} label={t("method")} value={shipment.shippingMethod} />
               {shipment.estimatedDate && (
                 <DetailRow
                   icon={<Calendar size={16} />}
-                  label="Livraison estimée"
+                  label={t("estimated")}
                   value={
                     shipment.estimatedTimeRange
                       ? `${shipment.estimatedDate} · ${shipment.estimatedTimeRange}`
@@ -73,14 +75,14 @@ function DeliveryDetails({
         ) : (
           <>
             <AgencyRow name={agencyName} rating={agencyRating} />
-            <DetailRow icon={<Package size={16} />} label="Méthode" value={shippingMethod} />
+            <DetailRow icon={<Package size={16} />} label={t("method")} value={shippingMethod} />
           </>
         )}
 
         {/* Address */}
         <DetailRow
           icon={<MapPin size={16} />}
-          label="Adresse"
+          label={t("address")}
           value={deliveryAddress}
         />
 
@@ -93,10 +95,11 @@ function DeliveryDetails({
 // ─── Helpers ─────────────────────────────────────────────────
 
 function AgencyRow({ name, rating }: { name: string; rating: number }) {
+  const t = useTranslations("orders.delivery");
   return (
     <DetailRow
       icon={<Truck size={16} />}
-      label="Agence"
+      label={t("agency")}
       value={
         <span className="flex items-center gap-2">
           {name}
@@ -111,10 +114,11 @@ function AgencyRow({ name, rating }: { name: string; rating: number }) {
 }
 
 function DriverRow({ driver }: { driver: DeliveryDriver }) {
+  const t = useTranslations("orders.delivery");
   return (
     <DetailRow
       icon={<Phone size={16} />}
-      label="Livreur"
+      label={t("driver")}
       value={
         <div className="flex flex-wrap items-center gap-2">
           <span>{driver.name}</span>
@@ -129,7 +133,7 @@ function DriverRow({ driver }: { driver: DeliveryDriver }) {
               className="inline-block"
             >
               <Button variant="primary" size="xs" pill>
-                Appeler
+                {t("call")}
               </Button>
             </a>
           )}

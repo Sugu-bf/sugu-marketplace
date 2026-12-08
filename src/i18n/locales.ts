@@ -9,7 +9,7 @@
  * incomplète (clé manquante, variable ICU différente).
  *
  * Langue, devise et fuseau horaire sont trois choix distincts : changer de
- * langue ne change ni la devise affichée (FCFA) ni l'heure.
+ * langue ne change ni la devise affichée ni l'heure.
  */
 export const LOCALE_META = {
   fr: { label: "Français", short: "FR", intl: "fr-BF", ogLocale: "fr_BF", dir: "ltr" },
@@ -28,7 +28,19 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
 /** Un an : le choix survit à la déconnexion et au redémarrage. */
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+/** Monnaie de compte et de paiement ; devise d'affichage par défaut. */
 export const DEFAULT_CURRENCY = "XOF";
+
+/** Cookie de la devise d'affichage (écrit et lu par le navigateur seulement). */
+export const CURRENCY_COOKIE = "sugu_currency";
+export const CURRENCY_COOKIE_MAX_AGE = LOCALE_COOKIE_MAX_AGE;
+
+/** « usd », « USD » → « USD » ; valeur qui n'est pas un code ISO 4217 → null. */
+export function normalizeCurrency(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const upper = value.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(upper) ? upper : null;
+}
 export const DEFAULT_TIME_ZONE = "Africa/Ouagadougou";
 
 export function isLocale(value: unknown): value is Locale {

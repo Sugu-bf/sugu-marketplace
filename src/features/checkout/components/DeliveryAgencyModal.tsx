@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui";
 import { Star, Check } from "lucide-react";
@@ -24,6 +25,7 @@ function DeliveryAgencyModal({
   selectedAgencyId,
   onSelectAgency,
 }: DeliveryAgencyModalProps) {
+  const t = useTranslations("checkout");
   const handleSelectAndClose = (id: string) => {
     onSelectAgency(id);
     onClose();
@@ -33,7 +35,7 @@ function DeliveryAgencyModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Choisir une agence de livraison"
+      title={t("agency.modalTitle")}
       size="lg"
     >
       <div className="space-y-2.5">
@@ -92,7 +94,7 @@ function DeliveryAgencyModal({
                     {agency.rating}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    ({agency.reviewCount} avis)
+                    {t("agency.reviews", { count: agency.reviewCount })}
                   </span>
                 </div>
               </div>

@@ -1,1 +1,93 @@
-{}
+{
+  "newsletter": {
+    "title": "Stay at home and get your everyday essentials from our shop",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "Enter your email",
+    "sending": "Sending...",
+    "subscribe": "Subscribe",
+    "consent": "I agree that the data I submit may be collected and stored.",
+    "imageAlt": "The Feredia shop on a phone surrounded by accessories",
+    "invalidEmail": "Please enter a valid email address.",
+    "success": "Thank you! You are now subscribed.",
+    "error": "Subscription failed.",
+    "networkError": "Network error. Please try again."
+  },
+  "trust": {
+    "verifiedSellers": {
+      "title": "Verified sellers",
+      "subtitle": "Every shop is verified before it can sell"
+    },
+    "orderTracking": {
+      "title": "Order tracking",
+      "subtitle": "Every step until delivery"
+    },
+    "mobileMoney": {
+      "title": "Mobile Money payment",
+      "subtitle": "Pay with your Mobile Money account"
+    },
+    "question": {
+      "title": "Any questions?",
+      "subtitle": "Write to {email}"
+    }
+  },
+  "bestSeller": {
+    "title": "Today's picks"
+  },
+  "dailyBestSales": {
+    "title": "Today's Best Sellers",
+    "outOfStock": "Out of stock",
+    "added": "Added",
+    "error": "Error",
+    "promo": "{percent}% off",
+    "byStore": "By {store}",
+    "adding": "Adding...",
+    "addToCart": "Add to cart",
+    "limitedOffer": "Limited offer",
+    "buyNow": "Buy now",
+    "storeFallback": "Store"
+  },
+  "orderNow": {
+    "exploreStore": "Explore the store",
+    "dealsOfTheDay": "Deals of the day",
+    "expiresOn": "Expires on {date}",
+    "limitedOffer": "Limited offer"
+  },
+  "promotionalDeals": {
+    "shopNow": "Shop now",
+    "defaultTitle": "Deals of the day",
+    "defaultSubtitle": "Time left until the offer ends."
+  },
+  "brands": {
+    "title": "Your Favourite Brands",
+    "viewAllOffers": "View all offers"
+  },
+  "trendingStores": {
+    "title": "Store Favourites"
+  },
+  "weekly": {
+    "title": "Deals of the week",
+    "subtitle": "Don't miss this special opportunity",
+    "featured": "Featured Products",
+    "bestSellers": "Best Sellers",
+    "onSale": "On Sale",
+    "outOfStock": "Out of stock",
+    "added": "Added to cart",
+    "error": "Error",
+    "addError": "Could not add to cart",
+    "adding": "Adding...",
+    "addToCart": "Add to cart"
+  },
+  "heading": "Feredia — Your online marketplace",
+  "meta": {
+    "title": "Home",
+    "description": "Discover thousands of products at the best prices on Feredia. Fast delivery, secure payment."
+  },
+  "banners": {
+    "heroAlt": "Main banner",
+    "slideAlt": "Banner"
+  },
+  "fresh": {
+    "defaultTitle": "Fresh Every Day",
+    "defaultSubtitle": "Selection"
+  }
+}

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { Container, Breadcrumb } from "@/components/ui";
 import {
   queryCategoryPageData,
@@ -15,24 +17,26 @@ export async function generateMetadata({
   params,
   searchParams,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: Locale }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: "catalog.category.meta" });
   const sp = await searchParams;
   const filters = parseCategorySearchParams(sp);
   const data = await queryCategoryPageData(slug, filters);
 
   if (!data) {
     return createMetadata({
-      title: "Catégorie introuvable",
-      description: "La catégorie demandée n'existe pas.",
+      title: t("notFoundTitle"),
+      description: t("notFoundDescription"),
       path: `/category/${slug}`,
       noIndex: true,
+      locale,
     });
   }
 
-  const pageLabel = filters.page > 1 ? ` — Page ${filters.page}` : "";
+  const pageLabel = filters.page > 1 ? t("pageSuffix", { page: filters.page }) : "";
   const hasFacetedFilters =
     filters.subcats.length > 0 ||
     filters.priceMin !== null ||
@@ -50,9 +54,10 @@ export async function generateMetadata({
     title: `${data.category.name}${pageLabel}`,
     description:
       data.category.description ??
-      `Parcourez les produits de la catégorie ${data.category.name} sur Feredia. ${data.totalProducts} produits disponibles.`,
+      t("description", { name: data.category.name, count: data.totalProducts }),
     path: canonicalPath,
     noIndex: hasFacetedFilters,
+    locale,
   });
 }
 
@@ -66,6 +71,7 @@ export default async function CategoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
+  const t = await getTranslations("catalog.category");
   const sp = await searchParams;
   const filters: CategoryFiltersState = parseCategorySearchParams(sp);
 
@@ -92,7 +98,7 @@ export default async function CategoryPage({
             <div className="flex-1 min-w-0">
               <Breadcrumb
                 items={[
-                  { label: "Catégories", href: "/" },
+                  { label: t("breadcrumb"), href: "/" },
                   { label: data.category.name },
                 ]}
                 className="mb-4 [&_a]:text-white/60 [&_a:hover]:text-white [&_span]:text-white [&_svg]:text-white/40"
@@ -107,12 +113,11 @@ export default async function CategoryPage({
               )}
               <div className="mt-4 flex items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3.5 py-1.5 text-sm font-medium text-white">
-                  {data.totalProducts} produit{data.totalProducts !== 1 ? "s" : ""}
+                  {t("productCount", { count: data.totalProducts })}
                 </span>
                 {data.subcategories.length > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3.5 py-1.5 text-sm font-medium text-white">
-                    {data.subcategories.length} sous-catégorie
-                    {data.subcategories.length !== 1 ? "s" : ""}
+                    {t("subcategoryCount", { count: data.subcategories.length })}
                   </span>
                 )}
               </div>

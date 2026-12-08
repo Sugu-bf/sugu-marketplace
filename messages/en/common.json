@@ -3,5 +3,71 @@
     "label": "Language",
     "switchTo": "Switch to {language}",
     "current": "Current language: {language}"
+  },
+  "learnMore": "Learn more",
+  "viewAll": "View all",
+  "productCount": "{count, plural, one {# product} other {# products}}",
+  "itemCount": "{count, plural, one {# item} other {# items}}",
+  "priceRange": {
+    "under": "Under {amount} {currency}",
+    "over": "Over {amount} {currency}",
+    "between": "{min} – {max} {currency}"
+  },
+  "close": "Close",
+  "countdown": {
+    "label": "Countdown",
+    "daysShort": "D",
+    "hoursShort": "H",
+    "minutesShort": "M",
+    "secondsShort": "S",
+    "expired": "Deal expired",
+    "days": "d",
+    "hours": "h",
+    "minutes": "m",
+    "seconds": "s"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "categoryTile": {
+    "fromPrice": "From <price></price>",
+    "viewProducts": "View products"
+  },
+  "otp": {
+    "label": "Verification code"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}"
+  },
+  "scroll": {
+    "left": "Scroll left",
+    "right": "Scroll right"
+  },
+  "stepper": {
+    "label": "Process steps"
+  },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "region": "Notifications"
+  },
+  "addressLabels": {
+    "home": "Home",
+    "office": "Office",
+    "family": "Family",
+    "other": "Other"
+  },
+  "countries": {
+    "BF": "Burkina Faso",
+    "BJ": "Benin",
+    "CI": "Côte d'Ivoire",
+    "GW": "Guinea-Bissau",
+    "ML": "Mali",
+    "NE": "Niger",
+    "SN": "Senegal",
+    "TG": "Togo"
   }
 }

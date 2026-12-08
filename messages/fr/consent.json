@@ -1,1 +1,10 @@
-{}
+{
+  "banner": {
+    "title": "Mesure d'audience",
+    "text": "Avec votre accord, Feredia utilise le pixel de Meta pour mesurer l'efficacité de ses publicités. Rien n'est mesuré si vous refusez, et vous pouvez changer d'avis à tout moment depuis le bas de page.",
+    "learnMore": "En savoir plus",
+    "refuse": "Refuser",
+    "accept": "Accepter"
+  },
+  "manage": "Gérer la mesure d'audience"
+}

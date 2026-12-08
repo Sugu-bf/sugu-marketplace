@@ -2,7 +2,8 @@
 
 import { useRecommendedProducts, useConversation, usePresence } from "../hooks";
 import { ProductListItem } from "./ProductListItem";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { safeSrc } from "../security";
 
@@ -14,6 +15,7 @@ interface ContactPanelProps {
  * ContactPanel — Panel 3 (desktop right): seller info + recommended products.
  */
 export function ContactPanel({ conversationId }: ContactPanelProps) {
+  const t = useTranslations("messaging");
   const { data: conversation } = useConversation(conversationId);
   const { data: products, isLoading: productsLoading } =
     useRecommendedProducts(conversationId);
@@ -41,11 +43,11 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
     ? lastActive === "now"
       ? ""
       : lastActive === "recently"
-        ? "Vu récemment"
+        ? t("presence.seenRecently")
         : lastActive === "today"
-          ? "Vu aujourd'hui"
+          ? t("presence.seenToday")
           : lastActive === "long_ago"
-            ? "Vu il y a longtemps"
+            ? t("presence.seenLongAgo")
             : ""
     : "";
 
@@ -70,7 +72,7 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
 
         {/* Role badge */}
         <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-primary text-white text-xs font-semibold mb-2">
-          Vendeur
+          {t("contactPanel.seller")}
         </span>
 
         {/* Name */}
@@ -91,7 +93,7 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
               isOnline ? "bg-success animate-pulse" : "bg-muted-foreground/40"
             )}
           />
-          {isOnline ? "En ligne" : "Hors ligne"}
+          {isOnline ? t("presence.online") : t("presence.offline")}
         </p>
         {!isOnline && lastActiveLabel && (
           <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -104,7 +106,7 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
           href={`/store/${store.slug}`}
           className="mt-3 text-xs font-medium text-primary hover:text-primary-dark underline underline-offset-2 transition-colors"
         >
-          Visiter la boutique →
+          {t("contactPanel.visitStore")} →
         </Link>
       </div>
 
@@ -112,13 +114,13 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
       <div className="flex-1 px-4 pt-4 pb-6">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-bold text-foreground">
-            Produits recommandés
+            {t("contactPanel.recommended")}
           </h4>
           <Link
             href={`/store/${store.slug}`}
             className="text-xs font-medium text-primary hover:text-primary-dark transition-colors"
           >
-            Voir
+            {t("contactPanel.seeAll")}
           </Link>
         </div>
 
@@ -142,7 +144,7 @@ export function ContactPanel({ conversationId }: ContactPanelProps) {
           </div>
         ) : (
           <p className="text-xs text-muted-foreground text-center py-6">
-            Aucun produit recommandé
+            {t("contactPanel.noRecommended")}
           </p>
         )}
       </div>

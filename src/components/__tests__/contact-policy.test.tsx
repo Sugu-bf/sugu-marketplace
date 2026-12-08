@@ -5,13 +5,21 @@
  * (+226 64 52 89 58), contact@sugu.pro and a "Support 24/7" promise, against
  * the contact policy of 2fd0860: one public address, support@sugu.pro.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "@/test/render";
 import Footer from "@/components/Footer";
 import { queryFaqItems } from "@/features/account/queries/account-queries";
 import { BRANDING_FALLBACK } from "@/lib/branding.service";
 import { CONTACT } from "@/lib/constants";
 import { organizationJsonLd } from "@/lib/seo/structured-data";
+
+// The footer's language switcher needs a router; no app router in jsdom.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({}),
+}));
 
 const INVENTED = [/\+226/, /contact@sugu\.pro/, /24\s?\/\s?7/, /Visa|Mastercard/];
 

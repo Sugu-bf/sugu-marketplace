@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Container, ScrollArrow, CategoryTile } from "@/components/ui";
 import type { CategoryPill } from "@/features/home";
 
@@ -9,6 +10,7 @@ interface CategoryBarProps {
 }
 
 export default function CategoryBar({ categories }: CategoryBarProps) {
+  const t = useTranslations("common");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -36,7 +38,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
               image={cat.image}
               bgColor={cat.bgColor}
               href={cat.slug ? `/category/${cat.slug}` : `/search?q=${encodeURIComponent(cat.name)}`}
-              footer={cat.productCount != null ? `${cat.productCount} produits` : undefined}
+              footer={cat.productCount != null ? t("productCount", { count: cat.productCount }) : undefined}
               index={index}
             />
           ))}

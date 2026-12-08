@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useSecondClock } from "@/lib/hydration";
 import { Clock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface CountdownTimerProps {
   targetDate: string; // ISO date string
@@ -43,6 +44,7 @@ export function calculateTimeLeft(target: string, now: number): TimeLeft {
  * another), so the units show "--" until the browser takes over.
  */
 function CountdownTimer({ targetDate, className, label, onExpire }: CountdownTimerProps) {
+  const t = useTranslations("common.countdown");
   const now = useSecondClock();
   const timeLeft = now === null ? null : calculateTimeLeft(targetDate, now);
   const expired = timeLeft?.expired ?? false;
@@ -55,7 +57,7 @@ function CountdownTimer({ targetDate, className, label, onExpire }: CountdownTim
     return (
       <div className={cn("flex items-center gap-1.5 text-sm text-error font-medium", className)}>
         <Clock size={14} />
-        <span>Promo expirée</span>
+        <span>{t("expired")}</span>
       </div>
     );
   }
@@ -69,13 +71,13 @@ function CountdownTimer({ targetDate, className, label, onExpire }: CountdownTim
         </span>
       )}
       <div className="flex items-center gap-1">
-        <TimeUnit value={timeLeft?.days ?? null} label="j" />
+        <TimeUnit value={timeLeft?.days ?? null} label={t("days")} />
         <span className="text-xs text-muted-foreground font-bold">:</span>
-        <TimeUnit value={timeLeft?.hours ?? null} label="h" />
+        <TimeUnit value={timeLeft?.hours ?? null} label={t("hours")} />
         <span className="text-xs text-muted-foreground font-bold">:</span>
-        <TimeUnit value={timeLeft?.minutes ?? null} label="m" />
+        <TimeUnit value={timeLeft?.minutes ?? null} label={t("minutes")} />
         <span className="text-xs text-muted-foreground font-bold">:</span>
-        <TimeUnit value={timeLeft?.seconds ?? null} label="s" />
+        <TimeUnit value={timeLeft?.seconds ?? null} label={t("seconds")} />
       </div>
     </div>
   );

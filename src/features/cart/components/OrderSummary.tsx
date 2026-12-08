@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
 import { Lock, Smartphone, Truck, RotateCcw, Tag, X, Loader2 } from "lucide-react";
-import { formatPrice } from "@/lib/constants";
+import { Price } from "@/features/currency/Price";
 import type { CartTotalsUI } from "@/features/cart";
+import { CART_UNEXPECTED_ERROR } from "../api/cart.api";
 
 interface OrderSummaryProps {
   /** Totals from the backend — source of truth */
@@ -45,6 +47,8 @@ function OrderSummary({
   isCheckingOut,
   couponMessage,
 }: OrderSummaryProps) {
+  const t = useTranslations("cart.summary");
+  const tCart = useTranslations("cart");
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
 
@@ -72,24 +76,24 @@ function OrderSummary({
 
       <div className="p-6 space-y-5">
         {/* Title */}
-        <h2 className="text-lg font-bold text-foreground">Résumé de la commande</h2>
+        <h2 className="text-lg font-bold text-foreground">{t("title")}</h2>
 
         {/* Summary rows — ALL from backend */}
         <div className="space-y-3 text-sm">
           <SummaryRow
-            label={`Sous-total (${totals.itemCount} article${totals.itemCount > 1 ? "s" : ""})`}
-            value={formatPrice(totals.subtotal)}
+            label={t("subtotal", { count: totals.itemCount })}
+            value={<Price amountXof={totals.subtotal} mode="browse" />}
           />
           {totals.discount > 0 && (
             <SummaryRow
-              label="Réduction"
-              value={`-${formatPrice(totals.discount)}`}
+              label={t("discount")}
+              value={<Price amountXof={totals.discount} mode="browse" sign="-" />}
               valueClassName="text-green-600"
             />
           )}
           <SummaryRow
-            label="Livraison"
-            value={totals.shippingFree ? "Gratuite" : formatPrice(totals.shipping)}
+            label={t("shipping")}
+            value={totals.shippingFree ? t("free") : <Price amountXof={totals.shipping} mode="browse" />}
             valueClassName={totals.shippingFree ? "text-green-600 font-semibold" : undefined}
             icon={totals.shippingFree ? <Truck size={14} className="text-green-600" /> : undefined}
           />
@@ -100,9 +104,9 @@ function OrderSummary({
 
         {/* Total — from backend */}
         <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">Total</span>
+          <span className="text-base font-bold text-foreground">{t("total")}</span>
           <span className="text-xl font-bold text-primary sm:text-2xl">
-            {formatPrice(totals.total)}
+            <Price amountXof={totals.total} mode="browse" />
           </span>
         </div>
 
@@ -118,7 +122,7 @@ function OrderSummary({
                 onClick={handleRemoveCoupon}
                 disabled={isApplyingCoupon}
                 className="text-green-600 hover:text-green-800 transition-colors disabled:opacity-50"
-                aria-label="Supprimer le code promo"
+                aria-label={t("removeCoupon")}
               >
                 {isApplyingCoupon ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -138,7 +142,7 @@ function OrderSummary({
                     setCouponError(null);
                   }}
                   onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
-                  placeholder="Code promo"
+                  placeholder={t("couponPlaceholder")}
                   disabled={isApplyingCoupon}
                   className={cn(
                     "w-full h-10 rounded-lg border bg-white px-3 text-sm transition-all duration-200",
@@ -146,7 +150,7 @@ function OrderSummary({
                     "disabled:opacity-50 disabled:cursor-not-allowed",
                     couponError ? "border-error" : "border-border"
                   )}
-                  aria-label="Code promo"
+                  aria-label={t("couponPlaceholder")}
                   aria-invalid={!!couponError}
                 />
               </div>
@@ -160,14 +164,14 @@ function OrderSummary({
                 {isApplyingCoupon ? (
                   <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  "Appliquer"
+                  t("apply")
                 )}
               </Button>
             </div>
           )}
           {couponError && (
             <p className="text-xs text-error" role="alert">
-              {couponError}
+              {couponError === CART_UNEXPECTED_ERROR ? tCart("unexpectedError") : couponError}
             </p>
           )}
           {couponMessage && !couponError && (
@@ -193,7 +197,7 @@ function OrderSummary({
             ) : (
               <Lock size={16} />
             )}
-            {isCheckingOut ? "Traitement..." : "Passer la commande"}
+            {isCheckingOut ? t("processing") : t("checkout")}
           </Button>
 
           <Button
@@ -210,15 +214,15 @@ function OrderSummary({
             ) : (
               <Smartphone size={16} />
             )}
-            Payer avec Mobile Money
+            {t("payMobileMoney")}
           </Button>
         </div>
 
         {/* Assurance badges */}
         <div className="grid grid-cols-3 gap-2 pt-1">
-          <AssuranceBadge icon={<Lock size={16} />} label="Paiement sécurisé" />
-          <AssuranceBadge icon={<Truck size={16} />} label="Livraison suivie" />
-          <AssuranceBadge icon={<RotateCcw size={16} />} label="Retour sous 48 h" />
+          <AssuranceBadge icon={<Lock size={16} />} label={t("assurance.securePayment")} />
+          <AssuranceBadge icon={<Truck size={16} />} label={t("assurance.trackedDelivery")} />
+          <AssuranceBadge icon={<RotateCcw size={16} />} label={t("assurance.returns")} />
         </div>
       </div>
     </div>
@@ -234,7 +238,7 @@ function SummaryRow({
   icon,
 }: {
   label: string;
-  value: string;
+  value: React.ReactNode;
   valueClassName?: string;
   icon?: React.ReactNode;
 }) {

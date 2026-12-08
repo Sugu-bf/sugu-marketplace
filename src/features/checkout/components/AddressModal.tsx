@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Modal, Button, Input } from "@/components/ui";
 import {
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import type { Address } from "@/features/account";
 import { ADDRESS_LABELS, DEFAULT_ADDRESS_LABEL } from "@/lib/constants";
-import { formatAddressLines, type AddressDraft } from "../utils/address";
+import { addressLabelKey, formatAddressLines, type AddressDraft } from "../utils/address";
 
 // ─── Icon mapping for address labels ─────────────────────────
 
@@ -69,6 +70,12 @@ function AddressModal({
   onCreateAddress,
   loading = false,
 }: AddressModalProps) {
+  const t = useTranslations("checkout");
+  const tm = useTranslations("checkout.addressModal");
+  const labelText = (label: string) => {
+    const key = addressLabelKey(label);
+    return key ? t(`addressLabels.${key}`) : label;
+  };
   // If no addresses exist, open directly in "create" mode
   const [view, setView] = useState<ModalView>(
     addresses.length === 0 ? "create" : "select"
@@ -99,7 +106,7 @@ function AddressModal({
   // ── Capture GPS position (1 tap, no typing) ──
   const handleLocate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGeoError("La géolocalisation n'est pas disponible sur cet appareil.");
+      setGeoError(tm("geoUnsupported"));
       return;
     }
 
@@ -115,9 +122,7 @@ function AddressModal({
         setLocating(false);
       },
       () => {
-        setGeoError(
-          "Position indisponible. Vérifiez que la localisation est autorisée."
-        );
+        setGeoError(tm("geoUnavailable"));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 }
@@ -140,10 +145,10 @@ function AddressModal({
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
-    if (!newFullName.trim()) errors.fullName = "Le nom complet est requis.";
-    if (!newPhone.trim()) errors.phone = "Le téléphone est requis.";
-    if (!newCity.trim()) errors.city = "La ville est requise.";
-    if (!newZone.trim()) errors.zone = "Le quartier est requis.";
+    if (!newFullName.trim()) errors.fullName = tm("errors.fullNameRequired");
+    if (!newPhone.trim()) errors.phone = tm("errors.phoneRequired");
+    if (!newCity.trim()) errors.city = tm("errors.cityRequired");
+    if (!newZone.trim()) errors.zone = tm("errors.zoneRequired");
     return errors;
   };
 
@@ -177,8 +182,7 @@ function AddressModal({
       onClose();
     } catch (err) {
       setFormError(
-        (err as Error)?.message ??
-          "Impossible d'enregistrer l'adresse. Veuillez réessayer."
+        (err as Error)?.message ?? tm("errors.saveFailed")
       );
     } finally {
       setSaving(false);
@@ -195,7 +199,7 @@ function AddressModal({
     <Modal
       open={open}
       onClose={handleClose}
-      title={view === "select" ? "Adresse de livraison" : "Nouvelle adresse"}
+      title={view === "select" ? tm("titleSelect") : tm("titleCreate")}
       size="lg"
     >
       {view === "select" ? (
@@ -204,7 +208,7 @@ function AddressModal({
           {loading && (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
               <Loader2 size={16} className="animate-spin" />
-              Chargement de vos adresses…
+              {tm("loading")}
             </div>
           )}
 
@@ -254,11 +258,11 @@ function AddressModal({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-foreground">
-                        {addr.label}
+                        {labelText(addr.label)}
                       </span>
                       {addr.isDefault && (
                         <span className="inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          Par défaut
+                          {tm("default")}
                         </span>
                       )}
                     </div>
@@ -292,7 +296,7 @@ function AddressModal({
             )}
           >
             <Plus size={18} />
-            Ajouter une nouvelle adresse
+            {tm("addNew")}
           </button>
         </div>
       ) : (
@@ -307,14 +311,14 @@ function AddressModal({
               className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
             >
               <ArrowLeft size={14} />
-              Retour aux adresses
+              {tm("backToAddresses")}
             </button>
           )}
 
           {/* Label selector */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">
-              Type d&apos;adresse
+              {tm("labelType")}
             </label>
             <div className="flex flex-wrap gap-2">
               {ADDRESS_LABELS.map((label) => (
@@ -331,7 +335,7 @@ function AddressModal({
                   )}
                 >
                   {getLabelIcon(label)}
-                  {label}
+                  {labelText(label)}
                 </button>
               ))}
             </div>
@@ -340,8 +344,8 @@ function AddressModal({
           {/* Form fields */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
-              label="Nom complet *"
-              placeholder="Ex: Mamadou Diallo"
+              label={tm("fields.fullName")}
+              placeholder={tm("fields.fullNamePlaceholder")}
               value={newFullName}
               onChange={(e) => setNewFullName(e.target.value)}
               error={fieldErrors.fullName}
@@ -349,19 +353,19 @@ function AddressModal({
               inputSize="lg"
             />
             <Input
-              label="Téléphone *"
-              placeholder="Ex: +226 70 00 00 00"
+              label={tm("fields.phone")}
+              placeholder={tm("fields.phonePlaceholder")}
               type="tel"
               value={newPhone}
               onChange={(e) => setNewPhone(e.target.value)}
               error={fieldErrors.phone}
-              hint="Le livreur vous appellera sur ce numéro."
+              hint={tm("fields.phoneHint")}
               disabled={saving}
               inputSize="lg"
             />
             <Input
-              label="Ville *"
-              placeholder="Ex: Ouagadougou"
+              label={tm("fields.city")}
+              placeholder={tm("fields.cityPlaceholder")}
               value={newCity}
               onChange={(e) => setNewCity(e.target.value)}
               error={fieldErrors.city}
@@ -369,8 +373,8 @@ function AddressModal({
               inputSize="lg"
             />
             <Input
-              label="Quartier / Secteur *"
-              placeholder="Ex: Tanghin, Secteur 15"
+              label={tm("fields.zone")}
+              placeholder={tm("fields.zonePlaceholder")}
               value={newZone}
               onChange={(e) => setNewZone(e.target.value)}
               error={fieldErrors.zone}
@@ -379,8 +383,8 @@ function AddressModal({
             />
             <div className="sm:col-span-2">
               <Input
-                label="Rue, porte ou repère (optionnel)"
-                placeholder="Ex: Rue 12.34, porte 567 — derrière la pharmacie"
+                label={tm("fields.street")}
+                placeholder={tm("fields.streetPlaceholder")}
                 value={newStreet}
                 onChange={(e) => setNewStreet(e.target.value)}
                 disabled={saving}
@@ -389,8 +393,8 @@ function AddressModal({
             </div>
             <div className="sm:col-span-2">
               <Input
-                label="Complément (optionnel)"
-                placeholder="Ex: 2e étage, portail vert"
+                label={tm("fields.complement")}
+                placeholder={tm("fields.complementPlaceholder")}
                 value={newComplement}
                 onChange={(e) => setNewComplement(e.target.value)}
                 disabled={saving}
@@ -404,12 +408,12 @@ function AddressModal({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">
-                  Position GPS (optionnel)
+                  {tm("gps.title")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {coords
-                    ? `Position enregistrée : ${coords.lat}, ${coords.lng}`
-                    : "Aide le livreur à vous retrouver plus vite."}
+                    ? tm("gps.saved", { lat: coords.lat, lng: coords.lng })
+                    : tm("gps.hint")}
                 </p>
               </div>
               <Button
@@ -422,12 +426,12 @@ function AddressModal({
                 {locating ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    Localisation…
+                    {tm("gps.locating")}
                   </>
                 ) : (
                   <>
                     {coords ? <Check size={14} /> : <Crosshair size={14} />}
-                    {coords ? "Position OK" : "Utiliser ma position"}
+                    {coords ? tm("gps.ok") : tm("gps.use")}
                   </>
                 )}
               </Button>
@@ -457,7 +461,7 @@ function AddressModal({
               disabled={saving}
               className="flex-1"
             >
-              Annuler
+              {tm("cancel")}
             </Button>
             <Button
               variant="primary"
@@ -469,12 +473,12 @@ function AddressModal({
               {saving ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  Enregistrement…
+                  {tm("saving")}
                 </>
               ) : (
                 <>
                   <Plus size={16} />
-                  Enregistrer l&apos;adresse
+                  {tm("save")}
                 </>
               )}
             </Button>

@@ -2,12 +2,13 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
 import { fetchWishlistPreview, type WishlistPreviewData } from "../api/header.api";
 import { WishlistDropdownSkeleton } from "./HeaderSkeletons";
+import { Price } from "@/features/currency/Price";
 
 /**
  * WishlistDropdown — hover/click popover showing wishlist preview.
@@ -16,6 +17,8 @@ import { WishlistDropdownSkeleton } from "./HeaderSkeletons";
  * Displays up to 5 items with thumbnail, name, and price.
  */
 export default function WishlistDropdown() {
+  const t = useTranslations("nav.wishlist");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<WishlistPreviewData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -77,7 +80,7 @@ export default function WishlistDropdown() {
       <Link
         href="/account/wishlist"
         className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
-        aria-label={`Liste de souhaits${count > 0 ? ` (${count} articles)` : ""}`}
+        aria-label={count > 0 ? t("triggerLabelCount", { count }) : t("title")}
         id="header-wishlist-trigger"
       >
         <Heart size={20} />
@@ -88,9 +91,9 @@ export default function WishlistDropdown() {
         <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white shadow-xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
           {/* Header */}
           <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-            <p className="text-sm font-bold text-foreground">Liste de souhaits</p>
+            <p className="text-sm font-bold text-foreground">{t("title")}</p>
             <span className="text-xs text-muted-foreground">
-              {count} article{count !== 1 ? "s" : ""}
+              {tCommon("itemCount", { count })}
             </span>
           </div>
 
@@ -101,14 +104,14 @@ export default function WishlistDropdown() {
             <div className="px-4 py-6 text-center">
               <Heart size={28} className="mx-auto mb-2 text-border" />
               <p className="text-sm text-muted-foreground mb-3">
-                Votre liste de souhaits est vide
+                {t("empty")}
               </p>
               <Link
                 href="/search"
                 className="text-xs font-medium text-primary hover:underline"
                 onClick={() => setOpen(false)}
               >
-                Découvrir des produits
+                {t("discover")}
               </Link>
             </div>
           ) : (
@@ -140,7 +143,7 @@ export default function WishlistDropdown() {
                       {item.name}
                     </p>
                     <p className="text-xs font-bold text-primary">
-                      {formatPrice(item.price)}
+                      <Price amountXof={item.price} mode="browse" />
                     </p>
                   </div>
                 </Link>
@@ -156,7 +159,7 @@ export default function WishlistDropdown() {
                   )}
                   onClick={() => setOpen(false)}
                 >
-                  Voir tout
+                  {tCommon("viewAll")}
                 </Link>
               </div>
             </>

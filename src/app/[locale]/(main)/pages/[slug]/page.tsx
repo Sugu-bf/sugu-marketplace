@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { formatDate } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
+import { localizedPath } from "@/lib/metadata";
 import { SITE_URL, SEO } from "@/lib/constants";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
@@ -49,15 +53,17 @@ async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
 
 // ─── Dynamic Metadata ────────────────────────────────────
 
-type MetadataProps = { params: Promise<{ slug: string }> };
+type MetadataProps = { params: Promise<{ slug: string; locale: Locale }> };
 
 export async function generateMetadata({ params }: MetadataProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const page = await fetchCmsPage(slug);
 
   if (!page) {
-    return { title: "Page introuvable" };
+    const t = await getTranslations({ locale, namespace: "content.cms" });
+    return { title: t("notFound") };
   }
+  const pageUrl = `${SITE_URL}${localizedPath(`/pages/${page.slug}`, locale)}`;
 
   const title = page.seo.title || page.title;
   const description = page.seo.description || SEO.defaultDescription;
@@ -68,11 +74,11 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
     robots: page.seo.noindex ? { index: false, follow: false } : undefined,
     alternates: page.seo.canonical_url
       ? { canonical: page.seo.canonical_url }
-      : { canonical: `${SITE_URL}/pages/${page.slug}` },
+      : { canonical: pageUrl },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/pages/${page.slug}`,
+      url: pageUrl,
       type: "article",
       ...(page.seo.og_image_url
         ? { images: [{ url: page.seo.og_image_url, width: 1200, height: 630 }] }
@@ -89,10 +95,11 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
 
 // ─── Page Component ──────────────────────────────────────
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string; locale: Locale }> };
 
 export default async function CmsPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: "content.cms" });
   const page = await fetchCmsPage(slug);
 
   if (!page) {
@@ -147,11 +154,8 @@ export default async function CmsPage({ params }: PageProps) {
       {page.published_at && (
         <div className="max-w-4xl mx-auto px-4 pb-12">
           <div className="border-t pt-6 text-sm text-gray-500">
-            Dernière mise à jour :{" "}
-            {new Date(page.updated_at || page.published_at).toLocaleDateString("fr-FR", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
+            {t("lastUpdated", {
+              date: formatDate(page.updated_at || page.published_at, { locale }, { day: "numeric", month: "long", year: "numeric" }),
             })}
           </div>
         </div>

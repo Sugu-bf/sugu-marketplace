@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/locales";
 import { createMetadata } from "@/lib/metadata";
 import { ComingSoon } from "@/components/ComingSoon";
 
@@ -9,12 +11,16 @@ import { ComingSoon } from "@/components/ComingSoon";
  * It sits outside the (main) group so it carries none of the marketplace
  * chrome: ComingSoon has its own nav and footer.
  */
-export const metadata = createMetadata({
-  title: "Feredia — La plus grande marketplace africaine arrive",
-  description:
-    "Quelque chose d'immense arrive. Découvrez des produits authentiques, une livraison rapide. Inscrivez-vous sur la liste VIP pour le lancement !",
-  path: "/",
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "comingSoon" });
+  return createMetadata({
+    title: t("meta.title"),
+    description: t("meta.description"),
+    path: "/",
+    locale,
+  });
+}
 
 export default function ComingSoonPage() {
   return <ComingSoon />;

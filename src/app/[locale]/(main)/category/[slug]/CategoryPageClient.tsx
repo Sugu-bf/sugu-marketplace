@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useTransition } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useCallback, useMemo, useRef, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter, usePathname } from "@/i18n/navigation";
 import {
   SlidersHorizontal,
   X,
@@ -12,9 +13,9 @@ import {
   PackageSearch,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { formatPrice, DEFAULT_PRICE_RANGES } from "@/lib/constants";
+import { priceRanges } from "@/lib/constants";
 import { ProductCard, Pagination, Badge, CategoryTile } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 import type { Subcategory } from "@/features/category";
@@ -28,20 +29,19 @@ import {
   SORT_VALUES,
 } from "@/features/category";
 import { useState } from "react";
+import { Price } from "@/features/currency/Price";
 
 // ─── Sort Options ────────────────────────────────────────────
 
-const SORT_OPTIONS: { value: SortValue; label: string }[] = [
-  { value: "relevance", label: "Pertinence" },
-  { value: "price_asc", label: "Prix croissant" },
-  { value: "price_desc", label: "Prix décroissant" },
-  { value: "rating", label: "Meilleures notes" },
-  { value: "newest", label: "Nouveautés" },
-  { value: "best_selling", label: "Meilleures ventes" },
-];
-
-// Price ranges from the central currency constant
-const PRICE_RANGES = DEFAULT_PRICE_RANGES;
+/** label: key of catalog.listing.sort. */
+const SORT_OPTIONS = [
+  { value: "relevance", label: "relevance" },
+  { value: "price_asc", label: "priceAsc" },
+  { value: "price_desc", label: "priceDesc" },
+  { value: "rating", label: "rating" },
+  { value: "newest", label: "newest" },
+  { value: "best_selling", label: "bestSelling" },
+] as const satisfies readonly { value: SortValue; label: string }[];
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -89,6 +89,10 @@ export default function CategoryPageClient({
   currentPage,
   initialFilters,
 }: CategoryPageClientProps) {
+  const t = useTranslations("catalog.listing");
+  const locale = useLocale();
+  // Price ranges from the central currency constant, labelled in the page's language
+  const PRICE_RANGES = useMemo(() => priceRanges(locale), [locale]);
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -196,7 +200,7 @@ export default function CategoryPageClient({
         updateFilters({ priceMin: range.min, priceMax: range.max });
       }
     },
-    [filters.priceMin, filters.priceMax, updateFilters]
+    [filters.priceMin, filters.priceMax, updateFilters, PRICE_RANGES]
   );
 
   const handleRatingChange = useCallback(
@@ -226,7 +230,7 @@ export default function CategoryPageClient({
       {subcategories.length > 0 && (
         <div>
           <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-            Sous-catégories
+            {t("subcategories")}
           </h3>
           <div className="space-y-2">
             {subcategories.map((sub) => (
@@ -255,7 +259,7 @@ export default function CategoryPageClient({
       {/* Price Range */}
       <div>
         <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-          Prix
+          {t("price")}
         </h3>
         <div className="space-y-2">
           {PRICE_RANGES.map((range, idx) => (
@@ -279,7 +283,7 @@ export default function CategoryPageClient({
       {/* Rating */}
       <div>
         <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-          Note minimale
+          {t("minRating")}
         </h3>
         <div className="space-y-2">
           {[4, 3, 2, 1].map((rating) => (
@@ -306,7 +310,7 @@ export default function CategoryPageClient({
                   />
                 ))}
               </div>
-              <span>& plus</span>
+              <span>{t("andUp")}</span>
             </button>
           ))}
         </div>
@@ -322,7 +326,7 @@ export default function CategoryPageClient({
             className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary/30"
           />
           <span className="text-sm font-medium text-foreground">
-            En stock uniquement
+            {t("inStockOnly")}
           </span>
         </label>
       </div>
@@ -333,7 +337,7 @@ export default function CategoryPageClient({
           onClick={clearAllFilters}
           className="w-full rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary"
         >
-          Effacer les filtres ({activeFilterCount})
+          {t("clearFilters", { count: activeFilterCount })}
         </button>
       )}
     </div>
@@ -345,8 +349,8 @@ export default function CategoryPageClient({
       {subcategories.length > 0 && (
         <div className="mb-6 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
           <CategoryTile
-            subtitle="Tout voir"
-            footer={`${totalProducts} produits`}
+            subtitle={t("seeAll")}
+            footer={t("productCount", { count: totalProducts })}
             selected={filters.subcats.length === 0}
             onClick={clearAllFilters}
             index={0}
@@ -357,7 +361,7 @@ export default function CategoryPageClient({
               key={sub.slug}
               subtitle={sub.name}
               image={sub.image}
-              footer={`${sub.productCount} produits`}
+              footer={t("productCount", { count: sub.productCount })}
               selected={filters.subcats.includes(sub.slug)}
               onClick={() => toggleSubcategory(sub.slug)}
               index={index + 1}
@@ -377,10 +381,10 @@ export default function CategoryPageClient({
           <button
             onClick={() => setShowMobileFilters(true)}
             className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary lg:hidden"
-            aria-label="Ouvrir les filtres"
+            aria-label={t("openFilters")}
           >
             <SlidersHorizontal size={16} />
-            Filtres
+            {t("filters")}
             {activeFilterCount > 0 && (
               <Badge variant="primary" size="xs" pill>
                 {activeFilterCount}
@@ -389,14 +393,12 @@ export default function CategoryPageClient({
           </button>
 
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              {totalProducts}
-            </span>{" "}
-            produit{totalProducts !== 1 ? "s" : ""}{" "}
-            <span className="hidden sm:inline">
-              dans{" "}
-              <span className="font-medium text-primary">{categoryName}</span>
-            </span>
+            {t.rich("countIn", {
+              count: totalProducts,
+              strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+              wide: (chunks) => <span className="hidden sm:inline">{chunks}</span>,
+              name: () => <span className="font-medium text-primary">{categoryName}</span>,
+            })}
             {isPending && (
               <span className="ml-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             )}
@@ -412,9 +414,9 @@ export default function CategoryPageClient({
               aria-expanded={showSortDropdown}
               aria-haspopup="listbox"
             >
-              Trier par :{" "}
+              {t("sortBy")}{" "}
               <span className="text-primary">
-                {SORT_OPTIONS.find((o) => o.value === filters.sort)?.label}
+                {t(`sort.${SORT_OPTIONS.find((o) => o.value === filters.sort)?.label ?? "relevance"}`)}
               </span>
               <ChevronDown
                 size={14}
@@ -442,7 +444,7 @@ export default function CategoryPageClient({
                           : "text-foreground hover:bg-muted"
                       )}
                     >
-                      {option.label}
+                      {t(`sort.${option.label}`)}
                     </button>
                   ))}
                 </div>
@@ -460,7 +462,7 @@ export default function CategoryPageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
-              aria-label="Vue grille"
+              aria-label={t("gridView")}
             >
               <LayoutGrid size={16} />
             </button>
@@ -472,7 +474,7 @@ export default function CategoryPageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
-              aria-label="Vue liste"
+              aria-label={t("listView")}
             >
               <List size={16} />
             </button>
@@ -484,7 +486,7 @@ export default function CategoryPageClient({
       {activeFilterCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Filtres actifs :
+            {t("activeFilters")}
           </span>
           {filters.subcats.map((slug) => {
             const sub = subcategories.find((s) => s.slug === slug);
@@ -519,7 +521,7 @@ export default function CategoryPageClient({
               onClick={() => updateFilters({ ratingMin: null }, true)}
               className="group/chip flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
-              {filters.ratingMin}★ & plus
+              {t("ratingChip", { rating: filters.ratingMin, star: "\u2605" })}
               <X
                 size={12}
                 className="opacity-60 group-hover/chip:opacity-100"
@@ -531,7 +533,7 @@ export default function CategoryPageClient({
               onClick={() => updateFilters({ inStock: false }, true)}
               className="group/chip flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
-              En stock
+              {t("inStock")}
               <X
                 size={12}
                 className="opacity-60 group-hover/chip:opacity-100"
@@ -542,7 +544,7 @@ export default function CategoryPageClient({
             onClick={clearAllFilters}
             className="text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-primary"
           >
-            Tout effacer
+            {t("clearAll")}
           </button>
         </div>
       )}
@@ -555,7 +557,7 @@ export default function CategoryPageClient({
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <SlidersHorizontal size={16} className="text-primary" />
-                Filtres
+                {t("filters")}
               </h2>
               {activeFilterCount > 0 && (
                 <Badge variant="primary" size="xs" pill>
@@ -624,12 +626,12 @@ export default function CategoryPageClient({
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <SlidersHorizontal size={18} className="text-primary" />
-                Filtres
+                {t("filters")}
               </h2>
               <button
                 onClick={() => setShowMobileFilters(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-primary-50 hover:text-primary"
-                aria-label="Fermer les filtres"
+                aria-label={t("closeFilters")}
               >
                 <X size={18} />
               </button>
@@ -640,7 +642,7 @@ export default function CategoryPageClient({
                 onClick={() => setShowMobileFilters(false)}
                 className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-200 hover:bg-primary-dark"
               >
-                Voir les produits ({totalProducts})
+                {t("seeProducts", { count: totalProducts })}
               </button>
             </div>
           </div>
@@ -653,6 +655,8 @@ export default function CategoryPageClient({
 // ─── List View Item ──────────────────────────────────────────
 
 function CategoryListItem({ product }: { product: ProductListItem }) {
+  const t = useTranslations("catalog.listing");
+  const tCard = useTranslations("catalog.productCard");
   const hasDiscount =
     product.originalPrice && product.originalPrice > product.price;
 
@@ -707,23 +711,23 @@ function CategoryListItem({ product }: { product: ProductListItem }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-base font-bold text-foreground">
-            {formatPrice(product.price)}
+            <Price amountXof={product.price} mode="browse" />
           </span>
           {hasDiscount && (
             <span className="text-xs line-through text-muted-foreground">
-              {formatPrice(product.originalPrice!)}
+              <Price amountXof={product.originalPrice!} mode="browse" single />
             </span>
           )}
         </div>
         <div className="flex items-center gap-3 text-xs">
           {product.stock > 0 && product.stock <= 10 && (
             <span className="text-error font-medium">
-              Plus que {product.stock} restant{product.stock > 1 ? "s" : ""}
+              {t("onlyLeft", { count: product.stock })}
             </span>
           )}
           {product.sold > 0 && (
             <span className="text-muted-foreground">
-              {product.sold} vendu{product.sold > 1 ? "s" : ""}
+              {tCard("sold", { count: product.sold })}
             </span>
           )}
         </div>
@@ -732,7 +736,7 @@ function CategoryListItem({ product }: { product: ProductListItem }) {
       <div className="hidden items-center sm:flex">
         <button
           className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white shadow-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-110 active:scale-90"
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={tCard("addLabel", { name: product.name })}
         >
           +
         </button>
@@ -744,24 +748,25 @@ function CategoryListItem({ product }: { product: ProductListItem }) {
 // ─── Empty State ─────────────────────────────────────────────
 
 function EmptyCategoryState({ categoryName }: { categoryName: string }) {
+  const t = useTranslations("catalog.listing");
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-primary-50">
         <PackageSearch size={40} className="text-primary" />
       </div>
       <h3 className="mb-2 text-lg font-bold text-foreground">
-        Aucun produit trouvé
+        {t("emptyTitle")}
       </h3>
       <p className="max-w-md text-sm text-muted-foreground">
-        Aucun produit ne correspond à vos critères dans la catégorie &quot;
-        <span className="font-medium text-foreground">{categoryName}</span>
-        &quot;. Essayez de modifier vos filtres.
+        {t.rich("emptyCategory", {
+          name: () => <span className="font-medium text-foreground">{categoryName}</span>,
+        })}
       </p>
       <Link
         href="/"
         className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-primary-dark"
       >
-        Retour à l&apos;accueil
+        {t("backHome")}
       </Link>
     </div>
   );

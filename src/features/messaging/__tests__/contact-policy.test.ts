@@ -5,11 +5,15 @@
  * nothing is masked, and the notice names only what is.
  */
 import { describe, expect, it } from "vitest";
+import { createTranslator } from "next-intl";
+import { testMessages } from "@/test/intl";
 import type { Conversation, Message } from "@/lib/messaging/types";
-import { contactPolicyNotice, conversationMaskedKinds, messageMaskedKinds } from "../contact-policy";
+import { contactPolicyNotice, conversationMaskedKinds, messageMaskedKinds, type MessagingTranslator } from "../contact-policy";
 
 const conversation = (contact_policy?: unknown) => ({ contact_policy } as Pick<Conversation, "contact_policy">);
 const message = (metadata: unknown) => ({ metadata } as Pick<Message, "metadata">);
+const t = createTranslator({ locale: "fr", messages: testMessages("fr"), namespace: "messaging" }) as unknown as MessagingTranslator;
+const notice = (kinds: Parameters<typeof contactPolicyNotice>[0]) => contactPolicyNotice(kinds, t, "fr");
 
 describe("conversationMaskedKinds", () => {
   it("reads what the conversation masks, in a stable order", () => {
@@ -46,21 +50,21 @@ describe("messageMaskedKinds", () => {
 
 describe("contactPolicyNotice", () => {
   it("names all three when all three are masked", () => {
-    expect(contactPolicyNotice(["phone", "email", "link"])).toBe(
+    expect(notice(["phone", "email", "link"])).toBe(
       "Pour votre sécurité, les numéros de téléphone, e-mails et liens externes ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
   });
 
   it("names only what is masked", () => {
-    expect(contactPolicyNotice(["phone"])).toBe(
+    expect(notice(["phone"])).toBe(
       "Pour votre sécurité, les numéros de téléphone ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
-    expect(contactPolicyNotice(["email", "link"])).toBe(
+    expect(notice(["email", "link"])).toBe(
       "Pour votre sécurité, les e-mails et liens externes ne sont pas transmis. Restez sur Feredia pour être protégé.",
     );
   });
 
   it("says nothing when nothing is masked", () => {
-    expect(contactPolicyNotice([])).toBeNull();
+    expect(notice([])).toBeNull();
   });
 });

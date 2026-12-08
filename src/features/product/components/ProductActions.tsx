@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { getPathname, useRouter } from "@/i18n/navigation";
+import { formatNumber } from "@/i18n/format";
 import { Button, QuantitySelector } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
 import { ShoppingCart, Zap, Truck, RotateCcw, ShieldCheck, Loader2, XCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
 import { GroupBuyOfferPanel } from "@/features/group-buy/components/GroupBuyOfferPanel";
-import { formatPrice } from "@/lib/constants";
+import { Price, useMoney } from "@/features/currency/Price";
 import type { Product } from "@/features/product";
 import { addToCart, type ApiProductDetail } from "@/features/product";
 import { isApiError } from "@/lib/api";
@@ -41,6 +43,10 @@ interface ProductActionsProps {
  * to determine pricing and stock per variant. No price invention.
  */
 function ProductActions({ product, apiData }: ProductActionsProps) {
+  const t = useTranslations("catalog.product.actions");
+  const tCard = useTranslations("catalog.productCard");
+  const locale = useLocale();
+  const money = useMoney();
   const router = useRouter();
   const toast = useToast();
   const [quantity, setQuantity] = useState(() => Math.max(1, apiData?.min_order_quantity ?? product.minOrderQuantity ?? 1));
@@ -262,7 +268,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
     try {
       const payload = getCartPayload();
       if (!payload) {
-        throw new Error("Veuillez sélectionner une combinaison de variantes disponible.");
+        throw new Error(t("selectVariant"));
       }
       const result = await addToCart(payload);
 
@@ -285,9 +291,9 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       }
 
       // Show success toast + refresh header badge
-      setActionSuccess("Ajouté au panier !");
-      toast.success(`${product.name} ajouté au panier !`, {
-        action: { label: "Voir le panier", href: "/cart" },
+      setActionSuccess(t("added"));
+      toast.success(tCard("added", { name: product.name }), {
+        action: { label: tCard("viewCart"), href: "/cart" },
       });
       emitCartChanged({
         action: "add",
@@ -311,18 +317,18 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
     } catch (error) {
       if (isApiError(error)) {
         const msg = error.status === 409 || error.status === 422
-          ? error.message || "Stock insuffisant."
+          ? error.message || t("insufficientStock")
           : error.code === "UNAUTHORIZED"
-            ? "Veuillez vous connecter pour ajouter au panier."
+            ? t("signInToAdd")
             : error.code === "RATE_LIMITED"
-              ? "Trop de requêtes. Veuillez patienter."
-              : error.message || "Erreur lors de l'ajout au panier.";
+              ? t("rateLimited")
+              : error.message || tCard("addError");
         setActionError(msg);
         toast.error(msg);
       } else {
         const msg = error instanceof Error
           ? error.message
-          : "Erreur inattendue. Réessayez plus tard.";
+          : t("unexpectedError");
         setActionError(msg);
         toast.error(msg);
       }
@@ -341,6 +347,8 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
     product.thumbnail,
     quantity,
     resolvedApiVariant,
+    t,
+    tCard,
     toast,
     unitPrice,
   ]);
@@ -355,14 +363,14 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
     try {
       const payload = getCartPayload();
       if (!payload) {
-        throw new Error("Veuillez sélectionner une combinaison de variantes disponible.");
+        throw new Error(t("selectVariant"));
       }
       const cart = await addToCart(payload);
 
       // The checkout buys the whole cart. With other articles in it, the
       // buyer sees them in the cart first: nothing is bought silently.
       if (buyNowNeedsCartReview(cart.data.items.length)) {
-        toast.info("Votre panier contient d'autres articles : vérifiez-le avant de payer.");
+        toast.info(t("reviewCart"));
         router.push("/cart");
         return;
       }
@@ -371,7 +379,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       try {
         const { sessionId } = await createCheckoutSession({});
         if (sessionId) {
-          window.location.href = `/checkout?session=${sessionId}`;
+          window.location.href = getPathname({ href: { pathname: "/checkout", query: { session: sessionId } }, locale });
           return;
         }
       } catch (sessionError) {
@@ -385,17 +393,17 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       router.push("/checkout");
     } catch (error) {
       if (isApiError(error)) {
-        setActionError(error.message || "Erreur lors de la commande.");
+        setActionError(error.message || t("orderError"));
       } else {
         setActionError(
-          error instanceof Error ? error.message : "Erreur inattendue. Réessayez plus tard."
+          error instanceof Error ? error.message : t("unexpectedError")
         );
       }
     } finally {
       setIsBuyingNow(false);
       submitMutex.current = false;
     }
-  }, [getCartPayload, isBuyingNow, router, toast]);
+  }, [getCartPayload, isBuyingNow, locale, router, t, toast]);
 
   const isProcessing = isAddingToCart || isBuyingNow;
   const requiresResolvedVariant = Boolean(
@@ -432,7 +440,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
 
       {variantSelectionInvalid && (
         <p className="text-sm text-error" role="alert">
-          Cette combinaison de variantes n’est pas disponible. Modifiez votre sélection.
+          {t("variantUnavailable")}
         </p>
       )}
 
@@ -440,22 +448,22 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       <div className="flex items-center gap-4 text-sm">
         {!isInStock && (
           <span className="text-error font-medium inline-flex items-center gap-1.5">
-            <XCircle size={14} /> Rupture de stock
+            <XCircle size={14} /> {t("outOfStock")}
           </span>
         )}
         {isInStock && !canMeetMinimum && (
           <span className="text-error font-medium inline-flex items-center gap-1.5">
-            <AlertTriangle size={14} /> Stock insuffisant pour le minimum de {minimumQuantity}
+            <AlertTriangle size={14} /> {t("belowMinimum", { min: minimumQuantity })}
           </span>
         )}
         {isInStock && currentStock !== null && currentStock > 0 && currentStock <= 20 && (
           <span className="text-error font-medium inline-flex items-center gap-1.5">
-            <AlertTriangle size={14} /> {currentStock} restant{currentStock > 1 ? "s" : ""} en stock
+            <AlertTriangle size={14} /> {t("lowStock", { count: currentStock })}
           </span>
         )}
         {product.sold > 0 && (
           <span className="text-muted-foreground">
-            {product.sold} vendu{product.sold > 1 ? "s" : ""}
+            {tCard("sold", { count: product.sold })}
           </span>
         )}
       </div>
@@ -463,7 +471,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
       {/* Quantity + Price summary */}
       <div className="flex flex-wrap items-center gap-4">
         <div className="space-y-1">
-          <label className="text-sm font-semibold text-foreground">Quantité :</label>
+          <label className="text-sm font-semibold text-foreground">{t("quantity")}</label>
           <QuantitySelector
             value={quantity}
             onChange={setQuantity}
@@ -473,11 +481,11 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           />
           {minimumQuantity > 1 && (
             <p className="text-xs text-muted-foreground">
-              Minimum de commande : {minimumQuantity}
+              {t("minimumOrder", { min: minimumQuantity })}
             </p>
           )}
           {tierShortcuts.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Quantités des paliers">
+            <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label={t("tierShortcuts")}>
               {tierShortcuts.map((qty) => (
                 <button
                   key={qty}
@@ -491,7 +499,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
                       : "border-border text-foreground hover:border-primary/40 hover:bg-primary/5"
                   )}
                 >
-                  Dès {qty.toLocaleString("fr-FR")}
+                  {t("fromQty", { qty: formatNumber(qty, { locale }) })}
                 </button>
               ))}
             </div>
@@ -499,7 +507,9 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
         </div>
         {quantity > 1 && (
           <div className="text-sm text-muted-foreground mt-5">
-            Total : <span className="font-bold text-foreground text-base">{formatPrice(totalPrice)}</span>
+            {t.rich("total", {
+              amount: () => <span className="font-bold text-foreground text-base"><Price amountXof={totalPrice} mode="browse" /></span>,
+            })}
           </div>
         )}
       </div>
@@ -524,7 +534,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           fullWidth
           pill
           className="text-base font-bold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30"
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={tCard("addLabel", { name: product.name })}
           onClick={handleAddToCart}
           disabled={!isPurchasable || variantSelectionInvalid || isProcessing}
         >
@@ -533,7 +543,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           ) : (
             <ShoppingCart size={18} />
           )}
-          {isAddingToCart ? "Ajout en cours…" : `Ajouter au Panier — ${formatPrice(totalPrice)}`}
+          {isAddingToCart ? t("adding") : t("addToCart", { price: money.text(totalPrice) })}
         </Button>
 
         <Button
@@ -542,7 +552,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           fullWidth
           pill
           className="text-base"
-          aria-label="Acheter maintenant"
+          aria-label={t("buyNowLabel")}
           onClick={handleBuyNow}
           disabled={!isPurchasable || variantSelectionInvalid || isProcessing}
         >
@@ -551,7 +561,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           ) : (
             <Zap size={18} />
           )}
-          {isBuyingNow ? "Traitement en cours…" : "Acheter Maintenant"}
+          {isBuyingNow ? t("processing") : t("buyNow")}
         </Button>
       </div>
 
@@ -569,7 +579,7 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           storeId={String(apiData.seller.id)}
           productId={apiData?.id ? String(apiData.id) : undefined}
           variant="outline"
-          label="Contacter le vendeur"
+          label={t("contactSeller")}
           className="w-full justify-center"
         />
       )}
@@ -578,9 +588,9 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           the buyer checks the goods before paying, can ask for a return
           within 48 h of delivery, and follows the delivery step by step. */}
       <div className="grid grid-cols-3 gap-3">
-        <AssuranceBadge icon={<ShieldCheck size={18} />} label="Vérifiez avant de payer" />
-        <AssuranceBadge icon={<RotateCcw size={18} />} label="Retour sous 48 h" />
-        <AssuranceBadge icon={<Truck size={18} />} label="Livraison suivie" />
+        <AssuranceBadge icon={<ShieldCheck size={18} />} label={t("assurance.checkBeforePaying")} />
+        <AssuranceBadge icon={<RotateCcw size={18} />} label={t("assurance.returns")} />
+        <AssuranceBadge icon={<Truck size={18} />} label={t("assurance.trackedDelivery")} />
       </div>
 
       {/* Paiement à la livraison — modalités selon le montant */}
@@ -591,10 +601,10 @@ function ProductActions({ product, apiData }: ProductActionsProps) {
           </div>
           <div>
             <p className="text-xs font-semibold text-amber-800">
-              Paiement à la livraison disponible
+              {t("cod.title")}
             </p>
             <p className="text-[11px] text-amber-600 mt-0.5 leading-relaxed">
-              Les modalités dépendent du montant de votre commande : règlement en espèces à la réception pour les petits paniers, paiement sécurisé en étapes pour les commandes plus importantes.
+              {t("cod.text")}
             </p>
           </div>
         </div>

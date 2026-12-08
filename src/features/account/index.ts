@@ -76,4 +76,9 @@ export {
   parseOrdersPage,
   ordersPageHref,
 } from "./models/order-status";
-export type { OrderStatusBadge, OrderStatusVariant } from "./models/order-status";
+export type {
+  OrderStatusBadge,
+  OrderStatusVariant,
+  OrderStatusLabelKey,
+  OrderFilterLabelKey,
+} from "./models/order-status";

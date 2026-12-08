@@ -43,6 +43,57 @@ export function formatMoney(amount: number, { locale, currency = DEFAULT_CURRENC
   }).format(value);
 }
 
+// ─── Devise d'affichage (équivalent indicatif) ───────────────
+// Le FCFA reste la monnaie de compte et de paiement : une autre devise ne
+// sert qu'à afficher un équivalent « ≈ ». Voir docs/CURRENCIES.md (backend).
+
+/** Préfixe d'un montant converti (indicatif). */
+export const APPROX_PREFIX = "≈";
+
+/**
+ * Montant XOF converti dans une devise : `rate` = unités de la devise pour
+ * 1 XOF, arrondi à `decimals` chiffres (arrondi commercial, demi vers le haut).
+ */
+export function convertFromXof(amountXof: number, rate: number, decimals = 2): number {
+  if (!Number.isFinite(amountXof) || !Number.isFinite(rate) || rate <= 0) return 0;
+  const digits = Math.max(0, Math.min(6, Math.trunc(decimals)));
+  const factor = 10 ** digits;
+  const raw = amountXof * rate * factor;
+  // Corrige l'erreur binaire (1,005 × 100 = 100,49999…) avant d'arrondir.
+  const rounded = Math.sign(raw) * Math.round(Math.abs(raw) + Number.EPSILON * Math.abs(raw) * 4);
+  return rounded / factor;
+}
+
+export interface ConvertedMoneyOptions extends FormatOptions {
+  currency: string;
+  rate: number;
+  decimals?: number;
+}
+
+/**
+ * L'équivalent indicatif d'un montant XOF : « ≈ 15,20 $ » en français,
+ * « ≈ $15.20 » en anglais. En XOF (taux 1), le montant FCFA sans préfixe.
+ */
+export function formatConvertedMoney(amountXof: number, { locale, currency, rate, decimals = 2 }: ConvertedMoneyOptions): string {
+  if (currency === DEFAULT_CURRENCY) return formatMoney(amountXof, { locale });
+  const digits = Math.max(0, Math.min(6, Math.trunc(decimals)));
+  const value = convertFromXof(amountXof, rate, digits);
+  let text: string;
+  try {
+    text = numberFormatter(locale, {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(value);
+  } catch {
+    // Code inconnu d'Intl : le nombre suivi du code.
+    text = `${formatNumber(value, { locale }, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`;
+  }
+  return `${APPROX_PREFIX} ${text}`;
+}
+
 export function formatDate(
   value: Date | string | number | null | undefined,
   { locale, timeZone = DEFAULT_TIME_ZONE }: FormatOptions,

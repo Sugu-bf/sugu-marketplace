@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { MapPin, ArrowRight } from "lucide-react";
 import type { SupplierListItem } from "../models/supplier";
 import { getSectorIcon } from "../utils/sectorIcons";
@@ -12,6 +13,8 @@ interface SupplierCardProps {
  * Supplier card for the listing grid — no ratings, marketplace card language.
  */
 export default function SupplierCard({ supplier, className }: SupplierCardProps) {
+  const t = useTranslations("catalog.suppliers.card");
+  const tStore = useTranslations("catalog.stores.card");
   return (
     <div
       className={`rounded-2xl border border-border-light bg-white p-4 sm:p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20 ${className ?? ""}`}
@@ -45,7 +48,7 @@ export default function SupplierCard({ supplier, className }: SupplierCardProps)
 
           {supplier.memberSince && (
             <p className="text-[11px] text-muted-foreground mt-0.5">
-              Grossiste depuis {supplier.memberSince}
+              {t("wholesalerSince", { date: supplier.memberSince })}
             </p>
           )}
 
@@ -69,16 +72,16 @@ export default function SupplierCard({ supplier, className }: SupplierCardProps)
 
         <div className="flex-shrink-0 flex flex-col items-end gap-1.5">
           <p className="text-xs text-muted-foreground text-right">
-            {supplier.totalProducts.toLocaleString("fr-FR")} produits
+            {tStore("products", { count: supplier.totalProducts })}
           </p>
           <p className="text-xs text-muted-foreground text-right">
-            {supplier.totalSales.toLocaleString("fr-FR")} ventes
+            {tStore("sales", { count: supplier.totalSales })}
           </p>
           <Link
             href={`/store/${supplier.slug}`}
             className="mt-1 rounded-full bg-primary text-white px-3 py-1.5 text-xs font-semibold hover:bg-primary-dark transition-colors inline-flex items-center gap-1"
           >
-            Voir
+            {t("viewShort")}
             <ArrowRight size={12} />
           </Link>
         </div>

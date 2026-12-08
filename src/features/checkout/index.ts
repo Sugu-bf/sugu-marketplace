@@ -68,6 +68,7 @@ export {
   isSessionExpiredError,
   checkoutErrorMessage,
 } from "./api/checkout.api";
+export type { CheckoutErrorKey, CheckoutErrorTranslator } from "./api/checkout.api";
 
 // ─── Idempotency ─────────────────────────────────────────────
 export {

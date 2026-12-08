@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+/**
+ * Les messages d'erreur des schémas sont des clés de `auth.validation`,
+ * traduites à l'affichage (`validation.<clé>`).
+ */
+export type AuthValidationKey =
+  | "invalidEmail"
+  | "invalidPhone"
+  | "codeLength"
+  | "nameMin"
+  | "passwordMin"
+  | "passwordMismatch";
+
 // ─── Auth Methods ────────────────────────────────────────────
 export const AuthMethodSchema = z.enum(["email", "phone"]);
 export type AuthMethod = z.infer<typeof AuthMethodSchema>;
@@ -7,13 +19,13 @@ export type AuthMethod = z.infer<typeof AuthMethodSchema>;
 // ─── Login Schemas ───────────────────────────────────────────
 export const LoginEmailSchema = z.object({
   method: z.literal("email"),
-  email: z.string().email("Email invalide"),
+  email: z.string().email("invalidEmail"),
 });
 
 export const LoginPhoneSchema = z.object({
   method: z.literal("phone"),
   countryCode: z.string().default("+1"),
-  phone: z.string().min(8, "Numéro de téléphone invalide"),
+  phone: z.string().min(8, "invalidPhone"),
 });
 
 export const LoginSchema = z.discriminatedUnion("method", [
@@ -24,7 +36,7 @@ export const LoginSchema = z.discriminatedUnion("method", [
 // ─── OTP Verification ─────────────────────────────────────────
 // Web: 6 chiffres (email OTP) | Mobile: 4-6 chiffres (SMS Ikoddi)
 export const OtpVerificationSchema = z.object({
-  code: z.string().length(6, "Le code doit contenir 6 chiffres"),
+  code: z.string().length(6, "codeLength"),
   destination: z.string(), // email ou numéro de téléphone
   method: AuthMethodSchema,
 });
@@ -46,16 +58,16 @@ export type CountryCode = z.infer<typeof CountryCodeSchema>;
 // Aligné sur le backend : un seul champ "name" (nom complet)
 export const RegisterSchema = z
   .object({
-    name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-    email: z.string().email("Email invalide"),
-    phone: z.string().min(8, "Numéro de téléphone invalide"),
+    name: z.string().min(2, "nameMin"),
+    email: z.string().email("invalidEmail"),
+    phone: z.string().min(8, "invalidPhone"),
     password: z
       .string()
-      .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+      .min(8, "passwordMin"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
+    message: "passwordMismatch",
     path: ["confirmPassword"],
   });
 

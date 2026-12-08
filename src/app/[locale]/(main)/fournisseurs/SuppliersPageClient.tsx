@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/ui";
 import { VendorListingPager, VendorListingToolbar } from "@/components/VendorListingControls";
 import type { SupplierListItem, SupplierListingState } from "@/features/supplier";
@@ -24,15 +25,16 @@ export default function SuppliersPageClient({
   nextCursor,
   state,
 }: SuppliersPageClientProps) {
+  const t = useTranslations("catalog.suppliers.listing");
   return (
-    <VendorListingToolbar basePath="/fournisseurs" state={state} searchPlaceholder="Rechercher un fournisseur...">
+    <VendorListingToolbar basePath="/fournisseurs" state={state} searchPlaceholder={t("searchPlaceholder")}>
       {/* ─── A. Best-rated Suppliers (horizontal scroll) ───────────── */}
       {featuredSuppliers.length > 0 && (
         <div
           className="mt-4 animate-fade-slide-up"
           style={{ animationDelay: "0.1s" }}
         >
-          <SectionHeader title="Fournisseurs les mieux notés" />
+          <SectionHeader title={t("topRated")} />
           <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
             {featuredSuppliers.map((supplier) => (
               <FeaturedSupplierCard key={supplier.id} supplier={supplier} />
@@ -46,7 +48,7 @@ export default function SuppliersPageClient({
         className="mt-8 animate-fade-slide-up"
         style={{ animationDelay: "0.2s" }}
       >
-        <SectionHeader title="Tous les fournisseurs" />
+        <SectionHeader title={t("all")} />
 
         {suppliers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -60,10 +62,10 @@ export default function SuppliersPageClient({
               <Search size={32} className="text-muted-foreground" />
             </div>
             <h3 className="text-lg font-semibold text-foreground mb-1">
-              Aucun fournisseur trouvé
+              {t("emptyTitle")}
             </h3>
             <p className="text-sm text-muted-foreground max-w-sm">
-              Essayez une autre recherche pour trouver des fournisseurs.
+              {t("emptyText")}
             </p>
           </div>
         )}
@@ -74,7 +76,7 @@ export default function SuppliersPageClient({
         basePath="/fournisseurs"
         state={state}
         nextCursor={nextCursor}
-        nextLabel="Fournisseurs suivants"
+        nextLabel={t("next")}
       />
     </VendorListingToolbar>
   );

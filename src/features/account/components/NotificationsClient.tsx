@@ -24,8 +24,9 @@ import {
 } from "@/features/account";
 import { appendNotificationGroups } from "../models/notification-link";
 import type { NotificationData, NotificationGroup } from "@/features/account";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { formatDate } from "@/i18n/format";
 
 // ─── Type config ─────────────────────────────────────────────
 
@@ -111,24 +112,29 @@ const DEFAULT_TYPE_CONFIG = {
   badgeBg: "bg-gray-500",
 };
 
-/** Translate relative date string to clean French */
-function formatNotifTime(timeStr: string): string {
+type NotifTimeTranslator = (
+  key: "weeks" | "months" | "days" | "hours" | "minutes" | "justNow" | "yesterday",
+  values?: { count: string },
+) => string;
+
+/**
+ * The time of a notification: its hour when the backend sends a date, else
+ * its relative wording (sent in English) in the language of the screen.
+ */
+function formatNotifTime(timeStr: string, locale: string, t: NotifTimeTranslator): string {
   if (!timeStr) return "";
   const d = new Date(timeStr);
   if (!isNaN(d.getTime())) {
-    return d.toLocaleTimeString("fr-FR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatDate(d, { locale }, { hour: "2-digit", minute: "2-digit" });
   }
   return timeStr
-    .replace(/(\d+)\s*weeks?\s*ago/i, "Il y a $1 sem.")
-    .replace(/(\d+)\s*months?\s*ago/i, "Il y a $1 mois")
-    .replace(/(\d+)\s*days?\s*ago/i, "Il y a $1 j")
-    .replace(/(\d+)\s*hours?\s*ago/i, "Il y a $1 h")
-    .replace(/(\d+)\s*minutes?\s*ago/i, "Il y a $1 min")
-    .replace(/just now/i, "À l'instant")
-    .replace(/yesterday/i, "Hier");
+    .replace(/(\d+)\s*weeks?\s*ago/i, (_, n: string) => t("weeks", { count: n }))
+    .replace(/(\d+)\s*months?\s*ago/i, (_, n: string) => t("months", { count: n }))
+    .replace(/(\d+)\s*days?\s*ago/i, (_, n: string) => t("days", { count: n }))
+    .replace(/(\d+)\s*hours?\s*ago/i, (_, n: string) => t("hours", { count: n }))
+    .replace(/(\d+)\s*minutes?\s*ago/i, (_, n: string) => t("minutes", { count: n }))
+    .replace(/just now/i, () => t("justNow"))
+    .replace(/yesterday/i, () => t("yesterday"));
 }
 
 // ─── Props ───────────────────────────────────────────────────
@@ -141,6 +147,9 @@ interface NotificationsClientProps {
  * Premium Notifications client component — elegant timeline & filter tabs.
  */
 function NotificationsClient({ initialData }: NotificationsClientProps) {
+  const t = useTranslations("account.notifications");
+  const tTime = useTranslations("account.notifications.time");
+  const locale = useLocale();
   const router = useRouter();
   const [groups, setGroups] = useState<NotificationGroup[]>(initialData.groups);
   const [unreadCount, setUnreadCount] = useState(initialData.unreadCount);
@@ -237,17 +246,17 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Notifications
+              {t("title")}
             </h1>
             {unreadCount > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-600 ring-1 ring-inset ring-orange-500/20">
                 <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
-                {unreadCount} non lue{unreadCount > 1 ? "s" : ""}
+                {t("unread", { count: unreadCount })}
               </span>
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Suivez l&apos;état de vos commandes et alertes en temps réel.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -262,12 +271,12 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
             {markingAll ? (
               <>
                 <Loader2 size={14} className="animate-spin mr-1.5" />
-                Patientez...
+                {t("wait")}
               </>
             ) : (
               <>
                 <CheckCheck size={15} className="mr-1.5 text-orange-500" />
-                Tout marquer comme lu
+                {t("markAllRead")}
               </>
             )}
           </Button>
@@ -286,7 +295,7 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
                 : "text-muted-foreground hover:text-foreground hover:bg-gray-100/80"
             )}
           >
-            Toutes ({totalNotifs})
+            {t("tabAll", { count: totalNotifs })}
           </button>
           <button
             onClick={() => setActiveTab("unread")}
@@ -297,7 +306,7 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
                 : "text-muted-foreground hover:text-foreground hover:bg-gray-100/80"
             )}
           >
-            Non lues ({unreadCount})
+            {t("tabUnread", { count: unreadCount })}
           </button>
         </div>
       )}
@@ -310,13 +319,13 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
           </div>
           <h3 className="text-base font-bold text-foreground lg:text-lg">
             {activeTab === "unread"
-              ? "Aucune notification non lue"
-              : "Aucune notification"}
+              ? t("emptyUnreadTitle")
+              : t("emptyTitle")}
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto mt-1.5 leading-relaxed">
             {activeTab === "unread"
-              ? "Vous avez consulté toutes vos alertes. Beau travail !"
-              : "Vous recevrez ici les mises à jour en temps réel sur vos commandes."}
+              ? t("emptyUnreadText")
+              : t("emptyText")}
           </p>
         </div>
       ) : (
@@ -379,7 +388,7 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
                             {notif.title}
                           </p>
                           <span className="text-[11px] font-medium text-muted-foreground flex-shrink-0">
-                            {formatNotifTime(notif.createdAt)}
+                            {formatNotifTime(notif.createdAt, locale, tTime)}
                           </span>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
@@ -421,17 +430,17 @@ function NotificationsClient({ initialData }: NotificationsClientProps) {
         <div className="flex flex-col items-center gap-2">
           {loadMoreFailed && (
             <p role="alert" className="text-xs text-red-600">
-              Les notifications suivantes n&apos;ont pas pu être chargées. Réessayez.
+              {t("loadMoreFailed")}
             </p>
           )}
           <Button variant="outline" size="sm" onClick={handleLoadMore} disabled={loadingMore}>
             {loadingMore ? (
               <>
                 <Loader2 size={14} className="animate-spin mr-1.5" />
-                Chargement…
+                {t("loading")}
               </>
             ) : (
-              "Charger plus"
+              t("loadMore")
             )}
           </Button>
         </div>

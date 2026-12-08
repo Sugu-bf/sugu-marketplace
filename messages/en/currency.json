@@ -1,0 +1,7 @@
+{
+  "indicative": "Indicative amount, paid in FCFA",
+  "switcher": {
+    "label": "Display currency",
+    "hint": "Prices are still paid in FCFA; the chosen currency only shows an indicative equivalent."
+  }
+}

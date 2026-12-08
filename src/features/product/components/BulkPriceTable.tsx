@@ -1,7 +1,8 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
 import { Star, Package } from "lucide-react";
 import type { BulkPriceTier } from "@/features/product";
+import { Price } from "@/features/currency/Price";
 
 interface BulkPriceTableProps {
   tiers: BulkPriceTier[];
@@ -14,21 +15,22 @@ interface BulkPriceTableProps {
  * Server Component — purely presentational.
  */
 function BulkPriceTable({ tiers, basePrice, className }: BulkPriceTableProps) {
+  const t = useTranslations("catalog.product.bulk");
   if (!tiers.length) return null;
 
   return (
     <div className={cn("rounded-xl border border-border/80 bg-white shadow-sm overflow-hidden", className)}>
       <div className="bg-gray-50/80 px-4 py-2.5 border-b border-border-light">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Package size={14} /> Remises sur volume
+          <Package size={14} /> {t("title")}
         </h3>
       </div>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-muted-foreground">
-            <th className="px-4 py-2 font-medium">Quantité</th>
-            <th className="px-4 py-2 font-medium">Prix unitaire</th>
-            <th className="px-4 py-2 font-medium text-right">Économie</th>
+            <th className="px-4 py-2 font-medium">{t("quantity")}</th>
+            <th className="px-4 py-2 font-medium">{t("unitPrice")}</th>
+            <th className="px-4 py-2 font-medium text-right">{t("savings")}</th>
           </tr>
         </thead>
         <tbody>
@@ -52,10 +54,12 @@ function BulkPriceTable({ tiers, basePrice, className }: BulkPriceTableProps) {
                 )}
               >
                 <td className="px-4 py-2.5 font-medium text-foreground">
-                  {tier.label}
+                  {tier.maxQty
+                    ? t("range", { min: tier.minQty, max: tier.maxQty })
+                    : t("from", { min: tier.minQty })}
                 </td>
                 <td className="px-4 py-2.5 font-semibold text-foreground">
-                  {formatPrice(tier.unitPrice)}
+                  <Price amountXof={tier.unitPrice} mode="browse" />
                 </td>
                 <td className="px-4 py-2.5 text-right">
                   {savingsPercent > 0 ? (
@@ -64,7 +68,7 @@ function BulkPriceTable({ tiers, basePrice, className }: BulkPriceTableProps) {
                       {isBestDeal && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
                           <Star size={8} className="fill-green-600 text-green-600" />
-                          Meilleur prix
+                          {t("bestPrice")}
                         </span>
                       )}
                     </span>

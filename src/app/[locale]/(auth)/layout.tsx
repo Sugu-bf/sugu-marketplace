@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 const LOGO_URL = "/icon.svg";
 
@@ -13,6 +14,7 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations("auth.layout");
   return (
     <div className="flex min-h-screen">
       {/* Left — Brand panel (desktop only) */}
@@ -35,11 +37,10 @@ export default function AuthLayout({
             />
           </div>
           <h2 className="text-3xl font-black tracking-tight text-center">
-            Bienvenue sur Feredia
+            {t("welcome")}
           </h2>
           <p className="mt-4 max-w-sm text-center text-white/70 text-sm leading-relaxed">
-            La plus grande plateforme de vente en ligne. Découvrez des milliers
-            de produits au meilleur prix.
+            {t("tagline")}
           </p>
         </div>
       </div>

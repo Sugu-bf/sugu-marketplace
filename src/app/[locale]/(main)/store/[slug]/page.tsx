@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { CacheTags, RevalidatePresets, ApiError } from "@/lib/api";
 import { Container, Breadcrumb } from "@/components/ui";
 import { fetchVendorPage } from "@/features/store/api/store.api";
@@ -18,9 +20,10 @@ import StoreAboutSection from "@/features/store/components/StoreAboutSection";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: Locale }>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: "catalog.stores.store" });
 
   try {
     const { data } = await fetchVendorPage(
@@ -35,17 +38,19 @@ export async function generateMetadata({
       title: data.vendor.name,
       description:
         data.vendor.description.slice(0, 160) ||
-        `Découvrez la boutique ${data.vendor.name} sur Feredia.`,
+        t("metaDescription", { name: data.vendor.name }),
       path: `/store/${slug}`,
+      locale,
     });
   } catch (error) {
     // Only a 404 of the API is a missing store; an outage goes to the error boundary.
     if (!(error instanceof ApiError && error.status === 404)) throw error;
     return createMetadata({
-      title: "Boutique introuvable",
-      description: "La boutique demandée n'existe pas sur Feredia.",
+      title: t("notFoundTitle"),
+      description: t("notFoundDescription"),
       path: `/store/${slug}`,
       noIndex: true,
+      locale,
     });
   }
 }
@@ -61,6 +66,7 @@ export default async function StorePage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
+  const tStores = await getTranslations("catalog.stores");
   const state = parseStoreSearchParams(sp);
 
   let data: VendorPageResponse;
@@ -99,7 +105,7 @@ export default async function StorePage({
       <Container className="py-3">
         <Breadcrumb
           items={[
-            { label: "Boutiques", href: "/stores" },
+            { label: tStores("breadcrumb"), href: "/stores" },
             { label: store.name },
           ]}
         />

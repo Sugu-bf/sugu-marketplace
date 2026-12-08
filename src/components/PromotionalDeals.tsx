@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import { calculateTimeLeft } from "@/components/ui/countdown-timer";
 import { useSecondClock } from "@/lib/hydration";
@@ -42,6 +43,8 @@ export default function PromotionalDeals({ deals }: PromotionalDealsProps) {
   // Counted down in the browser from the end date: computed on the server,
   // the remaining time was frozen in the cached page.
   const now = useSecondClock();
+  const t = useTranslations("common.countdown");
+  const tHome = useTranslations("home");
 
   return (
     <Container
@@ -74,7 +77,7 @@ export default function PromotionalDeals({ deals }: PromotionalDealsProps) {
                 <div className="absolute left-0 top-0 w-[40%] h-full">
                   <Image
                     src={deal.image}
-                    alt={deal.title}
+                    alt={deal.title || tHome("promotionalDeals.defaultTitle")}
                     fill
                     className="object-cover object-center"
                     sizes="300px"
@@ -85,7 +88,7 @@ export default function PromotionalDeals({ deals }: PromotionalDealsProps) {
                 <div className="absolute inset-0">
                   <Image
                     src={deal.image}
-                    alt={deal.title}
+                    alt={deal.title || tHome("promotionalDeals.defaultTitle")}
                     fill
                     className="object-cover object-center"
                     sizes="600px"
@@ -105,32 +108,32 @@ export default function PromotionalDeals({ deals }: PromotionalDealsProps) {
                     isLight ? "text-foreground" : "text-white"
                   }`}
                 >
-                  {deal.title}
+                  {deal.title || tHome("promotionalDeals.defaultTitle")}
                 </h3>
                 <p
                   className={`text-xs mb-3 ${
                     isLight ? "text-muted-foreground" : "text-white/80"
                   }`}
                 >
-                  {deal.subtitle}
+                  {deal.subtitle || tHome("promotionalDeals.defaultSubtitle")}
                 </p>
 
                 {/* Countdown */}
                 {deal.endsAt && (
-                  <div className="flex items-center gap-1.5 mb-3" aria-label="Compte à rebours">
-                    <CountdownBox value={c?.days ?? null} label="J" variant={deal.variant} />
+                  <div className="flex items-center gap-1.5 mb-3" aria-label={t("label")}>
+                    <CountdownBox value={c?.days ?? null} label={t("daysShort")} variant={deal.variant} />
                     <span className={`text-sm font-bold ${isLight ? "text-muted-foreground" : "text-white/60"}`}>:</span>
-                    <CountdownBox value={c?.hours ?? null} label="H" variant={deal.variant} />
+                    <CountdownBox value={c?.hours ?? null} label={t("hoursShort")} variant={deal.variant} />
                     <span className={`text-sm font-bold ${isLight ? "text-muted-foreground" : "text-white/60"}`}>:</span>
-                    <CountdownBox value={c?.minutes ?? null} label="M" variant={deal.variant} />
+                    <CountdownBox value={c?.minutes ?? null} label={t("minutesShort")} variant={deal.variant} />
                     <span className={`text-sm font-bold ${isLight ? "text-muted-foreground" : "text-white/60"}`}>:</span>
-                    <CountdownBox value={c?.seconds ?? null} label="S" variant={deal.variant} />
+                    <CountdownBox value={c?.seconds ?? null} label={t("secondsShort")} variant={deal.variant} />
                   </div>
                 )}
 
                 {/* Shop Now */}
                 <span className="group/btn inline-flex items-center gap-1.5 w-fit rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition-all duration-300 group-hover:bg-primary-dark group-hover:shadow-lg group-hover:shadow-primary/25">
-                  Acheter
+                  {tHome("promotionalDeals.shopNow")}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-300 group-hover/btn:translate-x-1"

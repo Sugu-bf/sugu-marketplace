@@ -1,6 +1,8 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { ShoppingCart } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/i18n/format";
 import { Container, ProductCard } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 import type { DailyDealCard } from "@/features/home";
@@ -11,6 +13,8 @@ interface OrderNowBannerProps {
 }
 
 export default function OrderNowBanner({ products, dealCard }: OrderNowBannerProps) {
+  const t = useTranslations("home");
+  const locale = useLocale();
 
   return (
     <Container
@@ -48,11 +52,11 @@ export default function OrderNowBanner({ products, dealCard }: OrderNowBannerPro
             <div className="relative z-10 p-7">
               {/* Category badge */}
               <span className="inline-block rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-foreground mb-4">
-                {dealCard.category}
+                {dealCard.category || t("orderNow.dealsOfTheDay")}
               </span>
 
               <h2 className="text-3xl font-extrabold text-white mb-2 leading-tight">
-                {dealCard.title}
+                {dealCard.title || t("orderNow.dealsOfTheDay")}
               </h2>
 
               <p className="text-sm text-white/90 mb-4">
@@ -60,11 +64,13 @@ export default function OrderNowBanner({ products, dealCard }: OrderNowBannerPro
               </p>
 
               <p className="text-sm text-white/70 italic mb-5">
-                {dealCard.expiry}
+                {dealCard.endsAt
+                  ? t("orderNow.expiresOn", { date: formatDate(dealCard.endsAt, { locale }, { day: "2-digit", month: "2-digit", year: "numeric" }) })
+                  : t("orderNow.limitedOffer")}
               </p>
 
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-foreground transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/10 group-hover:scale-105">
-                {dealCard.ctaLabel || "Explorer la boutique"}
+                {dealCard.ctaLabel || t("orderNow.exploreStore")}
                 <ShoppingCart size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" />
               </span>
             </div>
@@ -73,7 +79,7 @@ export default function OrderNowBanner({ products, dealCard }: OrderNowBannerPro
             <div className="absolute bottom-0 right-0 w-[55%] h-[60%]">
               <Image
                 src={dealCard.image}
-                alt={dealCard.title}
+                alt={dealCard.title || t("orderNow.dealsOfTheDay")}
                 fill
                 className="object-contain object-bottom-right"
                 sizes="250px"

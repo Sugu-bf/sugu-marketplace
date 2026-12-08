@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GroupBuyTier } from "../api/group-buy.schemas";
-import { formatCentimes } from "../lib/group-buy-format";
+import { centimesToXof } from "../lib/group-buy-format";
+import { Price } from "@/features/currency/Price";
 
 interface GroupBuyProgressProps {
   tiers: GroupBuyTier[];
@@ -16,6 +18,7 @@ interface GroupBuyProgressProps {
  * bar and the marks only.
  */
 export function GroupBuyProgress({ tiers, reservedQty, size = "md", className }: GroupBuyProgressProps) {
+  const t = useTranslations("groupBuy");
   const sorted = [...tiers].sort((a, b) => a.min_qty - b.min_qty);
   const top = Math.max(sorted.at(-1)?.min_qty ?? 1, reservedQty, 1);
   const fill = Math.min(100, (reservedQty / top) * 100);
@@ -29,11 +32,11 @@ export function GroupBuyProgress({ tiers, reservedQty, size = "md", className }:
         <div
           className={cn("relative w-full rounded-full bg-primary-50", size === "md" ? "h-3" : "h-2")}
           role="progressbar"
-          aria-label="Quantité réservée par le groupe"
+          aria-label={t("progress.ariaLabel")}
           aria-valuemin={0}
           aria-valuemax={top}
           aria-valuenow={reservedQty}
-          aria-valuetext={`${reservedQty} réservé${reservedQty > 1 ? "s" : ""} sur ${top} pour le meilleur prix`}
+          aria-valuetext={t("progress.valueText", { reserved: reservedQty, top })}
         >
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary-light to-primary transition-[width] duration-700 ease-out"
@@ -62,7 +65,7 @@ export function GroupBuyProgress({ tiers, reservedQty, size = "md", className }:
       {size === "md" && sorted.length > 0 && (
         <ol
           className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2"
-          aria-label="Paliers de prix"
+          aria-label={t("progress.tiersLabel")}
         >
           {sorted.map((tier) => {
             const reached = reservedQty >= tier.min_qty;
@@ -76,13 +79,13 @@ export function GroupBuyProgress({ tiers, reservedQty, size = "md", className }:
               >
                 <p className={cn("text-[11px] font-semibold", reached ? "text-primary-700" : "text-foreground/70")}>
                   {reached && <Check size={11} strokeWidth={3} className="mr-0.5 inline -mt-0.5" aria-hidden="true" />}
-                  Dès {tier.min_qty.toLocaleString("fr-FR")}
+                  {t("progress.tierFrom", { qty: tier.min_qty })}
                 </p>
                 <p className={cn("text-sm font-bold", reached ? "text-primary" : "text-foreground")}>
-                  {formatCentimes(tier.unit_price)}
+                  <Price amountXof={centimesToXof(tier.unit_price)} mode="browse" />
                 </p>
-                <p className="text-[11px] text-foreground/60">-{Math.round(tier.saving_percent)} %</p>
-                <span className="sr-only">{reached ? "palier atteint" : "palier à atteindre"}</span>
+                <p className="text-[11px] text-foreground/60">{t("saving", { percent: Math.round(tier.saving_percent) })}</p>
+                <span className="sr-only">{reached ? t("progress.reached") : t("progress.toReach")}</span>
               </li>
             );
           })}

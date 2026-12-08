@@ -28,12 +28,13 @@ import {
   DELIVERY_COUNTRIES,
   DEFAULT_COUNTRY_CODE,
 } from "@/lib/constants";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import {
-  ADDRESS_LIMIT_MESSAGE,
   MAX_ADDRESSES,
   addressSaveErrorMessage,
   normalizeAddressPhone,
+  type AddressFormMessage,
 } from "../models/address-form";
 
 // ─── Constants ───────────────────────────────────────────────
@@ -42,6 +43,17 @@ const LABEL_ICONS: Record<string, React.ReactNode> = {
   Domicile: <Home size={18} />,
   Bureau: <Briefcase size={18} />,
   Famille: <Users size={18} />,
+};
+
+/**
+ * The label of an address is stored as it was chosen (« Domicile »…): the
+ * known ones are shown in the language of the screen, any other as typed.
+ */
+const LABEL_KEYS: Record<string, "home" | "office" | "family" | "other"> = {
+  Domicile: "home",
+  Bureau: "office",
+  Famille: "family",
+  Autre: "other",
 };
 
 // ─── Props ───────────────────────────────────────────────────
@@ -55,14 +67,26 @@ interface AddressListClientProps {
  * Add, edit, delete addresses via modals, and set default.
  */
 function AddressListClient({ initialAddresses }: AddressListClientProps) {
+  const t = useTranslations("account.addresses");
+  const tc = useTranslations("account.common");
   const router = useRouter();
+  const labelText = (value: string) => {
+    const key = LABEL_KEYS[value];
+    return key ? t(`labels.${key}`) : value;
+  };
   const [addresses, setAddresses] = useState(initialAddresses);
 
   // ── Form modal state ──
   const [showForm, setShowForm] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formMessage, setFormMessage] = useState<AddressFormMessage | null>(null);
+  const setFormError = (message: AddressFormMessage | null) => setFormMessage(message);
+  const formError = formMessage
+    ? "text" in formMessage
+      ? formMessage.text
+      : t(`errors.${formMessage.key}`, { max: MAX_ADDRESSES })
+    : null;
 
   // ── Delete confirmation state ──
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -123,15 +147,15 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
 
     // Validation
     if (!editingAddress && addresses.length >= MAX_ADDRESSES)
-      return setFormError(ADDRESS_LIMIT_MESSAGE);
+      return setFormError({ key: "limit" });
     if (!fullName.trim())
-      return setFormError("Le nom complet est requis.");
+      return setFormError({ key: "fullNameRequired" });
     if (!phone.trim())
-      return setFormError("Le téléphone est requis.");
+      return setFormError({ key: "phoneRequired" });
     const checkedPhone = normalizeAddressPhone(phone, countryCode);
-    if (!checkedPhone.ok) return setFormError(checkedPhone.message);
-    if (!city.trim()) return setFormError("La ville est requise.");
-    if (!zone.trim()) return setFormError("Le quartier est requis.");
+    if (!checkedPhone.ok) return setFormError({ key: checkedPhone.messageKey });
+    if (!city.trim()) return setFormError({ key: "cityRequired" });
+    if (!zone.trim()) return setFormError({ key: "zoneRequired" });
 
     const data: AddressInput = {
       label,
@@ -219,14 +243,14 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-            Mes adresses
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {addresses.length} adresse{addresses.length > 1 ? "s" : ""} enregistrée{addresses.length > 1 ? "s" : ""}
+            {t("count", { count: addresses.length })}
           </p>
         </div>
         <Button variant="primary" size="md" onClick={openCreateForm}>
-          <Plus size={16} /> Ajouter une adresse
+          <Plus size={16} /> {t("add")}
         </Button>
       </div>
 
@@ -235,10 +259,10 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
         <div className="rounded-2xl border border-border/80 bg-white shadow-sm p-8 lg:p-12 text-center">
           <MapPin size={48} className="text-muted-foreground mx-auto mb-4" />
           <p className="text-base font-semibold text-foreground lg:text-lg">
-            Aucune adresse
+            {t("emptyTitle")}
           </p>
           <p className="text-sm text-muted-foreground mt-1">
-            Ajoutez votre première adresse de livraison.
+            {t("emptyText")}
           </p>
           <Button
             variant="primary"
@@ -246,7 +270,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
             className="mt-4"
             onClick={openCreateForm}
           >
-            <Plus size={16} /> Ajouter une adresse
+            <Plus size={16} /> {t("add")}
           </Button>
         </div>
       ) : (
@@ -263,11 +287,11 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-foreground">
-                      {addr.label}
+                      {labelText(addr.label)}
                     </p>
                     {addr.isDefault && (
                       <Badge variant="success" size="xs" pill>
-                        Par défaut
+                        {t("default")}
                       </Badge>
                     )}
                   </div>
@@ -280,7 +304,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
                       onClick={() => handleSetDefault(addr.id)}
                       disabled={settingDefaultId === addr.id}
                       className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary-50 hover:text-primary transition-colors disabled:opacity-50"
-                      title="Définir par défaut"
+                      title={t("setDefault")}
                     >
                       {settingDefaultId === addr.id ? (
                         <Loader2 size={14} className="animate-spin" />
@@ -292,14 +316,14 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
                   <button
                     onClick={() => openEditForm(addr)}
                     className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary-50 hover:text-primary transition-colors"
-                    title="Modifier"
+                    title={tc("edit")}
                   >
                     <Pencil size={14} />
                   </button>
                   <button
                     onClick={() => setDeletingId(addr.id)}
                     className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-error/10 hover:text-error transition-colors"
-                    title="Supprimer"
+                    title={tc("delete")}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -339,14 +363,14 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
       <Modal
         open={showForm}
         onClose={() => setShowForm(false)}
-        title={editingAddress ? "Modifier l'adresse" : "Nouvelle adresse"}
+        title={editingAddress ? t("editTitle") : t("newTitle")}
         size="lg"
       >
         <div className="space-y-4">
           {/* Label selector */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">
-              Type d&apos;adresse
+              {t("type")}
             </label>
             <div className="flex flex-wrap gap-2">
               {ADDRESS_LABELS.map((opt) => (
@@ -360,7 +384,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
                       : "bg-background text-foreground border-border hover:border-primary"
                   )}
                 >
-                  {opt}
+                  {labelText(opt)}
                 </button>
               ))}
             </div>
@@ -368,14 +392,14 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Nom complet"
+              label={t("fullName")}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Prénom Nom"
+              placeholder={t("fullNamePlaceholder")}
               disabled={saving}
             />
             <Input
-              label="Téléphone"
+              label={t("phone")}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+226 70 12 34 56"
@@ -386,41 +410,41 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Ville"
+              label={t("city")}
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="Ouagadougou"
               disabled={saving}
             />
             <Input
-              label="Quartier / Secteur"
+              label={t("zone")}
               value={zone}
               onChange={(e) => setZone(e.target.value)}
               placeholder="Tanghin, Secteur 15"
-              hint="Le repère principal utilisé par le livreur."
+              hint={t("zoneHint")}
               disabled={saving}
             />
           </div>
 
           <Input
-            label="Rue, porte ou repère (optionnel)"
+            label={t("street")}
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
-            placeholder="Rue 12.34, porte 567"
+            placeholder={t("streetPlaceholder")}
             disabled={saving}
           />
 
           <Input
-            label="Complément (optionnel)"
+            label={t("complement")}
             value={addressComplement}
             onChange={(e) => setAddressComplement(e.target.value)}
-            placeholder="Appartement, étage, bâtiment..."
+            placeholder={t("complementPlaceholder")}
             disabled={saving}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Province / État (optionnel)"
+              label={t("state")}
               value={state}
               onChange={(e) => setState(e.target.value)}
               placeholder="Kadiogo"
@@ -431,7 +455,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
                 htmlFor="address-country"
                 className="text-sm font-medium text-foreground"
               >
-                Pays
+                {t("country")}
               </label>
               <select
                 id="address-country"
@@ -446,7 +470,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
               >
                 {DELIVERY_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.name}
+                    {t(`countries.${c.code}`)}
                   </option>
                 ))}
               </select>
@@ -463,7 +487,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
               disabled={saving}
             />
             <span className="text-sm font-medium text-foreground">
-              Définir comme adresse par défaut
+              {t("makeDefault")}
             </span>
           </label>
 
@@ -480,7 +504,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
               onClick={() => setShowForm(false)}
               disabled={saving}
             >
-              Annuler
+              {tc("cancel")}
             </Button>
             <Button
               variant="primary"
@@ -491,12 +515,12 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
               {saving ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />{" "}
-                  Enregistrement...
+                  {tc("saving")}
                 </>
               ) : editingAddress ? (
-                "Mettre à jour"
+                t("update")
               ) : (
-                "Ajouter"
+                t("submit")
               )}
             </Button>
           </div>
@@ -507,13 +531,12 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
       <Modal
         open={!!deletingId}
         onClose={() => setDeletingId(null)}
-        title="Supprimer l'adresse"
+        title={t("deleteTitle")}
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Êtes-vous sûr de vouloir supprimer cette adresse ? Cette action est
-            irréversible.
+            {t("deleteConfirm")}
           </p>
           <div className="flex justify-end gap-3">
             <Button
@@ -522,7 +545,7 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
               onClick={() => setDeletingId(null)}
               disabled={deleting}
             >
-              Annuler
+              {tc("cancel")}
             </Button>
             <Button
               variant="primary"
@@ -533,11 +556,11 @@ function AddressListClient({ initialAddresses }: AddressListClientProps) {
             >
               {deleting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" /> Suppression...
+                  <Loader2 size={14} className="animate-spin" /> {tc("deleting")}
                 </>
               ) : (
                 <>
-                  <Trash2 size={14} /> Supprimer
+                  <Trash2 size={14} /> {tc("delete")}
                 </>
               )}
             </Button>

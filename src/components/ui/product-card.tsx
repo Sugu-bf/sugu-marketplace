@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { ShoppingCart, Loader2, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProductListItem } from "@/features/product";
-import { formatPrice } from "@/lib/constants";
 import { addToCart } from "@/features/product";
 import { useToast } from "@/features/toast/toast-store";
 import { emitCartChanged } from "@/features/cart/events/cart-events";
 import { FavoriteHeart } from "@/features/wishlist";
+import { useTranslations } from "next-intl";
+import { Price } from "@/features/currency/Price";
 
 interface ProductCardProps {
   product: ProductListItem;
@@ -25,6 +26,7 @@ interface ProductCardProps {
  * Quick-add button sends product_id to the cart API.
  */
 function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
+  const t = useTranslations("catalog.productCard");
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const href = product.slug ? `/product/${product.slug}` : "#";
   const toast = useToast();
@@ -42,7 +44,7 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
       if (addState !== "idle") return;
 
       if (product.isInStock === false) {
-        toast.error("Ce produit est en rupture de stock.");
+        toast.error(t("outOfStock"));
         return;
       }
 
@@ -56,8 +58,8 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
         });
 
         setAddState("done");
-        toast.success(`${product.name} ajouté au panier !`, {
-          action: { label: "Voir le panier", href: "/cart" },
+        toast.success(t("added", { name: product.name }), {
+          action: { label: t("viewCart"), href: "/cart" },
         });
 
         // Notify header cart badge to refresh with product preview data
@@ -78,11 +80,11 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
       } catch (err) {
         setAddState("idle");
         const message =
-          err instanceof Error ? err.message : "Erreur lors de l'ajout au panier.";
+          err instanceof Error ? err.message : t("addError");
         toast.error(message);
       }
     },
-    [addState, product, toast]
+    [addState, product, toast, t]
   );
 
   return (
@@ -106,7 +108,7 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
         {/* Sale badge (hover reveal) */}
         {showSaleBadge && hasDiscount && (
           <div className="absolute left-2 top-2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-white shadow-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-            PROMO
+            {t("promo")}
           </div>
         )}
         {/* Quick add button */}
@@ -117,7 +119,7 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
               ? "bg-green-500 text-white opacity-100 translate-y-0"
               : "bg-primary text-white opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0"
           )}
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={t("addLabel", { name: product.name })}
           onClick={handleQuickAdd}
           disabled={addState === "loading" || product.isInStock === false}
         >
@@ -141,18 +143,18 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
         )}
         <div className="flex items-center gap-2">
           <span className="text-base font-bold text-foreground">
-            {formatPrice(product.price)}
+            <Price amountXof={product.price} mode="browse" />
           </span>
           {hasDiscount && (
             <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice!)}
+              <Price amountXof={product.originalPrice!} mode="browse" single />
             </span>
           )}
         </div>
         {product.sold > 0 && (
           <div className="flex items-center gap-3 text-xs">
             <span className="text-muted-foreground">
-              {product.sold} vendu{product.sold > 1 ? "s" : ""}
+              {t("sold", { count: product.sold })}
             </span>
           </div>
         )}

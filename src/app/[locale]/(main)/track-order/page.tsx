@@ -5,21 +5,27 @@ import { queryTrackedOrder } from "@/features/order";
 import { TrackingLiveWrapper } from "@/features/order/components/TrackingLiveWrapper";
 import { Lock, Truck, ShieldCheck, AlertTriangle, Search } from "lucide-react";
 import { isApiError, type ApiErrorCode } from "@/lib/api";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/locales";
 
 // ─── SEO Metadata ────────────────────────────────────────────
 
-export const metadata = createMetadata({
-  title: "Suivre ma commande",
-  description:
-    "Suivez l'état de votre commande en temps réel sur Feredia. Livraison rapide et suivi détaillé.",
-  path: "/track-order",
-  noIndex: true,
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "orders.meta" });
+  return createMetadata({
+    title: t("title"),
+    description: t("description"),
+    path: "/track-order",
+    noIndex: true,
+    locale,
+  });
+}
 
 // ─── Error UI ────────────────────────────────────────────────
 
-function TrackingError({
+async function TrackingError({
   title,
   message,
   code,
@@ -28,12 +34,13 @@ function TrackingError({
   message: string;
   code?: ApiErrorCode | "MISSING_TOKEN";
 }) {
+  const t = await getTranslations("orders.trackPage");
   const showLoginLink = code === "UNAUTHORIZED" || code === "FORBIDDEN";
 
   return (
     <main className="pb-12">
       <Container className="pt-4 pb-2">
-        <Breadcrumb items={[{ label: "Suivi de commande" }]} />
+        <Breadcrumb items={[{ label: t("breadcrumb") }]} />
       </Container>
       <Container className="py-16">
         <div className="mx-auto max-w-md text-center">
@@ -52,21 +59,21 @@ function TrackingError({
                 href="/login"
                 className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"
               >
-                Se connecter
+                {t("signIn")}
               </Link>
             ) : (
               <Link
                 href="/"
                 className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"
               >
-                Retour à l&apos;accueil
+                {t("backHome")}
               </Link>
             )}
             <Link
               href="/account"
               className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
-              Mes commandes
+              {t("myOrders")}
             </Link>
           </div>
         </div>
@@ -86,14 +93,15 @@ export default async function TrackOrderPage({
 }: TrackOrderPageProps) {
   const params = await searchParams;
   const orderId = params.order || params.id;
+  const t = await getTranslations("orders.trackPage");
 
   // ─ Validate token presence ─────────────────────────────────
   if (!orderId || orderId.trim().length === 0) {
     return (
       <TrackingError
         code="MISSING_TOKEN"
-        title="Commande introuvable"
-        message="Aucun numéro de commande n'a été fourni. Vérifiez le lien ou consultez vos commandes."
+        title={t("errors.missingTitle")}
+        message={t("errors.missingMessage")}
       />
     );
   }
@@ -103,8 +111,8 @@ export default async function TrackOrderPage({
     return (
       <TrackingError
         code="MISSING_TOKEN"
-        title="Lien invalide"
-        message="Le lien de suivi semble invalide. Vérifiez que vous avez copié l'URL complète."
+        title={t("errors.invalidTitle")}
+        message={t("errors.invalidMessage")}
       />
     );
   }
@@ -112,7 +120,7 @@ export default async function TrackOrderPage({
   // ─ Fetch order data (SSR, no-store) ────────────────────────
   let order: Awaited<ReturnType<typeof queryTrackedOrder>>;
   try {
-    order = await queryTrackedOrder(orderId);
+    order = await queryTrackedOrder(orderId, { t: await getTranslations("orders.mapper") });
   } catch (error) {
     // ─ Handle specific API errors ──────────────────────────────
     if (isApiError(error)) {
@@ -120,8 +128,8 @@ export default async function TrackOrderPage({
         return (
           <TrackingError
             code="NOT_FOUND"
-            title="Commande introuvable"
-            message="Cette commande n'existe pas ou le lien a expiré."
+            title={t("errors.notFoundTitle")}
+            message={t("errors.notFoundMessage")}
           />
         );
       }
@@ -130,8 +138,8 @@ export default async function TrackOrderPage({
         return (
           <TrackingError
             code={error.code}
-            title="Accès refusé"
-            message="Vous devez vous connecter pour accéder à cette commande."
+            title={t("errors.deniedTitle")}
+            message={t("errors.deniedMessage")}
           />
         );
       }
@@ -140,8 +148,8 @@ export default async function TrackOrderPage({
         return (
           <TrackingError
             code="RATE_LIMITED"
-            title="Trop de requêtes"
-            message="Veuillez patienter quelques instants avant de réessayer."
+            title={t("errors.rateLimitedTitle")}
+            message={t("errors.rateLimitedMessage")}
           />
         );
       }
@@ -150,8 +158,8 @@ export default async function TrackOrderPage({
     // ─ Generic error fallback ──────────────────────────────────
     return (
       <TrackingError
-        title="Erreur de chargement"
-        message="Impossible de charger les informations de suivi. Veuillez réessayer."
+        title={t("errors.loadTitle")}
+        message={t("errors.loadMessage")}
       />
     );
   }
@@ -160,7 +168,7 @@ export default async function TrackOrderPage({
     <main className="pb-12">
       {/* Breadcrumb */}
       <Container className="pt-4 pb-2">
-        <Breadcrumb items={[{ label: "Suivi de commande" }]} />
+        <Breadcrumb items={[{ label: t("breadcrumb") }]} />
       </Container>
 
       {/* Live tracking content */}
@@ -173,17 +181,17 @@ export default async function TrackOrderPage({
         <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
           <AssuranceBadge
             icon={<Lock size={16} />}
-            label="Paiement sécurisé"
+            label={t("trustSecurePayment")}
             className="border-none bg-transparent"
           />
           <AssuranceBadge
             icon={<Truck size={16} />}
-            label="Suivi en temps réel"
+            label={t("trustRealtime")}
             className="border-none bg-transparent"
           />
           <AssuranceBadge
             icon={<ShieldCheck size={16} />}
-            label="Fraîcheur garantie"
+            label={t("trustFreshness")}
             className="border-none bg-transparent"
           />
         </div>

@@ -227,9 +227,10 @@ export async function fetchProductLists(limit = 6): Promise<ProductListsResult> 
   } catch (error) {
     console.error("[Home] Failed to fetch product lists:", (error as Error).message);
     return {
-      featured: { title: "Produits Vedettes", items: [] },
-      topSelling: { title: "Meilleures Ventes", items: [] },
-      onSale: { title: "En Promotion", items: [] },
+      // Titles are not shown (the page has its own, translated).
+      featured: { title: "", items: [] },
+      topSelling: { title: "", items: [] },
+      onSale: { title: "", items: [] },
       dealOfWeek: null,
     };
   }
@@ -318,7 +319,7 @@ export async function addToCart(params: AddToCartParams): Promise<AddToCartResul
     console.error("[Cart] Add to cart failed:", (error as Error).message);
     return {
       success: false,
-      message: (error as Error).message || "Erreur lors de l'ajout au panier.",
+      message: (error as Error).message || undefined,
     };
   }
 }
@@ -340,7 +341,7 @@ export async function subscribeNewsletter(email: string): Promise<{ success: boo
     console.error("[Newsletter] Subscribe failed:", (error as Error).message);
     return {
       success: false,
-      message: (error as Error).message || "Erreur lors de l'abonnement.",
+      message: (error as Error).message || undefined,
     };
   }
 }

@@ -1,6 +1,7 @@
 import { api, publicUrl, v1Url } from "@/lib/api";
 import { OrderTrackingResponseSchema } from "../models/order";
 import { mapApiToTrackedOrder } from "../mappers/order-mapper";
+import type { OrderMapperText } from "../mappers/order-mapper";
 import type { TrackedOrder, OrderTrackingApiData } from "../models/order";
 import { DeliveryCodeResponseSchema, mapDeliveryCodeEntry } from "../models/delivery-code";
 import type { DeliveryCodeEntry } from "../models/delivery-code";
@@ -13,10 +14,12 @@ import type { DeliveryCodeEntry } from "../models/delivery-code";
  * Cache: no-store (sensitive, real-time data)
  *
  * @param orderId — Order ULID from URL ?order=...
+ * @param text — labels and dates in the page language (French when absent)
  * @throws ApiError on network/validation/server errors
  */
 export async function queryTrackedOrder(
-  orderId: string
+  orderId: string,
+  text?: OrderMapperText
 ): Promise<TrackedOrder> {
   const url = v1Url(`orders/${encodeURIComponent(orderId)}/status`);
 
@@ -27,7 +30,7 @@ export async function queryTrackedOrder(
     timeout: 8_000,
   });
 
-  return mapApiToTrackedOrder(data.data.order);
+  return mapApiToTrackedOrder(data.data.order, text);
 }
 
 /**

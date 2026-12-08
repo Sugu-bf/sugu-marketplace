@@ -1,1 +1,160 @@
-{}
+{
+  "meta": {
+    "title": "Feredia — La plus grande marketplace africaine arrive",
+    "description": "Quelque chose d'immense arrive. Découvrez des produits authentiques, une livraison rapide. Inscrivez-vous sur la liste VIP pour le lancement !"
+  },
+  "genericError": "Une erreur est survenue.",
+  "shareText": "Je viens de rejoindre la liste d'attente VIP de Feredia, la prochaine grande marketplace en Afrique ! rejoignez l'aventure ici : {url}",
+  "milestones": {
+    "partners": "Partenaires",
+    "beta": "Beta",
+    "launch": "Lancement",
+    "goLive": "Go Live"
+  },
+  "nav": {
+    "notifyMe": "Me notifier"
+  },
+  "hero": {
+    "subtitle": "La plus grande marketplace africaine",
+    "headline": "Quelque chose d''<highlight>immense</highlight> arrive."
+  },
+  "progress": {
+    "label": "Progression vers le lancement"
+  },
+  "stats": {
+    "onList": "Sur la liste",
+    "countries": "Pays",
+    "sellers": "Vendeurs",
+    "launch": "Lancement"
+  },
+  "waitlist": {
+    "successTitle": "Merci pour votre inscription !",
+    "successText": "Vous êtes officiellement sur la liste VIP. Nous avons hâte de vous dévoiler Feredia très bientôt.",
+    "shareWhatsapp": "Partager sur WhatsApp",
+    "title": "Rejoignez la liste d'attente VIP",
+    "namePlaceholder": "Nom complet *",
+    "emailPlaceholder": "Adresse e-mail",
+    "phonePlaceholder": "Numéro de téléphone *",
+    "missingQuestion": "Qu'est-ce qui vous manque le plus lors de vos achats en ligne ?",
+    "missing": {
+      "authentic": "Trouver des produits authentiques",
+      "quality": "Avoir confiance en la qualité des produits",
+      "delivery": "Une livraison rapide et fiable",
+      "price": "Des prix abordables et transparents",
+      "support": "Un service client disponible et réactif",
+      "payment": "Pouvoir payer facilement (Mobile Money, carte, etc.)"
+    },
+    "expectationsQuestion": "Quelles sont vos attentes concernant Feredia ?",
+    "expectationsPlaceholder": "Partagez vos attentes ici...",
+    "submit": "Me notifier en premier"
+  },
+  "social": {
+    "join": "Rejoignez la liste d'attente"
+  },
+  "usp": {
+    "title": "Pourquoi choisir Feredia ?",
+    "subtitle": "L'excellence du e-commerce enfin disponible chez vous.",
+    "authentic": {
+      "title": "100% Authentique",
+      "text": "Chaque vendeur est vérifié manuellement pour garantir des produits originaux."
+    },
+    "payment": {
+      "title": "Paiement Sécurisé",
+      "text": "Payez en toute confiance via Mobile Money ou à la livraison."
+    },
+    "interface": {
+      "title": "Interface Intuitive",
+      "text": "Une expérience d'achat fluide, pensée pour les réseaux mobiles africains."
+    }
+  },
+  "peek": {
+    "badge": "Avant-première",
+    "title": "Une expérience shopping révolutionnaire.",
+    "text": "Feredia n'est pas juste un site de plus. C'est votre nouveau compagnon shopping quotidien, intelligent, rapide et élégant.",
+    "categories": "Mode, Électronique, Déco et plus",
+    "vipOffers": "Offres exclusives réservées aux membres VIP",
+    "imageAlt": "Aperçu de la marketplace Feredia sur mobile"
+  },
+  "cards": {
+    "sellers": {
+      "title": "Vendeurs d'exception",
+      "text": "Une sélection rigoureuse des meilleurs commerçants et artisans pour une qualité garantie."
+    },
+    "selection": {
+      "title": "Une sélection riche et variée",
+      "text": "Le meilleur de la mode, de la beauté, de l'électronique et bien plus, à portée de main."
+    },
+    "delivery": {
+      "title": "Livraison fiable et sécurisée",
+      "text": "Une logistique locale optimisée pour vous servir avec soin et rapidité dans toutes nos zones couvertes."
+    }
+  },
+  "footer": {
+    "logoAlt": "Feredia Logo",
+    "buy": "Acheter sur Feredia",
+    "privacy": "Confidentialité",
+    "contact": "Contact",
+    "sell": "Vendre sur Feredia",
+    "beContacted": "Être contacté",
+    "copyright": "© {year} Feredia Tous droits réservés"
+  },
+  "whatsappChannel": "Canal VIP",
+  "seller": {
+    "close": "Fermer",
+    "title": "Portail B2B : Grossistes",
+    "imageAlt": "Vendeur sur Feredia",
+    "successTitle": "Demande envoyée !",
+    "successText": "Merci de votre intérêt. Notre équipe d'intégration va vous contacter très prochainement sur WhatsApp.",
+    "fullName": "Nom complet",
+    "storeName": "Nom de la boutique / Entreprise",
+    "profile": {
+      "placeholder": "Profil d'entreprise (Obligatoire)",
+      "manufacturer": "Fabricant / Usine locale",
+      "importer": "Grand Importateur direct",
+      "wholesaler": "Grossiste principal",
+      "reseller": "Revendeur indépendant"
+    },
+    "channel": {
+      "placeholder": "Comment vendez-vous actuellement ?",
+      "store": "Boutique physique",
+      "social": "WhatsApp / Réseaux sociaux",
+      "market": "Marché hebdomadaire",
+      "platform": "Autre plateforme en ligne",
+      "none": "Je ne vends pas encore en ligne"
+    },
+    "volume": {
+      "placeholder": "Capacité Logistique / Volume",
+      "pallet": "Palette / Petit entrepôt",
+      "truck": "Stock massif / Semi-remorque",
+      "container": "Importation par Conteneurs entiers"
+    },
+    "country": {
+      "placeholder": "Pays",
+      "BF": "Burkina Faso",
+      "CI": "Côte d'Ivoire",
+      "SN": "Sénégal",
+      "ML": "Mali",
+      "TG": "Togo",
+      "BJ": "Bénin",
+      "NE": "Niger",
+      "GW": "Guinée-Bissau"
+    },
+    "gps": {
+      "searching": "Recherche en cours...",
+      "unknown": "Inconnue",
+      "error": "Erreur GPS",
+      "denied": "GPS Refusé",
+      "found": "Localisation trouvée ✓",
+      "use": "Utiliser mon GPS (Automatique)"
+    },
+    "city": "Ville",
+    "neighborhood": "Quartier",
+    "phone": "Téléphone (WhatsApp)",
+    "email": "E-mail (facultatif)",
+    "description": "Décrivez votre activité en quelques mots (facultatif)",
+    "hasPhotos": "J'ai déjà des photos de mes produits",
+    "hasRccm": "Je possède un Registre de Commerce (RCCM) et un NIF valides",
+    "footerNote": "Vous serez contacté pour une qualification de compte.",
+    "submit": "Demander mon accès B2B"
+  }
+}

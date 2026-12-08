@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { AuthMethodTabs } from "./AuthMethodTabs";
 import { CountryCodeSelector } from "./CountryCodeSelector";
 import type { AuthMethod, CountryCode } from "../models/auth";
@@ -25,6 +26,8 @@ function LoginForm({
   onSubmit,
   className,
 }: LoginFormProps) {
+  const t = useTranslations("auth.loginForm");
+  const tc = useTranslations("auth.common");
   const [method, setMethod] = useState<AuthMethod>("phone");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -43,17 +46,17 @@ function LoginForm({
 
     if (method === "email") {
       if (!email.trim()) {
-        setError("Entrer votre email");
+        setError(t("emailRequired"));
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setError("Entrer un email valide");
+        setError(t("emailInvalid"));
         return;
       }
       onSubmit?.(method, email);
     } else {
       if (!phone.trim()) {
-        setError("Entrer votre numero de telephone");
+        setError(t("phoneRequired"));
         return;
       }
       onSubmit?.(method, `${selectedCountry.dialCode} ${phone}`);
@@ -85,7 +88,7 @@ function LoginForm({
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
             >
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-              Email address
+              {t("emailLabel")}
             </label>
             <input
               id="login-email"
@@ -95,7 +98,7 @@ function LoginForm({
                 setEmail(e.target.value);
                 if (error) setError("");
               }}
-              placeholder="your@email.com"
+              placeholder={t("emailPlaceholder")}
               autoComplete="email"
               aria-invalid={!!error && method === "email"}
               aria-describedby={error && method === "email" ? "login-error" : undefined}
@@ -121,7 +124,7 @@ function LoginForm({
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
             >
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-              Phone number
+              {tc("phoneLabel")}
             </label>
             <div
               className={cn(
@@ -165,7 +168,7 @@ function LoginForm({
         type="submit"
         className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primary-dark active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <span>Continue</span>
+        <span>{tc("continue")}</span>
         <ArrowRight className="h-4 w-4" />
       </button>
     </form>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { testTranslator } from "@/test/intl";
 import {
-  STATUS_LABELS,
   closingTierAt,
   clockOffsetFrom,
   formatCentimes,
@@ -9,24 +9,27 @@ import {
   isBulkReservation,
   nextStepLabel,
   shareLinkOf,
+  statusKey,
+  type GroupBuyT,
 } from "../lib/group-buy-format";
 import { CONFIRM_RULES, groupDetail } from "./fixtures";
 
 const digits = (text: string) => text.replace(/\D/g, "");
+const t = testTranslator("groupBuy") as unknown as GroupBuyT;
 
 describe("group buy formats", () => {
   it("shows centimes as whole francs", () => {
-    expect(digits(formatCentimes(590_000))).toBe("5900");
-    expect(digits(formatCentimes(590_049))).toBe("5900");
+    expect(digits(formatCentimes(590_000, "fr"))).toBe("5900");
+    expect(digits(formatCentimes(590_049, "fr"))).toBe("5900");
   });
 
   it("counts down in a way that never reads as a time of day", () => {
-    expect(formatRemaining(2 * 86_400_000 + 4 * 3_600_000)).toBe("2 j 04 h");
-    expect(formatRemaining(23 * 3_600_000 + 5 * 60_000 + 9_000)).toBe("23 h 05 min");
-    expect(formatRemaining(12 * 60_000 + 9_000)).toBe("12 min 09 s");
-    expect(formatRemaining(45_000)).toBe("45 s");
-    expect(formatRemaining(0)).toBeNull();
-    expect(formatRemaining(-5)).toBeNull();
+    expect(formatRemaining(2 * 86_400_000 + 4 * 3_600_000, t)).toBe("2 j 04 h");
+    expect(formatRemaining(23 * 3_600_000 + 5 * 60_000 + 9_000, t)).toBe("23 h 05 min");
+    expect(formatRemaining(12 * 60_000 + 9_000, t)).toBe("12 min 09 s");
+    expect(formatRemaining(45_000, t)).toBe("45 s");
+    expect(formatRemaining(0, t)).toBeNull();
+    expect(formatRemaining(-5, t)).toBeNull();
   });
 
   it("measures the device clock against the server's", () => {
@@ -37,19 +40,19 @@ describe("group buy formats", () => {
   });
 
   it("says what the group misses for its next tier", () => {
-    expect(nextStepLabel(groupDetail())).toMatch(/^Plus que 1 pour passer à 5\s?900/);
-    expect(nextStepLabel(groupDetail({ next_tier: null, current_tier_min_qty: 5 }))).toBe("Meilleur prix atteint");
-    expect(nextStepLabel(groupDetail({ status: "locked", current_unit_price: 540_000 }))).toMatch(/^Prix final/);
+    expect(nextStepLabel(groupDetail(), t, "fr")).toMatch(/^Plus que 1 pour passer à 5\s?900/);
+    expect(nextStepLabel(groupDetail({ next_tier: null, current_tier_min_qty: 5 }), t, "fr")).toBe("Meilleur prix atteint");
+    expect(nextStepLabel(groupDetail({ status: "locked", current_unit_price: 540_000 }), t, "fr")).toMatch(/^Prix final/);
   });
 
   it("names the confirmation and says the price is not final yet", () => {
-    expect(STATUS_LABELS.confirming).toBe("Confirmation du prix");
-    expect(nextStepLabel(groupDetail({ status: "confirming", current_unit_price: 590_000 }))).toMatch(/^Prix provisoire/);
+    expect(t(statusKey("confirming"))).toBe("Confirmation du prix");
+    expect(nextStepLabel(groupDetail({ status: "confirming", current_unit_price: 590_000 }), t, "fr")).toMatch(/^Prix provisoire/);
   });
 
   it("tells a deadline as a time of day, today or tomorrow", () => {
     const now = Date.parse("2026-11-06T12:00:00Z");
-    const options = { now, timeZone: "UTC" };
+    const options = { t, locale: "fr", now, timeZone: "UTC" };
     expect(formatDeadline("2026-11-06T18:30:00Z", options)).toBe("18:30");
     expect(formatDeadline("2026-11-07T08:05:00Z", options)).toBe("demain à 08:05");
     expect(formatDeadline("2026-11-12T08:05:00Z", options)).toBe("12/11 à 08:05");

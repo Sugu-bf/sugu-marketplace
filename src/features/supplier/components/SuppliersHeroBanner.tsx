@@ -1,4 +1,5 @@
 import { Building2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 
 /**
@@ -6,6 +7,7 @@ import { Container } from "@/components/ui";
  * No count: the vendors API gives none.
  */
 export default function SuppliersHeroBanner() {
+  const t = useTranslations("catalog.suppliers.hero");
   return (
     <Container as="section" className="pb-2">
       <div className="rounded-2xl border border-border-light bg-white p-5 sm:p-8 shadow-sm">
@@ -15,10 +17,10 @@ export default function SuppliersHeroBanner() {
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-              Nos fournisseurs
+              {t("title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              Grossistes et fabricants vérifiés pour vos achats en gros sur Feredia.
+              {t("text")}
             </p>
           </div>
         </div>

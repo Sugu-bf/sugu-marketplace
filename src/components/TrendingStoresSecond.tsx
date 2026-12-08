@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { ShoppingCart, Camera, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
-import { formatPrice } from "@/lib/constants";
 import { addToCart } from "@/features/home";
 import type { ProductColumnItem, WeeklyDeal } from "@/features/home";
 import { emitCartChanged } from "@/features/cart/events/cart-events";
+import { Price } from "@/features/currency/Price";
 
 interface TrendingStoresSecondProps {
   produitsVedettes: ProductColumnItem[];
@@ -54,9 +54,9 @@ function ProductRow({ product, index }: { product: ProductColumnItem; index: num
           {product.name}
         </p>
         <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-sm font-bold text-foreground">{formatPrice(product.price)}</span>
+          <span className="text-sm font-bold text-foreground"><Price amountXof={product.price} mode="browse" /></span>
           {product.originalPrice && (
-            <span className="text-xs text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
+            <span className="text-xs text-muted-foreground line-through"><Price amountXof={product.originalPrice} mode="browse" single /></span>
           )}
         </div>
       </div>
@@ -106,8 +106,9 @@ export default function TrendingStoresSecond({
   enPromotion,
   weeklyDeal,
 }: TrendingStoresSecondProps) {
+  const t = useTranslations("home.weekly");
   const [isAddingToCart, setIsAddingToCart] = useState(false);
-  const [cartFeedback, setCartFeedback] = useState<string | null>(null);
+  const [cartFeedback, setCartFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const router = useRouter();
 
   const hasWeeklyImage = weeklyDeal?.image && !weeklyDeal.image.includes("fallback-product");
@@ -119,7 +120,7 @@ export default function TrendingStoresSecond({
       return;
     }
     if (weeklyDeal.isInStock === false) {
-      setCartFeedback("Rupture de stock");
+      setCartFeedback({ ok: false, text: t("outOfStock") });
       return;
     }
     setIsAddingToCart(true);
@@ -132,13 +133,13 @@ export default function TrendingStoresSecond({
       });
 
       if (result.success) {
-        setCartFeedback("✓ Ajouté au panier");
+        setCartFeedback({ ok: true, text: t("added") });
         emitCartChanged({ action: "add" });
       } else {
-        setCartFeedback(result.message || "Erreur");
+        setCartFeedback({ ok: false, text: result.message || t("error") });
       }
     } catch {
-      setCartFeedback("Erreur lors de l'ajout");
+      setCartFeedback({ ok: false, text: t("addError") });
     } finally {
       setIsAddingToCart(false);
       // Clear feedback after 3s
@@ -153,9 +154,9 @@ export default function TrendingStoresSecond({
       style={{ animation: "fadeSlideUp 0.5s ease-out 200ms both" }}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <ProductColumn title="Produits Vedettes" products={produitsVedettes} delay={150} />
-        <ProductColumn title="Meilleures Ventes" products={meilleuresVentes} delay={250} />
-        <ProductColumn title="En Promotion" products={enPromotion} delay={350} />
+        <ProductColumn title={t("featured")} products={produitsVedettes} delay={150} />
+        <ProductColumn title={t("bestSellers")} products={meilleuresVentes} delay={250} />
+        <ProductColumn title={t("onSale")} products={enPromotion} delay={350} />
 
         {/* Column 4 – Offres de la semaine (only when the API has one) */}
         {weeklyDeal && (
@@ -164,10 +165,10 @@ export default function TrendingStoresSecond({
             style={{ animation: "fadeSlideUp 0.5s ease-out 450ms both" }}
           >
             <h3 className="text-lg font-bold text-foreground italic mb-1">
-              Offres de la semaine
+              {t("title")}
             </h3>
             <p className="text-xs text-muted-foreground mb-5">
-              Ne manquez pas cette opportunité spéciale
+              {t("subtitle")}
             </p>
 
             {/* Featured product image */}
@@ -193,9 +194,9 @@ export default function TrendingStoresSecond({
 
               {/* Price */}
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-lg font-bold text-primary">{formatPrice(weeklyDeal.price)}</span>
+                <span className="text-lg font-bold text-primary"><Price amountXof={weeklyDeal.price} mode="browse" /></span>
                 {weeklyDeal.originalPrice && (
-                  <span className="text-sm text-muted-foreground line-through">{formatPrice(weeklyDeal.originalPrice)}</span>
+                  <span className="text-sm text-muted-foreground line-through"><Price amountXof={weeklyDeal.originalPrice} mode="browse" single /></span>
                 )}
               </div>
             </Link>
@@ -204,12 +205,12 @@ export default function TrendingStoresSecond({
             {cartFeedback && (
               <p
                 className={`text-xs font-medium mb-2 ${
-                  cartFeedback.startsWith("✓")
+                  cartFeedback.ok
                     ? "text-green-600"
                     : "text-error"
                 }`}
               >
-                {cartFeedback}
+                {cartFeedback.text}
               </p>
             )}
 
@@ -222,11 +223,11 @@ export default function TrendingStoresSecond({
               {isAddingToCart ? (
                 <>
                   <Loader2 size={15} className="animate-spin" />
-                  Ajout en cours...
+                  {t("adding")}
                 </>
               ) : (
                 <>
-                  Ajouter au panier
+                  {t("addToCart")}
                   <ShoppingCart size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
                 </>
               )}

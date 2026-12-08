@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import type { Message, ProductCardMetadata } from "@/lib/messaging/types";
+import { formatDate } from "@/i18n/format";
 import { ReadReceipt } from "./ReadReceipt";
 import { ProductCardBubble } from "./ProductCardBubble";
 import { SystemEventBubble } from "./SystemEventBubble";
@@ -16,11 +18,9 @@ interface MessageBubbleProps {
   avatarUrl?: string | null;
 }
 
-function formatTime(dateStr: string | null | undefined): string {
+function formatTime(dateStr: string | null | undefined, locale: string): string {
   if (!dateStr) return "";
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString("fr-FR", {
+  return formatDate(dateStr, { locale }, {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -35,6 +35,8 @@ export function MessageBubble({
   avatarUrl,
 }: MessageBubbleProps) {
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const t = useTranslations("messaging.messageBubble");
+  const locale = useLocale();
 
   // System events — centered, no bubble
   if (message.message_type === "system_event") {
@@ -143,7 +145,7 @@ export function MessageBubble({
                         key={att.id}
                         type="button"
                         onClick={() => setLightboxUrl(att.relayUrl)}
-                        aria-label={`Agrandir ${safeFilename(att.name)}`}
+                        aria-label={t("enlarge", { name: safeFilename(att.name) })}
                         className="block rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
                       >
                         <img
@@ -187,14 +189,14 @@ export function MessageBubble({
             {contactsMasked && (
               <span
                 className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"
-                title="Un numéro, un e-mail ou un lien externe n'a pas été transmis."
+                title={t("maskedTitle")}
               >
                 <ShieldCheck size={10} />
-                Coordonnées masquées ·
+                {t("masked")} ·
               </span>
             )}
             <span className="text-[10px] text-muted-foreground">
-              {formatTime(message.created_at)}
+              {formatTime(message.created_at, locale)}
             </span>
           </div>
         </div>
@@ -205,7 +207,7 @@ export function MessageBubble({
             {avatarUrl ? (
               <img
                 src={safeSrc(avatarUrl)}
-                alt="Vous"
+                alt={t("you")}
                 className="w-8 h-8 rounded-full object-cover"
               />
             ) : (
@@ -227,13 +229,13 @@ export function MessageBubble({
             type="button"
             className="absolute top-4 right-4 text-white/80 hover:text-white p-2"
             onClick={() => setLightboxUrl(null)}
-            aria-label="Fermer"
+            aria-label={t("close")}
           >
             <X size={24} />
           </button>
           <img
             src={safeSrc(lightboxUrl)}
-            alt="Image agrandie"
+            alt={t("enlargedImage")}
             className="max-w-full max-h-[90vh] object-contain rounded-lg"
           />
         </div>

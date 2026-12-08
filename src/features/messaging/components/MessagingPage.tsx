@@ -19,6 +19,7 @@ import { ChatRoom } from "./ChatRoom";
 import { ContactPanel } from "./ContactPanel";
 import { useIsDesktop } from "../use-is-desktop";
 import { MessageSquare } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface MessagingPageProps {
   user: AuthUser;
@@ -34,6 +35,7 @@ interface MessagingPageProps {
  * and reads the list and the open conversation again while they cannot come.
  */
 export function MessagingPage({ user }: MessagingPageProps) {
+  const t = useTranslations("messaging.page");
   const queryClient = useQueryClient();
 
   const activeConversationId = useMessagingStore((s) => s.activeConversationId);
@@ -159,7 +161,7 @@ export function MessagingPage({ user }: MessagingPageProps) {
                     <MessageSquare size={28} className="text-muted-foreground" />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Sélectionnez une conversation pour commencer
+                    {t("selectConversation")}
                   </p>
                 </div>
               </div>

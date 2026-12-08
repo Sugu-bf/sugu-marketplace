@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface PaginationProps {
@@ -20,6 +21,7 @@ function Pagination({
   onPageChange,
   className,
 }: PaginationProps) {
+  const t = useTranslations("common.pagination");
   if (totalPages <= 1) return null;
 
   const getVisiblePages = (): (number | "ellipsis")[] => {
@@ -48,14 +50,14 @@ function Pagination({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("label")}
       className={cn("flex items-center justify-center gap-1.5", className)}
     >
       {/* Previous */}
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        aria-label="Page précédente"
+        aria-label={t("previous")}
         className={cn(
           "flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all duration-200",
           "hover:border-primary/40 hover:bg-primary-50 hover:text-primary",
@@ -79,7 +81,7 @@ function Pagination({
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            aria-label={`Page ${page}`}
+            aria-label={t("page", { page })}
             aria-current={currentPage === page ? "page" : undefined}
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-all duration-200",
@@ -97,7 +99,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        aria-label="Page suivante"
+        aria-label={t("next")}
         className={cn(
           "flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all duration-200",
           "hover:border-primary/40 hover:bg-primary-50 hover:text-primary",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { OtpInput } from "@/components/ui";
 import type { AuthMethod } from "../models/auth";
 
@@ -25,10 +26,10 @@ function VerificationForm({
   onResend,
   className,
 }: VerificationFormProps) {
-  const [code, setCode] = useState("");
+  const t = useTranslations("auth.verification");
+  const [, setCode] = useState("");
 
-  const title =
-    method === "email" ? "Check your email" : "Enter verification code";
+  const title = method === "email" ? t("titleEmail") : t("titlePhone");
 
   return (
     <div className={className}>
@@ -40,7 +41,7 @@ function VerificationForm({
       {/* Subtitle */}
       <div className="mt-3 rounded-xl border border-border bg-muted/50 px-4 py-3">
         <p className="text-sm text-muted-foreground">
-          We sent a 6-digit code to
+          {t("sentTo")}
         </p>
         <p className="mt-0.5 text-sm font-semibold text-foreground">
           {destination}
@@ -58,13 +59,13 @@ function VerificationForm({
 
       {/* Resend link */}
       <p className="mt-6 text-sm text-muted-foreground">
-        Haven&apos;t received your code?{" "}
+        {t("notReceived")}{" "}
         <button
           type="button"
           onClick={onResend}
           className="font-semibold text-primary transition-colors hover:text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          Request a New Code
+          {t("requestNew")}
         </button>
       </p>
     </div>

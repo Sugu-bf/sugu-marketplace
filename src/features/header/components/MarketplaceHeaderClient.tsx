@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   Search,
   User,
@@ -19,7 +19,6 @@ import {
   Loader2,
   MessageSquare,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { HeaderCategory } from "../api/header.schemas";
 import SearchBar from "./SearchBar";
@@ -33,24 +32,36 @@ import {
   clearRecentSearches,
 } from "../state/recentSearches.cookie";
 import { getAuthUser, logout, type AuthUser } from "@/lib/api/auth";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
 import { reconcileLocale } from "@/features/i18n/locale-preference";
+import { CurrencySwitcher } from "@/features/currency/CurrencySwitcher";
+import { reconcileCurrency } from "@/features/currency/currency-preference";
+import { Price } from "@/features/currency/Price";
 import { usePathname as useLocalizedPathname, useRouter as useLocalizedRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { resetClientSession } from "@/lib/session/reset-client-session";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { hasAuthSession } from "@/features/auth/services/auth-service";
 import { useSearchSuggestions } from "../hooks/useSearchSuggestions";
-import { formatPrice } from "@/lib/constants";
 import { GroupBuyNavLink } from "@/features/group-buy/components/GroupBuyNavLink";
 
 // ─── Nav Links ───────────────────────────────────────────────
 
+/** Labels are keys of nav.header.links (translated at render). */
 const NAV_LINKS = [
-  { label: "Produits", href: "/search" },
-  { label: "Fournisseurs", href: "/fournisseurs" },
-  { label: "Actualités", href: "/blog" },
+  { label: "products", href: "/search" },
+  { label: "suppliers", href: "/fournisseurs" },
+  { label: "news", href: "/blog" },
+] as const;
+
+const ACCOUNT_LINKS = [
+  { label: "account", href: "/account", Icon: User },
+  { label: "orders", href: "/account/orders", Icon: Package },
+  { label: "messages", href: "/messages", Icon: MessageSquare },
+  { label: "addresses", href: "/account/addresses", Icon: MapPin },
+  { label: "coupons", href: "/account/coupons", Icon: Ticket },
+  { label: "trackOrder", href: "/account/orders", Icon: Truck },
 ] as const;
 
 // ─── Props ───────────────────────────────────────────────────
@@ -82,6 +93,8 @@ export default function MarketplaceHeaderClient({
   categories,
   popularSearches,
 }: MarketplaceHeaderClientProps) {
+  const t = useTranslations("nav.header");
+  const tSearch = useTranslations("nav.search");
   const router = useRouter();
 
   // ── State ──
@@ -123,6 +136,8 @@ export default function MarketplaceHeaderClient({
       // Reconnexion : la langue du compte s'applique (ou celle choisie
       // juste avant de se connecter est enregistrée sur le compte).
       if (user) {
+        // La devise suit la même règle, indépendamment de la langue.
+        await reconcileCurrency(user);
         const { locale, pathname, router } = localeRef.current;
         const target = await reconcileLocale(user, locale);
         if (target) {
@@ -252,12 +267,12 @@ export default function MarketplaceHeaderClient({
           <Link
             href="/"
             className="flex items-center gap-2 group flex-shrink-0"
-            aria-label="Feredia — Accueil"
+            aria-label={t("homeLabel")}
           >
             <div className="relative h-10 w-10 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-110 bg-white p-0.5">
               <Image
                 src="/icon.svg"
-                alt="Logo Feredia"
+                alt={t("logoAlt")}
                 fill
                 className="object-contain"
                 priority
@@ -280,7 +295,7 @@ export default function MarketplaceHeaderClient({
           {/* Nav Links (Desktop) */}
           <nav
             className="hidden lg:flex items-center gap-5 flex-shrink-0"
-            aria-label="Navigation principale"
+            aria-label={t("mainNav")}
           >
             <GroupBuyNavLink variant="header" />
             {NAV_LINKS.map((link) => (
@@ -289,7 +304,7 @@ export default function MarketplaceHeaderClient({
                 href={link.href}
                 className="text-sm font-medium text-white/85 transition-all duration-200 hover:text-white whitespace-nowrap"
               >
-                {link.label}
+                {t(`links.${link.label}`)}
               </Link>
             ))}
           </nav>
@@ -297,11 +312,12 @@ export default function MarketplaceHeaderClient({
           {/* Right Icons */}
           <div className="flex items-center gap-1 flex-shrink-0">
             <LanguageSwitcher className="mr-1 text-white [&_button]:text-white/75 [&_button[aria-pressed=true]]:text-white [&_svg]:text-white/75" />
+            <CurrencySwitcher className="mr-1 hidden px-1 text-white focus-within:ring-white sm:inline-flex [&_svg]:text-white/75" />
             {/* Mobile search trigger */}
             <button
               className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
               onClick={openMobileSearch}
-              aria-label="Ouvrir la recherche"
+              aria-label={t("openSearch")}
             >
               <Search size={20} />
             </button>
@@ -320,7 +336,7 @@ export default function MarketplaceHeaderClient({
               <Link
                 href={authUser ? "/account" : "/login"}
                 className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
-                aria-label={authUser ? "Mon compte" : "Se connecter"}
+                aria-label={authUser ? t("account.links.account") : t("account.signIn")}
                 id="header-user-trigger"
               >
                 <User size={20} />
@@ -341,14 +357,7 @@ export default function MarketplaceHeaderClient({
                           {authUser.email}
                         </p>
                       </div>
-                      {[
-                        { label: "Mon compte", href: "/account", Icon: User },
-                        { label: "Mes commandes", href: "/account/orders", Icon: Package },
-                        { label: "Messages", href: "/messages", Icon: MessageSquare },
-                        { label: "Mes adresses", href: "/account/addresses", Icon: MapPin },
-                        { label: "Mes coupons", href: "/account/coupons", Icon: Ticket },
-                        { label: "Suivre ma commande", href: "/account/orders", Icon: Truck },
-                      ].map((item) => (
+                      {ACCOUNT_LINKS.map((item) => (
                         <Link
                           key={item.label}
                           href={item.href}
@@ -359,7 +368,7 @@ export default function MarketplaceHeaderClient({
                             size={16}
                             className="text-muted-foreground"
                           />
-                          {item.label}
+                          {t(`account.links.${item.label}`)}
                         </Link>
                       ))}
                       <div className="px-4 pt-2 pb-1 border-t border-border mt-1">
@@ -369,7 +378,7 @@ export default function MarketplaceHeaderClient({
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-100 py-2.5 text-sm font-semibold text-foreground/80 transition-all duration-200 hover:bg-gray-200 active:scale-95"
                         >
                           <LogOut size={16} />
-                          Déconnexion
+                          {t("account.logout")}
                         </button>
                       </div>
                     </>
@@ -377,19 +386,12 @@ export default function MarketplaceHeaderClient({
                     <>
                       {/* Guest header */}
                       <div className="px-4 py-3 border-b border-border">
-                        <p className="text-sm font-bold text-foreground">Mon Compte</p>
+                        <p className="text-sm font-bold text-foreground">{t("account.guestTitle")}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          Gérez votre profil
+                          {t("account.guestSubtitle")}
                         </p>
                       </div>
-                      {[
-                        { label: "Mon compte", href: "/account", Icon: User },
-                        { label: "Mes commandes", href: "/account/orders", Icon: Package },
-                        { label: "Messages", href: "/messages", Icon: MessageSquare },
-                        { label: "Mes adresses", href: "/account/addresses", Icon: MapPin },
-                        { label: "Mes coupons", href: "/account/coupons", Icon: Ticket },
-                        { label: "Suivre ma commande", href: "/account/orders", Icon: Truck },
-                      ].map((item) => (
+                      {ACCOUNT_LINKS.map((item) => (
                         <Link
                           key={item.label}
                           href={item.href}
@@ -400,7 +402,7 @@ export default function MarketplaceHeaderClient({
                             size={16}
                             className="text-muted-foreground"
                           />
-                          {item.label}
+                          {t(`account.links.${item.label}`)}
                         </Link>
                       ))}
                       <div className="px-4 pt-2 pb-1 border-t border-border mt-1">
@@ -409,7 +411,7 @@ export default function MarketplaceHeaderClient({
                           className="block w-full rounded-xl bg-primary py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-primary-dark active:scale-95"
                           onClick={() => setUserOpen(false)}
                         >
-                          Se connecter
+                          {t("account.signIn")}
                         </Link>
                       </div>
                     </>
@@ -428,7 +430,7 @@ export default function MarketplaceHeaderClient({
             <button
               className="ml-1 flex lg:hidden items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
             >
@@ -445,10 +447,13 @@ export default function MarketplaceHeaderClient({
         inert={!mobileMenuOpen}
         className={cn(
           "overflow-hidden transition-all duration-300 bg-white md:hidden",
-          mobileMenuOpen ? "max-h-60 px-4 pb-3" : "max-h-0"
+          mobileMenuOpen ? "max-h-72 px-4 pb-3" : "max-h-0"
         )}
       >
-        <nav className="flex flex-col gap-1 pt-2" aria-label="Navigation mobile">
+        <div className="flex items-center gap-3 px-3 pt-3 sm:hidden">
+          <CurrencySwitcher variant="full" className="text-foreground/80" />
+        </div>
+        <nav className="flex flex-col gap-1 pt-2" aria-label={t("mobileNav")}>
           <GroupBuyNavLink variant="menu" onNavigate={() => setMobileMenuOpen(false)} />
           {NAV_LINKS.map((link) => (
             <Link
@@ -457,7 +462,7 @@ export default function MarketplaceHeaderClient({
               className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-primary-50 hover:text-primary transition-colors duration-200"
               onClick={() => setMobileMenuOpen(false)}
             >
-              {link.label}
+              {t(`links.${link.label}`)}
             </Link>
           ))}
         </nav>
@@ -469,7 +474,7 @@ export default function MarketplaceHeaderClient({
           ref={mobileSearchRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Rechercher sur Feredia"
+          aria-label={tSearch("dialogLabel")}
           className="fixed inset-0 z-[100] flex flex-col bg-white md:hidden"
         >
           {/* Dark top bar */}
@@ -477,7 +482,7 @@ export default function MarketplaceHeaderClient({
             <button
               onClick={closeMobileSearch}
               className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:text-white transition-colors"
-              aria-label="Fermer la recherche"
+              aria-label={tSearch("close")}
             >
               <X size={22} />
             </button>
@@ -492,7 +497,7 @@ export default function MarketplaceHeaderClient({
                 type="text"
                 value={mobileSearchQuery}
                 onChange={(e) => setMobileSearchQuery(e.target.value)}
-                placeholder="Rechercher par nom de produit"
+                placeholder={tSearch("placeholder")}
                 className="w-full rounded-full bg-gray-800 pl-9 pr-4 py-2 text-sm text-white outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-white/20 transition-all duration-200"
                 autoComplete="off"
               />
@@ -508,7 +513,7 @@ export default function MarketplaceHeaderClient({
                 {mobileSuggestionsLoading && mobileSuggestions.length === 0 && (
                   <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
                     <Loader2 size={16} className="animate-spin text-primary" />
-                    <span>Recherche en cours…</span>
+                    <span>{tSearch("loading")}</span>
                   </div>
                 )}
 
@@ -516,7 +521,7 @@ export default function MarketplaceHeaderClient({
                 {mobileSuggestions.length > 0 && (
                   <div>
                     <h4 className="mb-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Produits suggérés
+                      {tSearch("suggestedProducts")}
                     </h4>
                     <ul className="space-y-1">
                       {mobileSuggestions.map((product) => (
@@ -545,7 +550,7 @@ export default function MarketplaceHeaderClient({
                                 </p>
                               )}
                               <p className="text-xs font-semibold text-primary mt-0.5">
-                                {formatPrice(product.price)}
+                                <Price amountXof={product.price} mode="browse" />
                               </p>
                             </div>
                             <ArrowRight
@@ -563,7 +568,7 @@ export default function MarketplaceHeaderClient({
                       className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary-50 active:scale-[0.98]"
                     >
                       <Search size={14} />
-                      Voir tous les résultats
+                      {tSearch("seeAllResults")}
                     </button>
                   </div>
                 )}
@@ -573,13 +578,13 @@ export default function MarketplaceHeaderClient({
                   <div className="flex flex-col items-center gap-2 py-8 text-center">
                     <Search size={24} className="text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">
-                      Aucun produit trouvé
+                      {tSearch("noProducts")}
                     </p>
                     <button
                       onClick={() => handleMobileSearchSelect(mobileSearchQuery.trim())}
                       className="mt-1 text-sm font-medium text-primary underline underline-offset-2"
                     >
-                      Lancer la recherche complète
+                      {tSearch("fullSearch")}
                     </button>
                   </div>
                 )}
@@ -592,13 +597,13 @@ export default function MarketplaceHeaderClient({
                   <div className="mb-6">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-sm font-semibold text-foreground">
-                        Recherches récentes
+                        {tSearch("recent")}
                       </h4>
                       <button
                         onClick={handleMobileClearRecent}
                         className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150"
-                        title="Tout effacer"
-                        aria-label="Effacer toutes les recherches récentes"
+                        title={tSearch("clearAll")}
+                        aria-label={tSearch("clearRecent")}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -621,7 +626,7 @@ export default function MarketplaceHeaderClient({
                               handleMobileRemoveRecent(term);
                             }}
                             className="text-muted-foreground hover:text-primary transition-colors duration-150 outline-none"
-                            aria-label={`Supprimer ${term}`}
+                            aria-label={tSearch("remove", { term })}
                           >
                             <X size={14} strokeWidth={2.5} />
                           </button>
@@ -636,7 +641,7 @@ export default function MarketplaceHeaderClient({
                   <div>
                     <div className="flex items-center gap-1.5 mb-3">
                       <h4 className="text-sm font-semibold text-foreground">
-                        Recherches populaires
+                        {tSearch("popular")}
                       </h4>
                       <Sparkles size={14} className="text-accent" />
                     </div>

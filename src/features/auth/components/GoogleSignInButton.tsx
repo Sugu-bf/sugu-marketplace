@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import {
@@ -110,6 +111,9 @@ function loadGsiScript(): Promise<void> {
  */
 function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButtonProps) {
   const searchParams = useSearchParams();
+  const t = useTranslations("auth.google");
+  const tErrors = useTranslations("auth.errors");
+  const locale = useLocale();
   // Open-redirect defence (safeRelativePath bloque `//evil.com`, `/\evil`, …)
   const safeRedirect = safeRelativePath(searchParams.get("redirect"));
 
@@ -124,6 +128,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID_WEB;
 
@@ -131,11 +136,11 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
   const handleCredential = useCallback(
     async (response: GoogleCredentialResponse) => {
       if (!response.credential) {
-        setError("Aucune réponse de Google.");
+        setError(t("noResponse"));
         return;
       }
       if (!nonceHashRef.current) {
-        setError("Session de sécurité expirée. Veuillez réessayer.");
+        setError(t("nonceExpired"));
         return;
       }
 
@@ -160,7 +165,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
         // Nécessaire : le Header fait checkAuth() uniquement au mount.
         window.location.href = safeRedirect;
       } catch (err) {
-        const msg = getAuthErrorMessage(err);
+        const msg = getAuthErrorMessage(err, tErrors);
         setError(msg);
         onError?.(msg);
         // NB : on NE régénère PAS le nonce_hash ici. Google reste initialisé
@@ -174,7 +179,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
         setLoading(false);
       }
     },
-    [safeRedirect, onSuccess, onError]
+    [safeRedirect, onSuccess, onError, t, tErrors]
   );
 
   // ── Init Google GIS ─────────────────────────────────────────
@@ -217,7 +222,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
             text: "continue_with",
             shape: "rectangular",
             width: buttonRef.current.offsetWidth || 320,
-            locale: "fr",
+            locale,
           });
         }
 
@@ -225,7 +230,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
       } catch (e) {
         if (!cancelled) {
           console.error("[GoogleSignInButton] Init failed:", e);
-          setError("Impossible de charger Google Sign-In.");
+          setLoadFailed(true);
         }
       }
     }
@@ -239,7 +244,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
         window.google?.accounts?.id?.cancel();
       } catch { /* ignore */ }
     };
-  }, [clientId, handleCredential]);
+  }, [clientId, handleCredential, locale]);
 
   // Si pas de Client ID configuré — ne rien afficher
   if (!clientId) return null;
@@ -251,26 +256,26 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
         ref={buttonRef}
         className={loading ? "opacity-50 pointer-events-none" : ""}
         style={{ minHeight: "44px" }}
-        aria-label="Continuer avec Google"
+        aria-label={t("ariaLabel")}
       />
 
       {/* Loading overlay */}
       {loading && (
         <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Connexion avec Google...</span>
+          <span>{t("signingIn")}</span>
         </div>
       )}
 
       {/* Error (sans détails techniques) */}
-      {error && !loading && (
+      {(error || loadFailed) && !loading && (
         <p className="mt-2 text-center text-xs text-error" role="alert">
-          {error}
+          {error || t("loadFailed")}
         </p>
       )}
 
       {/* Fallback visuel pendant le chargement du script */}
-      {!ready && !error && (
+      {!ready && !error && !loadFailed && (
         <div className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-border bg-background animate-pulse">
           <Image
             src="/icons/google.svg"
@@ -279,7 +284,7 @@ function GoogleSignInButton({ onSuccess, onError, className }: GoogleSignInButto
             height={20}
             className="h-5 w-5 opacity-50"
           />
-          <span className="text-sm text-muted-foreground">Chargement Google...</span>
+          <span className="text-sm text-muted-foreground">{t("loading")}</span>
         </div>
       )}
     </div>

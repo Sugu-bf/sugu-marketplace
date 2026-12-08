@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback, useRef, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { Search, ChevronDown, LayoutGrid, List, PackageSearch, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProductCard } from "@/components/ui";
@@ -14,11 +15,11 @@ import { mapVendorProductToListItem } from "../api/store.mappers";
 // ─── Sort Options ────────────────────────────────────────────
 
 const SORT_OPTIONS = [
-  { value: "popular", label: "Populaires" },
-  { value: "newest", label: "Nouveautés" },
-  { value: "price_asc", label: "Prix croissant" },
-  { value: "price_desc", label: "Prix décroissant" },
-  { value: "top_rated", label: "Meilleures notes" },
+  { value: "popular", label: "popular" },
+  { value: "newest", label: "newest" },
+  { value: "price_asc", label: "priceAsc" },
+  { value: "price_desc", label: "priceDesc" },
+  { value: "top_rated", label: "topRated" },
 ] as const;
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
@@ -50,6 +51,7 @@ export default function StorePageClient({
   initialSearch,
   initialView,
 }: StorePageClientProps) {
+  const t = useTranslations("catalog.stores.page");
   const router = useRouter();
   const [, startTransition] = useTransition();
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -172,13 +174,13 @@ export default function StorePageClient({
         tabIndex={-1}
         rel="nofollow"
       >
-        Catalogue complet de la boutique {store.name}
+        {t("honeypot", { name: store.name })}
       </a>
 
       {/* ─── Header Row: count + sort + view + search ────────── */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-bold text-foreground">
-          {displayTotal.toLocaleString("fr-FR")} produits
+          {t("productCount", { count: displayTotal })}
         </h2>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -190,9 +192,9 @@ export default function StorePageClient({
               aria-expanded={showSortDropdown}
               aria-haspopup="listbox"
             >
-              Trier:{" "}
+              {t("sortLabel")}{" "}
               <span className="text-primary">
-                {SORT_OPTIONS.find((o) => o.value === sortValue)?.label}
+                {t(`sort.${SORT_OPTIONS.find((o) => o.value === sortValue)?.label ?? "popular"}`)}
               </span>
               <ChevronDown
                 size={14}
@@ -220,7 +222,7 @@ export default function StorePageClient({
                           : "text-foreground hover:bg-muted",
                       )}
                     >
-                      {option.label}
+                      {t(`sort.${option.label}`)}
                     </button>
                   ))}
                 </div>
@@ -238,7 +240,7 @@ export default function StorePageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
-              aria-label="Vue grille"
+              aria-label={t("gridView")}
             >
               <LayoutGrid size={16} />
             </button>
@@ -250,7 +252,7 @@ export default function StorePageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
-              aria-label="Vue liste"
+              aria-label={t("listView")}
             >
               <List size={16} />
             </button>
@@ -271,7 +273,7 @@ export default function StorePageClient({
                 : "border border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-primary",
             )}
           >
-            Tous
+            {t("all")}
           </button>
           {store.categories.map((cat) => (
             <button
@@ -298,7 +300,7 @@ export default function StorePageClient({
           />
           <input
             type="text"
-            placeholder="Rechercher dans la boutique..."
+            placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full rounded-full border border-border bg-white py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all duration-200 focus:border-primary/40 focus:ring-2 focus:ring-primary/10"
@@ -342,10 +344,10 @@ export default function StorePageClient({
                 {isLoadingMore ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    Chargement…
+                    {t("loading")}
                   </>
                 ) : (
-                  "Charger plus de produits"
+                  t("loadMore")
                 )}
               </button>
             </div>
@@ -361,18 +363,19 @@ export default function StorePageClient({
 // ─── Empty State ─────────────────────────────────────────────
 
 function EmptyStoreState({ storeName }: { storeName: string }) {
+  const t = useTranslations("catalog.stores.page");
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-primary-50">
         <PackageSearch size={40} className="text-primary" />
       </div>
       <h3 className="mb-2 text-lg font-bold text-foreground">
-        Aucun produit trouvé
+        {t("emptyTitle")}
       </h3>
       <p className="max-w-md text-sm text-muted-foreground">
-        Aucun produit ne correspond à vos critères dans la boutique &quot;
-        <span className="font-medium text-foreground">{storeName}</span>
-        &quot;. Essayez de modifier vos filtres.
+        {t.rich("emptyText", {
+          store: () => <span className="font-medium text-foreground">{storeName}</span>,
+        })}
       </p>
     </div>
   );

@@ -1,1 +1,333 @@
-{}
+{
+  "breadcrumb": {
+    "account": "Mon compte"
+  },
+  "fallbackUserName": "Utilisateur",
+  "meta": {
+    "account": { "title": "Mon Compte", "description": "Gérez votre compte, vos commandes et vos préférences sur Feredia." },
+    "addresses": { "title": "Mes Adresses", "description": "Gérez vos adresses de livraison sur Feredia." },
+    "notifications": { "title": "Notifications", "description": "Consultez vos notifications sur Feredia." },
+    "settings": { "title": "Paramètres du compte", "description": "Gérez les paramètres de votre compte Feredia." },
+    "referral": { "title": "Parrainer un ami", "description": "Le parrainage arrive bientôt sur Feredia." },
+    "groupBuys": { "title": "Mes achats groupés", "description": "Vos groupes en cours, vos commandes au prix de groupe et ce que vous avez économisé." },
+    "coupons": { "title": "Mes Coupons", "description": "Consultez vos codes promo sur Feredia." },
+    "payments": { "title": "Mes Paiements", "description": "Gérez vos méthodes de paiement sur Feredia." },
+    "orders": { "title": "Mes Commandes", "description": "Consultez l'historique de vos commandes sur Feredia." },
+    "wishlist": { "title": "Liste de souhaits", "description": "Retrouvez tous vos produits favoris sur Feredia." }
+  },
+  "overview": {
+    "title": "Détails du compte",
+    "subtitle": "Gérez vos informations personnelles",
+    "trust": {
+      "secureData": "Données sécurisées",
+      "protectedAccount": "Compte protégé",
+      "help": "Aide : {email}"
+    }
+  },
+  "sidebar": {
+    "menuLabel": "Menu du compte",
+    "verified": "Vérifié",
+    "logout": "Se déconnecter",
+    "nav": {
+      "details": "Détails du compte",
+      "orders": "Mes commandes",
+      "groupBuys": "Mes achats groupés",
+      "cart": "Mon panier",
+      "addresses": "Mes adresses",
+      "notifications": "Notifications",
+      "messages": "Messages",
+      "referral": "Parrainer un ami",
+      "settings": "Paramètres du compte",
+      "help": "Centre d'aide"
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer",
+    "verified": "Vérifié",
+    "receiveCode": "Recevoir le code",
+    "deleting": "Suppression...",
+    "show": "Afficher",
+    "hide": "Masquer"
+  },
+  "personalInfo": {
+    "title": "Informations personnelles",
+    "fullName": "Nom complet",
+    "email": "Email",
+    "phone": "Téléphone",
+    "changePhone": "Changer de numéro",
+    "addPhone": "Ajouter un numéro",
+    "memberSince": "Membre depuis",
+    "editTitle": "Modifier le profil",
+    "fullNamePlaceholder": "Votre nom complet",
+    "emailHint": "L'email ne peut pas être modifié ici",
+    "errors": {
+      "nameRequired": "Le nom est requis.",
+      "updateFailed": "Erreur lors de la mise à jour du profil."
+    }
+  },
+  "phoneChange": {
+    "title": "Changer de numéro",
+    "intro": "Votre numéro sert à vous connecter. Nous envoyons un code par SMS au nouveau numéro : il ne change qu'une fois ce code confirmé.",
+    "newNumber": "Nouveau numéro",
+    "hint": "Format international (ex: +22670000000)",
+    "codeSentTo": "Code envoyé au <strong>{phone}</strong>",
+    "sending": "Envoi...",
+    "errors": {
+      "invalidFormat": "Entrez le numéro au format international (ex: +22670000000).",
+      "sendFailed": "Le code n'a pas pu être envoyé.",
+      "changeFailed": "Le numéro n'a pas pu être changé."
+    }
+  },
+  "security": {
+    "title": "Sécurité",
+    "password": "Mot de passe",
+    "lastChanged": "Dernière modification {when}",
+    "passwordAge": {
+      "never": "Jamais modifié",
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "days": "Il y a {count} jours",
+      "months": "Il y a {count} mois",
+      "years": "{count, plural, one {Il y a # an} other {Il y a # ans}}"
+    },
+    "noPassword": "Aucun : vous vous connectez avec un code SMS ou avec Google.",
+    "twoFactor": "Authentification à deux facteurs",
+    "enabled": "Activée",
+    "disabled": "Non activée",
+    "comingSoon": "Disponible prochainement",
+    "disable": "Désactiver",
+    "enable": "Activer",
+    "changeTitle": "Changer le mot de passe",
+    "changed": "Mot de passe modifié avec succès !",
+    "currentPassword": "Mot de passe actuel",
+    "currentPasswordPlaceholder": "Votre mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordPlaceholder": "Au moins 8 caractères",
+    "newPasswordHint": "Minimum 8 caractères",
+    "confirmPassword": "Confirmer le mot de passe",
+    "confirmPasswordPlaceholder": "Confirmez le nouveau mot de passe",
+    "mismatchInline": "Les mots de passe ne correspondent pas",
+    "changing": "Changement...",
+    "submit": "Changer le mot de passe",
+    "errors": {
+      "currentRequired": "Le mot de passe actuel est requis.",
+      "tooShort": "Le mot de passe doit contenir au moins {min} caractères.",
+      "needsLetter": "Le mot de passe doit contenir au moins une lettre.",
+      "needsDigit": "Le mot de passe doit contenir au moins un chiffre.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "changeFailed": "Erreur lors du changement de mot de passe."
+    }
+  },
+  "preferences": {
+    "title": "Préférences",
+    "saving": "Enregistrement...",
+    "newsletter": "Recevoir les newsletters",
+    "newsletterDescription": "Offres exclusives et nouveautés",
+    "push": "Notifications push",
+    "pushDescription": "Mises à jour de commandes et promos",
+    "sms": "Notifications SMS",
+    "smsDescription": "Recevoir des SMS pour les commandes",
+    "language": "Langue",
+    "currency": "Devise"
+  },
+  "dataPrivacy": {
+    "title": "Données et confidentialité",
+    "export": "Télécharger mes données",
+    "exportDescription": "Exportez une copie de vos données personnelles",
+    "exporting": "Export...",
+    "exported": "Téléchargé",
+    "exportButton": "Exporter",
+    "exportFileName": "sugu-mes-donnees-{date}.json",
+    "delete": "Supprimer mon compte",
+    "deleteDescription": "Cette action est irréversible",
+    "warningTitle": "Attention — Action irréversible",
+    "warningBody": "La suppression de votre compte entraînera la perte définitive de toutes vos données : commandes, adresses, préférences et historique. Vous ne pourrez plus récupérer ces informations.",
+    "passwordPrompt": "Pour confirmer la suppression, veuillez entrer votre mot de passe :",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "Votre mot de passe actuel",
+    "codePrompt": "Entrez le code envoyé à <strong>{destination}</strong> pour supprimer définitivement votre compte :",
+    "noPassword": "Votre compte n'a pas de mot de passe : pour confirmer, nous vous envoyons un code.",
+    "yourEmail": "votre adresse e-mail",
+    "yourNumber": "votre numéro",
+    "deleteForever": "Supprimer définitivement",
+    "errors": {
+      "passwordRequired": "Veuillez entrer votre mot de passe pour confirmer.",
+      "deleteFailed": "Erreur lors de la suppression du compte.",
+      "codeFailed": "Le code n'a pas pu être envoyé."
+    }
+  },
+  "settings": {
+    "breadcrumb": "Paramètres",
+    "title": "Paramètres du compte",
+    "subtitle": "Gérez la sécurité et les préférences de votre compte"
+  },
+  "addresses": {
+    "breadcrumb": "Mes adresses",
+    "title": "Mes adresses",
+    "count": "{count, plural, one {# adresse enregistrée} other {# adresses enregistrées}}",
+    "add": "Ajouter une adresse",
+    "emptyTitle": "Aucune adresse",
+    "emptyText": "Ajoutez votre première adresse de livraison.",
+    "default": "Par défaut",
+    "setDefault": "Définir par défaut",
+    "editTitle": "Modifier l'adresse",
+    "newTitle": "Nouvelle adresse",
+    "type": "Type d'adresse",
+    "labels": {
+      "home": "Domicile",
+      "office": "Bureau",
+      "family": "Famille",
+      "other": "Autre"
+    },
+    "fullName": "Nom complet",
+    "fullNamePlaceholder": "Prénom Nom",
+    "phone": "Téléphone",
+    "city": "Ville",
+    "zone": "Quartier / Secteur",
+    "zoneHint": "Le repère principal utilisé par le livreur.",
+    "street": "Rue, porte ou repère (optionnel)",
+    "streetPlaceholder": "Rue 12.34, porte 567",
+    "complement": "Complément (optionnel)",
+    "complementPlaceholder": "Appartement, étage, bâtiment...",
+    "state": "Province / État (optionnel)",
+    "country": "Pays",
+    "countries": {
+      "BF": "Burkina Faso",
+      "BJ": "Bénin",
+      "CI": "Côte d'Ivoire",
+      "GW": "Guinée-Bissau",
+      "ML": "Mali",
+      "NE": "Niger",
+      "SN": "Sénégal",
+      "TG": "Togo"
+    },
+    "makeDefault": "Définir comme adresse par défaut",
+    "update": "Mettre à jour",
+    "submit": "Ajouter",
+    "deleteTitle": "Supprimer l'adresse",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette adresse ? Cette action est irréversible.",
+    "errors": {
+      "limit": "Vous avez atteint le nombre maximum de {max} adresses. Supprimez-en une pour en ajouter une nouvelle.",
+      "fullNameRequired": "Le nom complet est requis.",
+      "phoneRequired": "Le téléphone est requis.",
+      "cityRequired": "La ville est requise.",
+      "zoneRequired": "Le quartier est requis.",
+      "phoneBurkina": "Numéro invalide : 8 chiffres pour le Burkina Faso, par exemple 70 12 34 56 ou +226 70 12 34 56.",
+      "phoneInternational": "Saisissez le numéro au format international, par exemple +225 07 12 34 56 78.",
+      "network": "Erreur réseau. Vérifiez votre connexion et réessayez.",
+      "saveFailed": "L'adresse n'a pas pu être enregistrée. Réessayez dans un instant."
+    }
+  },
+  "notifications": {
+    "breadcrumb": "Notifications",
+    "title": "Notifications",
+    "unread": "{count, plural, one {# non lue} other {# non lues}}",
+    "subtitle": "Suivez l'état de vos commandes et alertes en temps réel.",
+    "wait": "Patientez...",
+    "markAllRead": "Tout marquer comme lu",
+    "tabAll": "Toutes ({count})",
+    "tabUnread": "Non lues ({count})",
+    "emptyUnreadTitle": "Aucune notification non lue",
+    "emptyTitle": "Aucune notification",
+    "emptyUnreadText": "Vous avez consulté toutes vos alertes. Beau travail !",
+    "emptyText": "Vous recevrez ici les mises à jour en temps réel sur vos commandes.",
+    "loadMoreFailed": "Les notifications suivantes n'ont pas pu être chargées. Réessayez.",
+    "loading": "Chargement…",
+    "loadMore": "Charger plus",
+    "time": {
+      "weeks": "Il y a {count} sem.",
+      "months": "Il y a {count} mois",
+      "days": "Il y a {count} j",
+      "hours": "Il y a {count} h",
+      "minutes": "Il y a {count} min",
+      "justNow": "À l'instant",
+      "yesterday": "Hier"
+    }
+  },
+  "referral": {
+    "title": "Parrainer un ami",
+    "badge": "Bientôt disponible",
+    "headline": "Le parrainage arrive bientôt",
+    "text": "Vous pourrez bientôt inviter vos proches à rejoindre Feredia. Nous vous préviendrons dès que le programme sera ouvert, avec ses conditions."
+  },
+  "groupBuys": {
+    "title": "Mes achats groupés",
+    "subtitle": "Suivez vos groupes et commandez votre part dès que le prix est bloqué."
+  },
+  "coupons": {
+    "title": "Mes coupons",
+    "headline": "Utilisez vos coupons lors du checkout",
+    "text": "Vous pouvez appliquer vos codes promo directement dans votre panier lors de la commande. Les coupons disponibles seront automatiquement suggérés.",
+    "cta": "Voir mon panier"
+  },
+  "payments": {
+    "title": "Mes paiements",
+    "headline": "Paiements sécurisés à chaque commande",
+    "text": "Nous acceptons Orange Money, Moov Money, les cartes bancaires, et le paiement à la livraison (COD). Le paiement est traité de manière sécurisée à chaque commande.",
+    "history": "Consultez vos commandes pour voir l'historique de vos paiements.",
+    "cta": "Voir mes commandes"
+  },
+  "wishlist": {
+    "title": "Liste de souhaits",
+    "subtitle": "Vos produits préférés, sauvegardés pour plus tard"
+  },
+  "orders": {
+    "title": "Mes commandes",
+    "count": "{count, plural, one {# commande} other {# commandes}}",
+    "filters": {
+      "all": "Toutes",
+      "pending": "En attente",
+      "confirmed": "Confirmées",
+      "inDelivery": "En livraison",
+      "delivered": "Livrées",
+      "canceled": "Annulées"
+    },
+    "status": {
+      "pending": "En attente",
+      "awaitingPayment": "En attente de paiement",
+      "confirmed": "Confirmée",
+      "processing": "En préparation",
+      "packed": "Emballée",
+      "shipped": "En livraison",
+      "delivered": "Livrée",
+      "canceled": "Annulée",
+      "returned": "Retournée",
+      "failed": "Échouée"
+    },
+    "codSteps": {
+      "awaitingVendor": "Attente vendeur",
+      "awaitingNegotiation": "Attente agence",
+      "awaitingDeliveryPayment": "Payer livraison",
+      "awaitingPickup": "Collecte",
+      "awaitingInspection": "Inspection",
+      "awaitingProductPayment": "Payer produit",
+      "awaitingCode": "Code livraison",
+      "completed": "Terminée",
+      "courierPending": "Attribution livreur"
+    },
+    "codMixteStep": "COD Mixte : {step}",
+    "deliveryDot": "Livraison",
+    "productDot": "Produit",
+    "emptyTitle": "Aucune commande",
+    "backToFirstPage": "Revenir à la première page",
+    "emptyFiltered": "Aucune commande ne correspond à ce filtre.",
+    "emptyText": "Vous n'avez pas encore passé de commande.",
+    "startShopping": "Commencer à acheter",
+    "cashOnDelivery": "Paiement à la livraison",
+    "details": "Détails",
+    "total": "Total",
+    "pagerLabel": "Pages des commandes",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "pageOf": "Page {current} sur {last}",
+    "error": {
+      "title": "Impossible de charger vos commandes",
+      "text": "Une erreur technique s'est produite...",
+      "retry": "Réessayer"
+    }
+  }
+}

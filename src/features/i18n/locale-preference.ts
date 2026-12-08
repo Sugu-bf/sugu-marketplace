@@ -41,14 +41,22 @@ function writePending(locale: Locale | null): void {
   }
 }
 
-/** Enregistre la langue sur le compte ; false si personne n'est connecté. */
-export async function saveLocaleToAccount(locale: Locale): Promise<boolean> {
+/**
+ * Enregistre des préférences (langue, devise) sur le compte ; false si
+ * personne n'est connecté ou si l'enregistrement a échoué.
+ */
+export async function savePreferencesToAccount(body: { locale?: Locale; currency?: string }): Promise<boolean> {
   try {
-    await api.patch(buildApiUrl("/api/v1/web-auth/preferences"), { body: { locale } });
+    await api.patch(buildApiUrl("/api/v1/web-auth/preferences"), { body });
     return true;
   } catch {
     return false;
   }
+}
+
+/** Enregistre la langue sur le compte ; false si personne n'est connecté. */
+export async function saveLocaleToAccount(locale: Locale): Promise<boolean> {
+  return savePreferencesToAccount({ locale });
 }
 
 /** Le visiteur choisit une langue dans le sélecteur. */

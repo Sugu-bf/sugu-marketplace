@@ -8,7 +8,7 @@
 import { api } from "@/lib/api/client";
 import { buildApiUrl } from "@/lib/api/endpoints";
 import { initCsrf } from "@/lib/api/auth";
-import { ApiError, isApiError } from "@/lib/api/errors";
+import { ApiError, isApiError, type ApiErrorCode } from "@/lib/api/errors";
 import {
   AUTH_TOKEN_EXPIRES_COOKIE,
 } from "@/lib/api/session";
@@ -175,7 +175,8 @@ function consumeAuthEnvelope<T>(
     throw new ApiError({
       status: 422,
       code: "AUTH_ENVELOPE_INVALID",
-      message: envelope?.message || `Réponse d'authentification invalide (${context}).`,
+      message: envelope?.message || `Invalid authentication response (${context}).`,
+      details: envelope?.message ? undefined : { messageKey: "envelopeInvalid" },
     });
   }
 
@@ -186,7 +187,8 @@ function consumeAuthEnvelope<T>(
     throw new ApiError({
       status: 500,
       code: "AUTH_TOKEN_LEAKED",
-      message: "Réponse d'authentification non sécurisée. Veuillez réessayer.",
+      message: "Insecure authentication response.",
+      details: { messageKey: "tokenLeaked" },
     });
   }
 
@@ -195,9 +197,8 @@ function consumeAuthEnvelope<T>(
     throw new ApiError({
       status: 502,
       code: "AUTH_BFF_NOT_APPLIED",
-      message:
-        "La session n'a pas pu être établie. Si le problème persiste, " +
-        "contactez le support.",
+      message: "The session could not be established (BFF not applied).",
+      details: { messageKey: "sessionNotEstablished" },
     });
   }
 
@@ -225,7 +226,8 @@ export async function refreshToken(): Promise<{ expires_at: string }> {
     throw new ApiError({
       status: 502,
       code: "AUTH_ENVELOPE_INVALID",
-      message: "Réponse de renouvellement invalide.",
+      message: "Invalid refresh response.",
+      details: { messageKey: "refreshInvalid" },
     });
   }
 
@@ -249,7 +251,7 @@ export async function checkPhone(phone_e164: string): Promise<CheckPhoneResult> 
   );
 
   if (!data.success || !data.data) {
-    throw new ApiError({ status: 422, code: "VALIDATION_ERROR", message: data.message || "Numéro invalide." });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "invalidPhone");
   }
 
   return data.data;
@@ -279,11 +281,7 @@ export async function loginUser(params: LoginParams): Promise<{
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 401,
-      code: "UNAUTHORIZED",
-      message: data.message || "Identifiants invalides.",
-    });
+    throw authFailure(401, "UNAUTHORIZED", data.message, "invalidCredentials");
   }
 
   // 2FA branch — no session issued yet; just an OTP challenge.
@@ -341,11 +339,7 @@ export async function registerUser(params: RegisterParams): Promise<{
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Erreur lors de l'inscription.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "registerFailed");
   }
 
   // Proxy MUST have set the HttpOnly cookie + stripped the upstream token.
@@ -372,11 +366,7 @@ export async function sendPhoneOtp(paramsOrPhone: SendPhoneOtpParams | string): 
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Erreur lors de l'envoi du SMS.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "smsFailed");
   }
 
   return data.data ?? { cooldown_seconds: 60, expires_in: 300 };
@@ -401,11 +391,7 @@ export async function verifyPhone(params: VerifyPhoneParams): Promise<{
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Code invalide.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "invalidCode");
   }
 
   return {
@@ -441,11 +427,7 @@ export async function verifyOtp(params: VerifyOtpParams): Promise<{
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Code invalide.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "invalidCode");
   }
 
   // LoginVerification → backend returns `data.user` AND a Sanctum token.
@@ -485,11 +467,7 @@ export async function resendOtp(params: ResendOtpParams): Promise<{
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Impossible de renvoyer le code.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "resendFailed");
   }
 
   return data.data!;
@@ -506,11 +484,7 @@ export async function forgotPassword(email: string): Promise<ForgotPasswordData>
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Erreur.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "generic");
   }
 
   return data.data!;
@@ -534,11 +508,7 @@ export async function resetPassword(params: ResetPasswordParams): Promise<string
   );
 
   if (!data.success) {
-    throw new ApiError({
-      status: 422,
-      code: "VALIDATION_ERROR",
-      message: data.message || "Erreur lors de la réinitialisation.",
-    });
+    throw authFailure(422, "VALIDATION_ERROR", data.message, "resetFailed");
   }
 
   return data.message;
@@ -623,7 +593,64 @@ export function safeRelativePath(url: string | null | undefined): string {
 
 // ─── Helper: extract error message ──────────────────────────
 
-export function getAuthErrorMessage(error: unknown): string {
+/** Keys of `auth.errors`: messages written by the front when the API gave none. */
+export type AuthErrorKey =
+  | "unexpected"
+  | "envelopeInvalid"
+  | "tokenLeaked"
+  | "sessionNotEstablished"
+  | "refreshInvalid"
+  | "invalidPhone"
+  | "invalidCredentials"
+  | "registerFailed"
+  | "smsFailed"
+  | "invalidCode"
+  | "resendFailed"
+  | "generic"
+  | "resetFailed";
+
+const AUTH_ERROR_KEYS: ReadonlySet<string> = new Set<AuthErrorKey>([
+  "unexpected",
+  "envelopeInvalid",
+  "tokenLeaked",
+  "sessionNotEstablished",
+  "refreshInvalid",
+  "invalidPhone",
+  "invalidCredentials",
+  "registerFailed",
+  "smsFailed",
+  "invalidCode",
+  "resendFailed",
+  "generic",
+  "resetFailed",
+]);
+
+/** A translator scoped to `auth.errors` (e.g. `useTranslations("auth.errors")`). */
+export type AuthErrorTranslator = (key: AuthErrorKey) => string;
+
+/**
+ * An API refusal: the server's message when it sent one (already in the
+ * user's language), otherwise a key of `auth.errors` translated on display.
+ */
+function authFailure(
+  status: number,
+  code: ApiErrorCode,
+  serverMessage: string | undefined,
+  messageKey: AuthErrorKey,
+): ApiError {
+  return new ApiError({
+    status,
+    code,
+    message: serverMessage || messageKey,
+    details: serverMessage ? undefined : { messageKey },
+  });
+}
+
+/**
+ * The message to show for an auth error, in the screen's language. Messages
+ * written by the API (validation, refusals) are shown as sent.
+ */
+export function getAuthErrorMessage(error: unknown, t: AuthErrorTranslator): string {
   if (isApiError(error)) {
     if (error.details?.errors) {
       const fieldErrors = error.details.errors as Record<string, string[]>;
@@ -632,12 +659,16 @@ export function getAuthErrorMessage(error: unknown): string {
         return fieldErrors[firstField][0];
       }
     }
+    const key = error.details?.messageKey;
+    if (typeof key === "string" && AUTH_ERROR_KEYS.has(key)) {
+      return t(key as AuthErrorKey);
+    }
+    return error.message || t("unexpected");
+  }
+
+  if (error instanceof Error && error.message) {
     return error.message;
   }
 
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return "Une erreur inattendue est survenue.";
+  return t("unexpected");
 }

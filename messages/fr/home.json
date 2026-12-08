@@ -1,1 +1,93 @@
-{}
+{
+  "newsletter": {
+    "title": "Restez chez vous et recevez vos besoins quotidiens de notre boutique",
+    "emailLabel": "Adresse email",
+    "emailPlaceholder": "Entrez votre email",
+    "sending": "Envoi...",
+    "subscribe": "S'abonner",
+    "consent": "J'accepte que mes données soumises soient collectées et stockées.",
+    "imageAlt": "La boutique Feredia sur un téléphone entouré d’accessoires",
+    "invalidEmail": "Veuillez entrer une adresse email valide.",
+    "success": "Merci ! Vous êtes maintenant abonné.",
+    "error": "Erreur lors de l'abonnement.",
+    "networkError": "Erreur réseau. Veuillez réessayer."
+  },
+  "trust": {
+    "verifiedSellers": {
+      "title": "Vendeurs vérifiés",
+      "subtitle": "Chaque boutique est vérifiée avant de vendre"
+    },
+    "orderTracking": {
+      "title": "Suivi de commande",
+      "subtitle": "Chaque étape jusqu'à la livraison"
+    },
+    "mobileMoney": {
+      "title": "Paiement Mobile Money",
+      "subtitle": "Payez avec votre compte Mobile Money"
+    },
+    "question": {
+      "title": "Une question ?",
+      "subtitle": "Écrivez à {email}"
+    }
+  },
+  "bestSeller": {
+    "title": "Sélection du jour"
+  },
+  "dailyBestSales": {
+    "title": "Meilleures Ventes du Jour",
+    "outOfStock": "Rupture de stock",
+    "added": "Ajouté",
+    "error": "Erreur",
+    "promo": "Promo {percent}%",
+    "byStore": "Par {store}",
+    "adding": "Ajout...",
+    "addToCart": "Ajouter au panier",
+    "limitedOffer": "Offre limitée",
+    "buyNow": "Acheter maintenant",
+    "storeFallback": "Boutique"
+  },
+  "orderNow": {
+    "exploreStore": "Explorer la boutique",
+    "dealsOfTheDay": "Offres du jour",
+    "expiresOn": "Expire le {date}",
+    "limitedOffer": "Offre limitée"
+  },
+  "promotionalDeals": {
+    "shopNow": "Acheter",
+    "defaultTitle": "Offres du jour",
+    "defaultSubtitle": "Temps restant jusqu'à la fin de l'offre."
+  },
+  "brands": {
+    "title": "Vos Marques Préférées",
+    "viewAllOffers": "Voir toutes les offres"
+  },
+  "trendingStores": {
+    "title": "Favoris des Boutiques"
+  },
+  "weekly": {
+    "title": "Offres de la semaine",
+    "subtitle": "Ne manquez pas cette opportunité spéciale",
+    "featured": "Produits Vedettes",
+    "bestSellers": "Meilleures Ventes",
+    "onSale": "En Promotion",
+    "outOfStock": "Rupture de stock",
+    "added": "Ajouté au panier",
+    "error": "Erreur",
+    "addError": "Erreur lors de l'ajout",
+    "adding": "Ajout en cours...",
+    "addToCart": "Ajouter au panier"
+  },
+  "heading": "Feredia — Votre marketplace en ligne",
+  "meta": {
+    "title": "Accueil",
+    "description": "Découvrez des milliers de produits au meilleur prix sur Feredia. Livraison rapide, paiement sécurisé."
+  },
+  "banners": {
+    "heroAlt": "Bannière principale",
+    "slideAlt": "Bannière"
+  },
+  "fresh": {
+    "defaultTitle": "Frais Tous les Jours",
+    "defaultSubtitle": "Sélection"
+  }
+}

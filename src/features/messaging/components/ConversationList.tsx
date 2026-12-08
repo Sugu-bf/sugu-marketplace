@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useConversations } from "../hooks";
 import { ConversationCard } from "./ConversationCard";
 import { EmptyState } from "./EmptyState";
@@ -20,6 +21,7 @@ export function ConversationList({
   onSelectConversation,
   activeConversationId,
 }: ConversationListProps) {
+  const t = useTranslations("messaging.conversationList");
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -88,7 +90,7 @@ export function ConversationList({
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 space-y-3 border-b border-border-light">
-        <h2 className="text-lg font-bold text-foreground">Messages</h2>
+        <h2 className="text-lg font-bold text-foreground">{t("title")}</h2>
 
         {/* Tabs */}
         <div className="flex gap-2">
@@ -102,7 +104,7 @@ export function ConversationList({
                 : "bg-muted text-muted-foreground hover:bg-muted/80"
             )}
           >
-            Tous ({totalCount})
+            {t("all", { count: totalCount })}
           </button>
           <button
             type="button"
@@ -114,14 +116,14 @@ export function ConversationList({
                 : "bg-muted text-muted-foreground hover:bg-muted/80"
             )}
           >
-            Non lus ({unreadCount})
+            {t("unread", { count: unreadCount })}
           </button>
         </div>
 
         {/* Search (optional) */}
         <input
           type="text"
-          placeholder="Rechercher..."
+          placeholder={t("search")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full rounded-full border border-border bg-muted/30 px-4 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all"

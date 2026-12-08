@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAuthUser } from "@/lib/api/auth";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { MessagingPage } from "@/features/messaging/components/MessagingPage";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default async function MessagesPageRoute() {
   const user = await getAuthUser();
   if (!user) {
-    redirect("/login?redirect=/messages");
+    return redirect({ href: "/login?redirect=/messages", locale: await getLocale() });
   }
 
   return <MessagingPage user={user} />;

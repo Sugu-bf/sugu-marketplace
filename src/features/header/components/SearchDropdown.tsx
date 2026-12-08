@@ -2,9 +2,10 @@
 
 import { useCallback } from "react";
 import { X, Trash2, Sparkles, Loader2, Search, ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
 import type { SearchSuggestion } from "../hooks/useSearchSuggestions";
+import { Price } from "@/features/currency/Price";
 
 interface SearchDropdownProps {
   recentSearches: string[];
@@ -44,6 +45,7 @@ export default function SearchDropdown({
   onClearAllRecent,
   className,
 }: SearchDropdownProps) {
+  const t = useTranslations("nav.search");
   const handleRemoveRecent = useCallback(
     (e: React.MouseEvent, term: string) => {
       e.stopPropagation();
@@ -70,7 +72,7 @@ export default function SearchDropdown({
         className
       )}
       role="region"
-      aria-label="Suggestions de recherche"
+      aria-label={t("suggestionsLabel")}
     >
       {showSuggestionsMode ? (
         /* ══════════════════════════════════════════════════
@@ -81,7 +83,7 @@ export default function SearchDropdown({
           {suggestionsLoading && !hasSuggestions && (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
               <Loader2 size={16} className="animate-spin text-primary" />
-              <span>Recherche en cours…</span>
+              <span>{t("loading")}</span>
             </div>
           )}
 
@@ -89,7 +91,7 @@ export default function SearchDropdown({
           {hasSuggestions && (
             <div>
               <h4 className="mb-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Produits suggérés
+                {t("suggestedProducts")}
               </h4>
               <ul className="space-y-1">
                 {suggestions.map((product) => (
@@ -128,7 +130,7 @@ export default function SearchDropdown({
                           </p>
                         )}
                         <p className="text-xs font-semibold text-primary mt-0.5">
-                          {formatPrice(product.price)}
+                          <Price amountXof={product.price} mode="browse" />
                         </p>
                       </div>
                       {/* Arrow */}
@@ -147,7 +149,7 @@ export default function SearchDropdown({
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2.5 text-xs font-semibold text-primary transition-all duration-200 hover:bg-primary-50 hover:border-primary/30"
               >
                 <Search size={13} />
-                Voir tous les résultats pour &quot;{query.trim()}&quot;
+                {t("seeAllResultsFor", { query: query.trim() })}
               </button>
             </div>
           )}
@@ -157,13 +159,13 @@ export default function SearchDropdown({
             <div className="flex flex-col items-center gap-2 py-6 text-center">
               <Search size={20} className="text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Aucun produit trouvé pour &quot;{query.trim()}&quot;
+                {t("noProductsFor", { query: query.trim() })}
               </p>
               <button
                 onClick={() => onSelectTerm(query.trim())}
                 className="mt-1 text-xs font-medium text-primary underline underline-offset-2 hover:text-primary-dark transition-colors"
               >
-                Lancer la recherche complète
+                {t("fullSearch")}
               </button>
             </div>
           )}
@@ -178,13 +180,13 @@ export default function SearchDropdown({
             <div className={cn(hasPopular && "mb-5")}>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-sm font-semibold text-foreground">
-                  Recherches récentes
+                  {t("recent")}
                 </h4>
                 <button
                   onClick={onClearAllRecent}
                   className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150"
-                  title="Tout effacer"
-                  aria-label="Effacer toutes les recherches récentes"
+                  title={t("clearAll")}
+                  aria-label={t("clearRecent")}
                 >
                   <Trash2 size={15} />
                 </button>
@@ -198,14 +200,14 @@ export default function SearchDropdown({
                     <button
                       onClick={() => onSelectTerm(term)}
                       className="outline-none"
-                      aria-label={`Rechercher ${term}`}
+                      aria-label={t("searchTerm", { term })}
                     >
                       {term}
                     </button>
                     <button
                       onClick={(e) => handleRemoveRecent(e, term)}
                       className="text-muted-foreground hover:text-primary transition-colors duration-150 outline-none"
-                      aria-label={`Supprimer ${term} des recherches récentes`}
+                      aria-label={t("removeRecent", { term })}
                     >
                       <X size={13} strokeWidth={2.5} />
                     </button>
@@ -220,7 +222,7 @@ export default function SearchDropdown({
             <div>
               <div className="flex items-center gap-1.5 mb-3">
                 <h4 className="text-sm font-semibold text-foreground">
-                  Recherches populaires
+                  {t("popular")}
                 </h4>
                 <Sparkles size={14} className="text-accent" />
               </div>
@@ -230,7 +232,7 @@ export default function SearchDropdown({
                     key={term}
                     onClick={() => onSelectTerm(term)}
                     className="rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-medium text-foreground/80 transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary"
-                    aria-label={`Rechercher ${term}`}
+                    aria-label={t("searchTerm", { term })}
                   >
                     {term}
                   </button>

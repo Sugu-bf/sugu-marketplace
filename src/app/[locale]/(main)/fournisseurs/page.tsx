@@ -4,19 +4,20 @@ import {
   queryFeaturedSuppliers,
   parseSupplierSearchParams,
 } from "@/features/supplier";
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import SuppliersHeroBanner from "@/features/supplier/components/SuppliersHeroBanner";
 import BecomeSupplierCTA from "@/features/supplier/components/BecomeSupplierCTA";
 import SuppliersPageClient from "./SuppliersPageClient";
 
 // ─── Metadata ────────────────────────────────────────────────
 
-export const metadata = createMetadata({
-  title: "Nos Fournisseurs",
-  description:
-    "Découvrez les grossistes et fabricants présents sur Feredia, en Afrique de l'Ouest.",
-  path: "/fournisseurs",
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "catalog.suppliers.meta" });
+  return createMetadata({ title: t("title"), description: t("description"), path: "/fournisseurs", locale });
+}
 
 // ─── Page Component (Server) ─────────────────────────────────
 
@@ -26,6 +27,7 @@ export default async function SuppliersPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseSupplierSearchParams(await searchParams);
+  const t = await getTranslations("catalog.suppliers");
 
   const [featured, { suppliers, nextCursor }] = await Promise.all([
     queryFeaturedSuppliers(),
@@ -36,7 +38,7 @@ export default async function SuppliersPage({
     <>
       {/* Breadcrumb */}
       <Container className="py-3">
-        <Breadcrumb items={[{ label: "Fournisseurs" }]} />
+        <Breadcrumb items={[{ label: t("breadcrumb") }]} />
       </Container>
 
       {/* Hero banner */}

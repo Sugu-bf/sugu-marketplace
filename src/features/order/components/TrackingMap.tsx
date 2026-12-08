@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Truck, MapPin } from "lucide-react";
 
@@ -12,6 +13,7 @@ interface TrackingMapProps {
  * In production, this would be replaced with a live map integration (Google Maps / Mapbox).
  */
 function TrackingMap({ className, statusMessage }: TrackingMapProps) {
+  const t = useTranslations("orders");
   return (
     <div
       className={cn(
@@ -20,7 +22,7 @@ function TrackingMap({ className, statusMessage }: TrackingMapProps) {
         className
       )}
       role="img"
-      aria-label="Carte de suivi de livraison"
+      aria-label={t("map.ariaLabel")}
     >
       {/* Decorative dotted route */}
       <svg
@@ -89,7 +91,7 @@ function TrackingMap({ className, statusMessage }: TrackingMapProps) {
             <Truck size={14} className="text-primary" />
           </div>
           <p className="text-sm font-semibold text-foreground">
-            {statusMessage ?? "Votre livreur est en route"}
+            {statusMessage ?? t("statusMessage.shipping")}
           </p>
         </div>
       </div>

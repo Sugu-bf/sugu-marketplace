@@ -51,8 +51,8 @@ export interface SecurityInfo {
   twoFactorEnabled: boolean;
   /** False for an account that signs in by SMS code or Google only. */
   hasPassword: boolean;
+  /** ISO date; the card shows how long ago, in the language of the screen. */
   passwordUpdatedAt: string | null;
-  passwordLastChanged: string; // Computed relative string e.g. "Il y a 3 mois"
 }
 
 /** User preferences */

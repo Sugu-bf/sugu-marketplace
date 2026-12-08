@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Container, ScrollArrow, CategoryTile } from "@/components/ui";
 import type { FreshCategory } from "@/features/home";
 
@@ -9,6 +10,7 @@ interface FreshCategoriesProps {
 }
 
 export default function FreshCategories({ categories }: FreshCategoriesProps) {
+  const t = useTranslations("home.fresh");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -32,11 +34,11 @@ export default function FreshCategories({ categories }: FreshCategoriesProps) {
           {categories.map((category, index) => (
             <CategoryTile
               key={category.id}
-              title={category.title}
-              subtitle={category.subtitle}
+              title={category.title || t("defaultTitle")}
+              subtitle={category.subtitle || t("defaultSubtitle")}
               image={category.image}
               bgColor={category.bgColor}
-              href={category.href || `/search?q=${encodeURIComponent(category.subtitle)}`}
+              href={category.href || (category.subtitle ? `/search?q=${encodeURIComponent(category.subtitle)}` : "/search")}
               price={category.price}
               index={index}
             />

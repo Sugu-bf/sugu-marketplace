@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Users } from "lucide-react";
 import { Container, ScrollArrows, SectionHeader, ViewAllButton } from "@/components/ui";
@@ -22,6 +23,7 @@ const STRIP_SIZE = 8;
  * the counts and the countdowns must not be.
  */
 export function HomeGroupBuysStrip({ initial }: HomeGroupBuysStripProps) {
+  const t = useTranslations("groupBuy");
   const scrollRef = useRef<HTMLDivElement>(null);
   const query = useQuery({
     queryKey: ["group-buys", "home"],
@@ -36,13 +38,13 @@ export function HomeGroupBuysStrip({ initial }: HomeGroupBuysStripProps) {
   const offset = query.dataUpdatedAt > 0 ? clockOffsetFrom(query.data.server_now, query.dataUpdatedAt) : 0;
 
   return (
-    <Container as="section" className="pt-8" aria-label="Achats groupés en cours">
+    <Container as="section" className="pt-8" aria-label={t("home.title")}>
       <SectionHeader
-        title="Achats groupés en cours"
-        subtitle="Rejoignez un groupe : plus on est nombreux, moins on paie."
+        title={t("home.title")}
+        subtitle={t("home.subtitle")}
         action={
           <div className="flex items-center gap-3">
-            <ViewAllButton label="Tous les groupes" href="/achats-groupes" />
+            <ViewAllButton label={t("home.viewAll")} href="/achats-groupes" />
             <div className="hidden sm:block">
               <ScrollArrows scrollRef={scrollRef} />
             </div>
@@ -58,7 +60,7 @@ export function HomeGroupBuysStrip({ initial }: HomeGroupBuysStripProps) {
           className="flex w-[160px] flex-shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-primary-50/50 p-4 text-center text-sm font-semibold text-primary hover:bg-primary-50"
         >
           <Users size={22} aria-hidden="true" />
-          Voir tous les groupes ouverts
+          {t("home.seeAllOpen")}
         </Link>
       </div>
     </Container>

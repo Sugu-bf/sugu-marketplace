@@ -1,1 +1,46 @@
-{}
+{
+  "meta": {
+    "title": "My Cart",
+    "description": "View and manage your shopping cart on Feredia. Fast delivery and secure payment."
+  },
+  "title": "My Cart",
+  "unexpectedError": "An unexpected error occurred.",
+  "empty": {
+    "title": "Your cart is empty",
+    "text": "Discover our fresh products and add them to your cart to start shopping on Feredia.",
+    "textShort": "Discover our fresh products and add them to your cart to start shopping.",
+    "cta": "Discover our products"
+  },
+  "retry": "Try again",
+  "dismissError": "Dismiss error",
+  "counts": "{items, plural, one {# item} other {# items}} · {units, plural, one {# unit} other {# units}}",
+  "itemCount": "{count, plural, one {# item} other {# items}}",
+  "clearing": "Removing...",
+  "clear": "Empty cart",
+  "continueShopping": "Continue shopping",
+  "suggestions": "You may also like",
+  "item": {
+    "unavailable": "Unavailable",
+    "priceUpdated": "Price updated",
+    "remove": "Remove {name} from cart"
+  },
+  "summary": {
+    "title": "Order summary",
+    "subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
+    "discount": "Discount",
+    "shipping": "Delivery",
+    "free": "Free",
+    "total": "Total",
+    "removeCoupon": "Remove promo code",
+    "couponPlaceholder": "Promo code",
+    "apply": "Apply",
+    "processing": "Processing...",
+    "checkout": "Place order",
+    "payMobileMoney": "Pay with Mobile Money",
+    "assurance": {
+      "securePayment": "Secure payment",
+      "trackedDelivery": "Tracked delivery",
+      "returns": "48-hour returns"
+    }
+  }
+}

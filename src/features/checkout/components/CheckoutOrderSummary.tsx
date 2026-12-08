@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
 import { ArrowRight, Lock, ShieldCheck, Truck, Tag, X, Smartphone, Loader2, Banknote, Wallet, Users } from "lucide-react";
-import { formatPrice } from "@/lib/constants";
+import { Price } from "@/features/currency/Price";
 import { Badge } from "@/components/ui";
 import type { OrderSummaryItem } from "@/features/checkout";
 
@@ -74,13 +75,14 @@ function CheckoutOrderSummary({
   groupBuyCode = null,
   onlinePaymentRequired = false,
 }: CheckoutOrderSummaryProps) {
+  const t = useTranslations("checkout.summary");
   const [couponCode, setCouponCode] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
   // A coupon the session carries but the server did not apply says why.
   const couponNotApplied = appliedCoupon && couponStatus && !couponStatus.applied
-    ? couponStatus.reason ?? "Ce coupon ne s'applique pas à cette commande."
+    ? couponStatus.reason ?? t("couponNotEligible")
     : null;
   // Online only: whatever was asked before, the method is mobile money.
   const method: "cod" | "ligdicash" = onlinePaymentRequired ? "ligdicash" : paymentMethod;
@@ -98,16 +100,16 @@ function CheckoutOrderSummary({
         if (result.success) {
           setCouponCode("");
         } else {
-          setCouponError(result.error || "Code promo invalide");
+          setCouponError(result.error || t("couponInvalid"));
         }
       } catch {
-        setCouponError("Erreur lors de l'application du coupon");
+        setCouponError(t("couponApplyError"));
       } finally {
         setCouponLoading(false);
       }
     } else {
       // Fallback (no API connected)
-      setCouponError("Code promo invalide");
+      setCouponError(t("couponInvalid"));
     }
   };
 
@@ -118,10 +120,10 @@ function CheckoutOrderSummary({
     try {
       const result = await onRemoveCoupon();
       if (!result.success) {
-        setCouponError(result.error || "Erreur lors de la suppression du coupon");
+        setCouponError(result.error || t("couponRemoveError"));
       }
     } catch {
-      setCouponError("Erreur lors de la suppression du coupon");
+      setCouponError(t("couponRemoveError"));
     } finally {
       setCouponLoading(false);
     }
@@ -145,7 +147,7 @@ function CheckoutOrderSummary({
 
       <div className="p-5 sm:p-6 space-y-5">
         {/* Title */}
-        <h2 className="text-lg font-bold text-foreground">Résumé de la commande</h2>
+        <h2 className="text-lg font-bold text-foreground">{t("title")}</h2>
 
         {/* Compact item list */}
         <div className="space-y-3">
@@ -189,7 +191,7 @@ function CheckoutOrderSummary({
 
               {/* Price */}
               <span className="flex-shrink-0 text-sm font-bold text-foreground">
-                {formatPrice(item.price * item.quantity)}
+                <Price amountXof={item.price * item.quantity} mode="pay" />
               </span>
             </div>
           ))}
@@ -200,22 +202,22 @@ function CheckoutOrderSummary({
 
         {/* Summary rows */}
         <div className="space-y-2.5 text-sm">
-          <SummaryRow label="Sous-total" value={formatPrice(subtotal)} />
+          <SummaryRow label={t("subtotal")} value={<Price amountXof={subtotal} mode="pay" />} />
           <SummaryRow
-            label="Livraison"
-            value={shippingCost === 0 ? "Gratuite" : formatPrice(shippingCost)}
+            label={t("shipping")}
+            value={shippingCost === 0 ? t("shippingFree") : <Price amountXof={shippingCost} mode="pay" />}
             valueClassName={shippingCost === 0 ? "text-success" : undefined}
             badge={shippingLabel}
           />
           {discount > 0 && (
             <SummaryRow
-              label="Réduction"
-              value={`-${formatPrice(discount)}`}
+              label={t("discount")}
+              value={<Price amountXof={discount} mode="pay" sign="-" />}
               valueClassName="text-success"
             />
           )}
           {method === "cod" && codFee > 0 && (
-            <SummaryRow label="Frais de paiement à la livraison" value={formatPrice(codFee)} />
+            <SummaryRow label={t("codFee")} value={<Price amountXof={codFee} mode="pay" />} />
           )}
         </div>
 
@@ -224,9 +226,9 @@ function CheckoutOrderSummary({
 
         {/* Total */}
         <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">Total</span>
+          <span className="text-base font-bold text-foreground">{t("total")}</span>
           <span className="text-xl font-bold text-primary sm:text-2xl">
-            {formatPrice(payable)}
+            <Price amountXof={payable} mode="pay" />
           </span>
         </div>
 
@@ -235,7 +237,7 @@ function CheckoutOrderSummary({
           <div className="flex items-start gap-2 rounded-lg bg-primary-50 px-3 py-2 text-xs text-primary-700">
             <Users size={14} className="mt-0.5 flex-shrink-0" />
             <span>
-              Prix de groupe appliqué. Les codes promo ne s&apos;ajoutent pas à un achat groupé.
+              {t("groupPriceApplied")}
             </span>
           </div>
         ) : (
@@ -250,7 +252,7 @@ function CheckoutOrderSummary({
                 onClick={handleRemoveCoupon}
                 disabled={couponLoading}
                 className="text-green-600 hover:text-green-800 transition-colors disabled:opacity-50"
-                aria-label="Supprimer le code promo"
+                aria-label={t("removeCoupon")}
               >
                 {couponLoading ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
               </button>
@@ -266,7 +268,7 @@ function CheckoutOrderSummary({
                     setCouponError(null);
                   }}
                   onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
-                  placeholder="Code promo"
+                  placeholder={t("couponPlaceholder")}
                   disabled={couponLoading}
                   className={cn(
                     "w-full h-10 rounded-lg border bg-background px-3 text-sm transition-all duration-200",
@@ -274,7 +276,7 @@ function CheckoutOrderSummary({
                     "disabled:opacity-50",
                     couponError ? "border-error" : "border-border"
                   )}
-                  aria-label="Code promo"
+                  aria-label={t("couponPlaceholder")}
                   aria-invalid={!!couponError}
                 />
               </div>
@@ -285,13 +287,13 @@ function CheckoutOrderSummary({
                 disabled={couponLoading || !couponCode.trim()}
                 className="flex-shrink-0"
               >
-                {couponLoading ? <Loader2 size={14} className="animate-spin" /> : "Appliquer"}
+                {couponLoading ? <Loader2 size={14} className="animate-spin" /> : t("apply")}
               </Button>
             </div>
           )}
           {couponNotApplied && (
             <p className="text-xs text-amber-700" role="status">
-              Coupon non appliqué : {couponNotApplied}
+              {t("couponNotApplied", { reason: couponNotApplied })}
             </p>
           )}
           {couponError && (
@@ -304,8 +306,8 @@ function CheckoutOrderSummary({
 
         {/* ── Payment Method Selector (WARN-01 fix) ── */}
         <div className="space-y-2.5">
-          <p className="text-sm font-bold text-foreground">Moyen de paiement</p>
-          <div className="space-y-2" role="radiogroup" aria-label="Moyen de paiement">
+          <p className="text-sm font-bold text-foreground">{t("paymentMethod")}</p>
+          <div className="space-y-2" role="radiogroup" aria-label={t("paymentMethod")}>
             {/* COD option — refused while a group price is being confirmed */}
             <button
               type="button"
@@ -330,11 +332,11 @@ function CheckoutOrderSummary({
                 <Banknote size={18} />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-foreground">Paiement à la livraison</p>
+                <p className="text-sm font-semibold text-foreground">{t("cod")}</p>
                 <p className="text-xs text-muted-foreground">
                   {onlinePaymentRequired
-                    ? "Indisponible : pour confirmer le prix du groupe, votre part se paie en ligne."
-                    : "Payez en espèces lors de la réception"}
+                    ? t("codUnavailableGroup")
+                    : t("codDescription")}
                 </p>
               </div>
               <div className={cn(
@@ -367,7 +369,7 @@ function CheckoutOrderSummary({
                 <Wallet size={18} />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-foreground">Paiement mobile</p>
+                <p className="text-sm font-semibold text-foreground">{t("mobile")}</p>
                 <p className="text-xs text-muted-foreground">Orange Money, Moov Money, Wave</p>
               </div>
               <div className={cn(
@@ -395,11 +397,11 @@ function CheckoutOrderSummary({
           {isPlacingOrder ? (
             <>
               <Loader2 size={18} className="animate-spin" />
-              Traitement en cours...
+              {t("processing")}
             </>
           ) : (
             <>
-              Procéder au paiement
+              {t("placeOrder")}
               <ArrowRight size={18} />
             </>
           )}
@@ -409,7 +411,7 @@ function CheckoutOrderSummary({
         <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Lock size={12} />
-            Paiement sécurisé
+            {t("securePayment")}
           </span>
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[#1A1F71]">VISA</span>
@@ -420,8 +422,8 @@ function CheckoutOrderSummary({
 
         {/* Trust badges */}
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <AssuranceBadge icon={<ShieldCheck size={16} />} label="Fraîcheur garantie" />
-          <AssuranceBadge icon={<Truck size={16} />} label="Suivi en temps réel" />
+          <AssuranceBadge icon={<ShieldCheck size={16} />} label={t("freshness")} />
+          <AssuranceBadge icon={<Truck size={16} />} label={t("realtimeTracking")} />
         </div>
       </div>
     </div>
@@ -437,7 +439,7 @@ function SummaryRow({
   badge,
 }: {
   label: string;
-  value: string;
+  value: React.ReactNode;
   valueClassName?: string;
   badge?: string;
 }) {

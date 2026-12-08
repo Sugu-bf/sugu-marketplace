@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Star, ArrowRight, MapPin } from "lucide-react";
 import type { StoreListItem } from "../models/store";
 import { getCategoryIcon } from "../utils/categoryIcons";
@@ -23,6 +24,7 @@ function darkenHex(hex: string, amount = 0.25): string {
  * Server component.
  */
 export default function FeaturedStoreCard({ store }: FeaturedStoreCardProps) {
+  const t = useTranslations("catalog.stores.card");
   const darkColor = darkenHex(store.logoColor, 0.3);
 
   return (
@@ -37,7 +39,7 @@ export default function FeaturedStoreCard({ store }: FeaturedStoreCardProps) {
         {/* Vedette badge */}
         <span className="absolute top-2 right-2 rounded-full bg-primary text-white px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-0.5">
           <Star size={10} className="fill-white" />
-          Vedette
+          {t("featured")}
         </span>
       </div>
 
@@ -66,11 +68,11 @@ export default function FeaturedStoreCard({ store }: FeaturedStoreCardProps) {
 
         {/* Stats row */}
         <div className="flex items-center justify-center gap-3 text-[11px] text-muted-foreground mt-1.5">
-          <span className="font-semibold text-foreground">
-            ⭐ {store.rating.toFixed(1)}
+          <span className="font-semibold text-foreground inline-flex items-center gap-0.5">
+            <Star size={10} className="fill-amber-400 text-amber-400" aria-hidden="true" /> {store.rating.toFixed(1)}
           </span>
-          <span>{store.totalProducts.toLocaleString("fr-FR")} produits</span>
-          <span>{store.totalSales.toLocaleString("fr-FR")} ventes</span>
+          <span>{t("products", { count: store.totalProducts })}</span>
+          <span>{t("sales", { count: store.totalSales })}</span>
         </div>
 
         {/* Category pills with Lucide icons */}
@@ -94,7 +96,7 @@ export default function FeaturedStoreCard({ store }: FeaturedStoreCardProps) {
           href={`/store/${store.slug}`}
           className="mt-3 text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
         >
-          Visiter la boutique
+          {t("visitStore")}
           <ArrowRight size={12} />
         </Link>
       </div>

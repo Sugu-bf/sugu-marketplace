@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useMoney } from "@/features/currency/Price";
 import { DeliveryAgencyPreview } from "./DeliveryAgencyPreview";
 import { DeliveryAgencyModal } from "./DeliveryAgencyModal";
 import { ShippingMethodCard } from "./ShippingMethodCard";
@@ -45,7 +47,7 @@ import {
 } from "../utils/address";
 import { placeOrderNextStep, type UnpaidOnlineOrder } from "../utils/place-order-next-step";
 import { emitCartChanged } from "@/features/cart/events/cart-events";
-import { DEFAULT_COUNTRY_CODE, formatPrice } from "@/lib/constants";
+import { DEFAULT_COUNTRY_CODE } from "@/lib/constants";
 
 // ─── Props ───────────────────────────────────────────────────
 
@@ -71,13 +73,23 @@ function mapPartnersToAgencies(partners: DeliveryPartner[]): DeliveryAgency[] {
   }));
 }
 
+/** Shown when a rate names no service, zone or delay (translated by the caller). */
+export interface RateFallbackLabels {
+  name: string;
+  description: string;
+  estimatedDays: string;
+}
+
+const NEUTRAL_RATE_LABELS: RateFallbackLabels = { name: "Standard", description: "", estimatedDays: "" };
+
 /**
  * The rates the buyer can choose: those of the delivery zone of the address.
  * The server prices the delivery from that zone and refuses another one.
  */
 export function mapRatesToShippingMethods(
   partners: DeliveryPartner[],
-  zoneId: string | null | undefined
+  zoneId: string | null | undefined,
+  labels: RateFallbackLabels = NEUTRAL_RATE_LABELS
 ): ShippingMethod[] {
   const methods: ShippingMethod[] = [];
   if (!zoneId) return methods;
@@ -87,10 +99,10 @@ export function mapRatesToShippingMethods(
       methods.push({
         id: rate.id,
         agencyId: partner.id,
-        name: rate.service_name || "Standard",
-        description: rate.zone_name || "Livraison",
+        name: rate.service_name || labels.name,
+        description: rate.zone_name || labels.description,
         price: rate.flat_amount,
-        estimatedDays: rate.zone_name || "2-5 jours",
+        estimatedDays: rate.zone_name || labels.estimatedDays,
         icon: rate.service_code === "express" ? "zap" : rate.service_code === "pickup" ? "store" : "truck",
       });
     }
@@ -134,6 +146,9 @@ function CheckoutOrchestrator({
   initialPaymentMethod,
 }: CheckoutOrchestratorProps) {
   const router = useRouter();
+  const t = useTranslations("checkout.orchestrator");
+  const tErrors = useTranslations("checkout.errors");
+  const money = useMoney();
   /** Only the answer to the last delivery choice is applied (rapid clicks). */
   const deliveryRequest = useRef(0);
 
@@ -190,8 +205,13 @@ function CheckoutOrchestrator({
   const zoneId = session.shipping_zone_id ?? null;
 
   const shippingMethods = useMemo(
-    () => mapRatesToShippingMethods(partners, zoneId),
-    [partners, zoneId]
+    () =>
+      mapRatesToShippingMethods(partners, zoneId, {
+        name: t("rateFallback.name"),
+        description: t("rateFallback.description"),
+        estimatedDays: t("rateFallback.estimatedDays"),
+      }),
+    [partners, zoneId, t]
   );
 
   // Only the agencies that deliver the zone of the address.
@@ -313,10 +333,10 @@ function CheckoutOrchestrator({
       applySession(updated);
       return updated;
     } catch (err) {
-      setActionError(checkoutErrorMessage(err));
+      setActionError(checkoutErrorMessage(err, tErrors));
       return null;
     }
-  }, [sessionId, applySession]);
+  }, [sessionId, applySession, tErrors]);
 
   // ─── Handlers ────────────────────────────────────────────
   const handleSelectAgency = useCallback(
@@ -349,10 +369,10 @@ function CheckoutOrchestrator({
         .catch((err) => {
           if (request !== deliveryRequest.current) return;
           setSelectedMethodId(session.shipping_rate_id ?? null);
-          setActionError(checkoutErrorMessage(err));
+          setActionError(checkoutErrorMessage(err, tErrors));
         });
     },
-    [sessionId, selectedAgencyId, applySession, session.shipping_rate_id]
+    [sessionId, selectedAgencyId, applySession, session.shipping_rate_id, tErrors]
   );
 
   /** The buyer names the delivery zone of the address when it says none. */
@@ -369,10 +389,10 @@ function CheckoutOrchestrator({
           })
         );
       } catch (err) {
-        setActionError(checkoutErrorMessage(err));
+        setActionError(checkoutErrorMessage(err, tErrors));
       }
     },
-    [session.shipping_address, sessionId, applySession]
+    [session.shipping_address, sessionId, applySession, tErrors]
   );
 
   /**
@@ -396,9 +416,9 @@ function CheckoutOrchestrator({
     if (persistedAddress.current || session.shipping_address || !displayAddress) return;
     persistedAddress.current = true;
     persistAddressToSession(displayAddress).catch((err) => {
-      setActionError(checkoutErrorMessage(err));
+      setActionError(checkoutErrorMessage(err, tErrors));
     });
-  }, [displayAddress, session.shipping_address, persistAddressToSession]);
+  }, [displayAddress, session.shipping_address, persistAddressToSession, tErrors]);
 
   const handleSelectAddress = useCallback(
     (id: string) => {
@@ -411,10 +431,10 @@ function CheckoutOrchestrator({
 
       setSessionAddress(null);
       persistAddressToSession(address).catch((err) => {
-        setActionError(checkoutErrorMessage(err));
+        setActionError(checkoutErrorMessage(err, tErrors));
       });
     },
-    [savedAddresses, persistAddressToSession]
+    [savedAddresses, persistAddressToSession, tErrors]
   );
 
   const handleCreateAddress = useCallback(
@@ -438,9 +458,7 @@ function CheckoutOrchestrator({
       } catch {
         // Le carnet est indisponible : on n'empêche pas l'acheteur de commander.
         address = draftToAddress(draft, DEFAULT_COUNTRY_CODE);
-        setAddressNotice(
-          "Adresse utilisée pour cette commande, mais non enregistrée dans votre carnet."
-        );
+        setAddressNotice(t("addressNotSaved"));
       }
 
       const isDraft = address.id === DRAFT_ADDRESS_ID;
@@ -451,7 +469,7 @@ function CheckoutOrchestrator({
       // l'acheteur corrige immédiatement plutôt qu'au clic « Commander ».
       await persistAddressToSession(address);
     },
-    [savedAddresses.length, persistAddressToSession]
+    [savedAddresses.length, persistAddressToSession, t]
   );
 
   // ─── Coupon handlers ─────────────────────────────────────
@@ -462,47 +480,47 @@ function CheckoutOrchestrator({
       try {
         await applyCouponApi(code);
       } catch (err) {
-        return { success: false, error: checkoutErrorMessage(err) };
+        return { success: false, error: checkoutErrorMessage(err, tErrors) };
       }
       const updated = await refreshSession();
       if (!updated) {
-        return { success: false, error: "Le coupon n'a pas pu être vérifié. Réessayez." };
+        return { success: false, error: t("couponUnverified") };
       }
       if (updated.totals.coupon && !updated.totals.coupon.applied) {
         return {
           success: false,
-          error: updated.totals.coupon.reason ?? "Ce coupon ne s'applique pas à cette commande.",
+          error: updated.totals.coupon.reason ?? t("couponNotEligible"),
         };
       }
       return { success: true };
     },
-    [refreshSession]
+    [refreshSession, t, tErrors]
   );
 
   const handleRemoveCoupon = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     try {
       await removeCouponApi();
     } catch (err) {
-      return { success: false, error: checkoutErrorMessage(err) };
+      return { success: false, error: checkoutErrorMessage(err, tErrors) };
     }
     await refreshSession();
     return { success: true };
-  }, [refreshSession]);
+  }, [refreshSession, tErrors]);
 
   // ─── Place Order handler ─────────────────────────────────
   const handlePlaceOrder = useCallback(
     async (paymentMethod: "cod" | "ligdicash" = "cod") => {
       // Validation checks
       if (!hasAddress) {
-        setActionError("Veuillez ajouter une adresse de livraison.");
+        setActionError(t("validation.addressRequired"));
         return;
       }
       if (!selectedAgencyId) {
-        setActionError("Veuillez choisir une agence de livraison.");
+        setActionError(t("validation.agencyRequired"));
         return;
       }
       if (!selectedMethodId) {
-        setActionError("Veuillez choisir une méthode de livraison.");
+        setActionError(t("validation.methodRequired"));
         return;
       }
 
@@ -543,22 +561,20 @@ function CheckoutOrchestrator({
           const fee = paymentMethod === "cod" ? updated?.totals.cod_fee ?? 0 : 0;
           setActionError(
             updated
-              ? `Le total de votre commande a changé : ${formatPrice(updated.totals.grand_total + fee)}. Vérifiez-le, puis confirmez à nouveau.`
-              : "Le total de votre commande a changé. Rechargez la page pour voir le nouveau montant."
+              ? t("priceChanged", { total: money.text(updated.totals.grand_total + fee, "pay") })
+              : t("priceChangedReload")
           );
         } else if (isConflictError(err)) {
           await refreshSession();
-          setActionError(
-            "Le stock ou les prix ont changé. Veuillez vérifier votre commande."
-          );
+          setActionError(t("stockChanged"));
         } else {
-          setActionError(checkoutErrorMessage(err));
+          setActionError(checkoutErrorMessage(err, tErrors));
         }
       } finally {
         setPlacingOrder(false);
       }
     },
-    [hasAddress, selectedAgencyId, selectedMethodId, displayAddress, sessionId, router, refreshSession, onlinePaymentRequired]
+    [hasAddress, selectedAgencyId, selectedMethodId, displayAddress, sessionId, router, refreshSession, onlinePaymentRequired, t, tErrors, money]
   );
 
   // ─── Render ──────────────────────────────────────────────
@@ -582,14 +598,14 @@ function CheckoutOrchestrator({
       {session.warnings && session.warnings.length > 0 && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
           <p className="text-sm font-medium text-amber-800 mb-1">
-            Attention — modifications détectées :
+            {t("warnings.title")}
           </p>
           <ul className="text-xs text-amber-700 space-y-0.5">
             {session.warnings.map((w, i) => (
               <li key={i}>
                 {w.type === "stock_limited"
-                  ? `Stock limité : seulement ${w.available} unité(s) disponible(s)`
-                  : `Le prix a changé pour certains articles`}
+                  ? t("warnings.stockLimited", { count: w.available ?? 0 })
+                  : t("warnings.priceChanged")}
               </li>
             ))}
           </ul>
@@ -612,7 +628,7 @@ function CheckoutOrchestrator({
               (Panier → Adresse → Livraison → Paiement). */}
           <section aria-labelledby="address-title">
             <h2 id="address-title" className="sr-only">
-              Adresse de livraison
+              {t("address.title")}
             </h2>
 
             {hasAddress ? (
@@ -633,13 +649,13 @@ function CheckoutOrchestrator({
                   <div>
                     <h3 className="text-sm font-bold text-foreground mb-1">
                       {addressesLoading
-                        ? "Chargement de vos adresses…"
-                        : "Adresse de livraison requise"}
+                        ? t("address.loading")
+                        : t("address.required")}
                     </h3>
                     <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                       {addressesLoading
-                        ? "Nous récupérons vos adresses enregistrées."
-                        : "Veuillez ajouter une adresse de livraison pour continuer votre commande."}
+                        ? t("address.loadingHint")
+                        : t("address.requiredHint")}
                     </p>
                   </div>
                   <Button
@@ -650,7 +666,7 @@ function CheckoutOrchestrator({
                     className="mt-1"
                   >
                     <Plus size={16} />
-                    Ajouter une adresse
+                    {t("address.add")}
                   </Button>
                 </div>
               </div>
@@ -664,13 +680,13 @@ function CheckoutOrchestrator({
               className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 sm:p-6"
             >
               <h2 id="zone-title" className="text-sm font-bold text-foreground mb-1">
-                Zone de livraison
+                {t("zone.title")}
               </h2>
               <p className="text-xs text-muted-foreground mb-3">
-                Indiquez la zone de votre adresse : les tarifs proposés sont ceux de cette zone.
+                {t("zone.hint")}
               </p>
               <select
-                aria-label="Zone de livraison"
+                aria-label={t("zone.title")}
                 className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
                 defaultValue=""
                 onChange={(e) => {
@@ -679,7 +695,7 @@ function CheckoutOrchestrator({
                 }}
               >
                 <option value="" disabled>
-                  Choisir une zone
+                  {t("zone.placeholder")}
                 </option>
                 {zones.map((zone) => (
                   <option key={zone.id} value={zone.id}>
@@ -695,14 +711,14 @@ function CheckoutOrchestrator({
               className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
               role="status"
             >
-              Aucune agence ne livre encore la zone de cette adresse. Choisissez une autre adresse.
+              {t("zone.noAgency")}
             </div>
           )}
 
           {/* ── 2. Delivery Agency Preview ── */}
           <section aria-labelledby="agency-title">
             <h2 id="agency-title" className="sr-only">
-              Agence de livraison
+              {t("agencyTitle")}
             </h2>
             <DeliveryAgencyPreview
               agency={selectedAgency}
@@ -723,20 +739,22 @@ function CheckoutOrchestrator({
                     id="shipping-methods-title"
                     className="text-base font-bold text-foreground"
                   >
-                    Méthode de livraison
+                    {t("methods.title")}
                   </h2>
                 </div>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Options disponibles pour{" "}
-                  <span className="font-semibold text-foreground">
-                    {selectedAgency?.name}
-                  </span>
+                  {t.rich("methods.availableFor", {
+                    agency: selectedAgency?.name ?? "",
+                    strong: (chunks) => (
+                      <span className="font-semibold text-foreground">{chunks}</span>
+                    ),
+                  })}
                 </p>
 
                 <div
                   className="space-y-3"
                   role="radiogroup"
-                  aria-label="Méthode de livraison"
+                  aria-label={t("methods.title")}
                 >
                   {agencyMethods.map((method) => (
                     <ShippingMethodCard

@@ -1,4 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { Container, Breadcrumb } from "@/components/ui";
 import {
   fetchSearchResults,
@@ -19,28 +21,33 @@ import SearchPageClient from "./SearchPageClient";
  */
 
 interface SearchPageProps {
+  params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export async function generateMetadata({
+  params: routeParams,
   searchParams,
 }: SearchPageProps) {
+  const { locale } = await routeParams;
+  const t = await getTranslations({ locale, namespace: "catalog.search.meta" });
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q : "";
 
   return createMetadata({
-    title: q ? `Résultats pour "${q}"` : "Recherche",
-    description: q
-      ? `Trouvez ${q} parmi des milliers de produits sur Feredia. Prix, avis et livraison rapide.`
-      : "Recherchez parmi des milliers de produits sur Feredia. Fruits, légumes, électronique, vêtements et plus encore.",
+    title: q ? t("titleFor", { query: q }) : t("title"),
+    description: q ? t("descriptionFor", { query: q }) : t("description"),
     path: "/search",
+    locale,
     // Internal search result URLs create effectively unlimited query/filter
     // combinations. Product and category pages are the canonical index targets.
     noIndex: true,
   });
 }
 
-export default async function SearchPage({ searchParams }: SearchPageProps) {
+export default async function SearchPage({ params, searchParams }: SearchPageProps) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "catalog.search" });
   const rawParams = await searchParams;
   const state = parseSearchParams(rawParams);
 
@@ -59,7 +66,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     };
   }
 
-  const priceRanges = getStaticPriceRanges();
+  const priceRanges = getStaticPriceRanges(locale);
   const query = state.q;
 
   return (
@@ -67,7 +74,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {/* Breadcrumb */}
       <Breadcrumb
         items={[
-          { label: "Recherche", href: "/search" },
+          { label: t("breadcrumb"), href: "/search" },
           ...(query ? [{ label: query }] : []),
         ]}
         className="mb-4"
@@ -76,19 +83,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {/* Page Heading */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-          {query ? (
-            <>
-              Résultats pour{" "}
-              <span className="text-primary">&ldquo;{query}&rdquo;</span>
-            </>
-          ) : (
-            "Découvrir les produits"
-          )}
+          {query
+            ? t.rich("headingFor", { query: () => <span className="text-primary">&ldquo;{query}&rdquo;</span> })
+            : t("heading")}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {searchData.pagination.total} produit
-          {searchData.pagination.total !== 1 ? "s" : ""} trouvé
-          {searchData.pagination.total !== 1 ? "s" : ""} sur Feredia
+          {t("foundCount", { count: searchData.pagination.total })}
         </p>
       </div>
 

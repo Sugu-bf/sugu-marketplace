@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Container, SectionHeader, ScrollArrows, ViewAllButton, ProductCard } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 
@@ -9,6 +10,8 @@ interface BestSellerProps {
 }
 
 export default function BestSeller({ products }: BestSellerProps) {
+  const t = useTranslations("home");
+  const tCommon = useTranslations("common");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -19,10 +22,10 @@ export default function BestSeller({ products }: BestSellerProps) {
     >
       {/* Section Header */}
       <SectionHeader
-        title="Sélection du jour"
+        title={t("bestSeller.title")}
         action={
           <div className="flex items-center gap-3">
-            <ViewAllButton label="Voir tout" count={40} href="/search" />
+            <ViewAllButton label={tCommon("viewAll")} count={40} href="/search" />
             <div className="hidden sm:block">
               <ScrollArrows scrollRef={scrollRef} />
             </div>

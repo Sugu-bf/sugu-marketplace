@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Ban, Gauge, Globe, Link2, Loader2, ShieldAlert, Users, Wallet } from "lucide-react";
 import { Button, Modal, QuantitySelector } from "@/components/ui";
@@ -11,13 +11,13 @@ import { fetchMyGroupBuyStanding, launchGroupBuy } from "../api/group-buy.api";
 import type { GroupBuyOffer, GroupBuyStanding } from "../api/group-buy.schemas";
 import {
   closingTierAt,
-  formatCentimes,
   formatDay,
   isBulkReservation,
   loginHref,
-  plural,
   refusalOf,
+  centimesToXof,
 } from "../lib/group-buy-format";
+import { useMoney } from "@/features/currency/Price";
 
 type GroupableOffer = Extract<GroupBuyOffer, { groupable: true }>;
 
@@ -35,6 +35,8 @@ interface LaunchGroupDialogProps {
  * opens right after, ready to share.
  */
 export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }: LaunchGroupDialogProps) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const router = useRouter();
   const tiers = [...offer.tiers].sort((a, b) => a.min_qty - b.min_qty);
   const topTier = tiers.at(-1)?.min_qty ?? 2;
@@ -80,7 +82,7 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
       const response = await launchGroupBuy({ productId, variantId, qty, visibility, city });
       router.push(`/groupe/${response.data.code}?new=1`);
     } catch (err) {
-      const refusal = refusalOf(err);
+      const refusal = refusalOf(err, t("errors.generic"));
       if (refusal.status === 401) {
         router.push(loginHref(`${window.location.pathname}${window.location.search}`));
         return;
@@ -101,12 +103,12 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
   };
 
   return (
-    <Modal open={open} onClose={busy ? () => undefined : onClose} title="Lancer un achat groupé" size="md">
+    <Modal open={open} onClose={busy ? () => undefined : onClose} title={t("launch.title")} size="md">
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-foreground">Votre quantité</p>
-            <p className="text-xs text-foreground/60">Les autres membres ajoutent la leur.</p>
+            <p className="text-sm font-semibold text-foreground">{t("yourQty")}</p>
+            <p className="text-xs text-foreground/60">{t("launch.othersAdd")}</p>
           </div>
           <QuantitySelector value={qty} onChange={setQty} min={1} max={maxQty} size="md" />
         </div>
@@ -117,8 +119,7 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
           <p className="flex items-start gap-1.5 text-xs text-foreground/70">
             <Gauge size={14} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
             <span>
-              Votre niveau {standing.level_label} : jusqu’à {maxQty} {plural(maxQty, "unité", "unités")} ici. Chaque commande
-              livrée augmente ce plafond.
+              {t("trustHint", { level: standing.level_label, max: maxQty })}
             </span>
           </p>
         )}
@@ -127,11 +128,9 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
           <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
             <Wallet size={16} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
             <span>
-              {standing?.prepay_required
-                ? "Votre compte paie d’avance : à la clôture, vous paierez votre part en ligne en premier."
-                : "Avec cette quantité, vous paierez votre part en ligne en premier à la clôture."}
+              {standing?.prepay_required ? t("paysFirst.prepay") : t("paysFirst.bulk")}
               {offer.confirm_rules?.window_hours
-                ? ` Vous aurez ${offer.confirm_rules.window_hours} h pour payer, sinon la place est libérée.`
+                ? ` ${t("paysFirst.window", { hours: offer.confirm_rules.window_hours })}`
                 : ""}
             </span>
           </p>
@@ -139,44 +138,43 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
 
         {firstTier && (
           <p className="rounded-xl bg-primary-50 px-3 py-2.5 text-sm text-primary-900">
-            {missing > 0 ? (
-              <>
-                Il manque <span className="font-bold">{missing}</span> unité{missing > 1 ? "s" : ""} pour le premier palier à{" "}
-                <span className="font-bold">{formatCentimes(firstTier.unit_price)}</span>. Jusqu’à{" "}
-                {formatCentimes(offer.best_unit_price)} au dernier palier.
-              </>
-            ) : (
-              <>
-                Le premier palier est atteint dès le lancement. Invitez du monde pour descendre jusqu’à{" "}
-                <span className="font-bold">{formatCentimes(offer.best_unit_price)}</span>.
-              </>
-            )}
+            {missing > 0
+              ? t.rich("launch.missing", {
+                  missing,
+                  price: money.text(centimesToXof(firstTier.unit_price)),
+                  best: money.text(centimesToXof(offer.best_unit_price)),
+                  b: (chunks) => <span className="font-bold">{chunks}</span>,
+                })
+              : t.rich("launch.reachedAtLaunch", {
+                  best: money.text(centimesToXof(offer.best_unit_price)),
+                  b: (chunks) => <span className="font-bold">{chunks}</span>,
+                })}
           </p>
         )}
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-foreground">Qui peut voir le groupe</legend>
+          <legend className="mb-2 text-sm font-semibold text-foreground">{t("launch.visibilityLegend")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             <Choice
               selected={visibility === "public"}
               onSelect={() => setVisibility("public")}
               icon={<Globe size={18} />}
-              title="Tout Feredia"
-              text="Visible dans les achats groupés : il se remplit plus vite."
+              title={t("launch.publicTitle")}
+              text={t("launch.publicText")}
             />
             <Choice
               selected={visibility === "private"}
               onSelect={() => setVisibility("private")}
               icon={<Link2 size={18} />}
-              title="Mes proches"
-              text="Seules les personnes qui ont le lien le voient."
+              title={t("launch.privateTitle")}
+              text={t("launch.privateText")}
             />
           </div>
         </fieldset>
 
         <div>
           <label htmlFor="gb-city" className="mb-1.5 block text-sm font-semibold text-foreground">
-            Ville <span className="font-normal text-foreground/50">(facultatif)</span>
+            {t("launch.city")} <span className="font-normal text-foreground/50">{t("launch.optional")}</span>
           </label>
           <input
             id="gb-city"
@@ -194,12 +192,12 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
             {error}
             {existingCode && (
               <Link href={`/groupe/${existingCode}`} className="mt-1 flex items-center gap-1 font-semibold text-red-800 underline">
-                Voir mon groupe <ArrowRight size={14} aria-hidden="true" />
+                {t("launch.seeMyGroup")} <ArrowRight size={14} aria-hidden="true" />
               </Link>
             )}
             {standingRefusal && (
               <Link href="/account/achats-groupes" className="mt-1 flex items-center gap-1 font-semibold text-red-800 underline">
-                Mes achats groupés <ArrowRight size={14} aria-hidden="true" />
+                {t("blocks.myGroupBuys")} <ArrowRight size={14} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -208,11 +206,10 @@ export function LaunchGroupDialog({ open, onClose, offer, productId, variantId }
         <div className="space-y-2">
           <Button variant="primary" size="lg" fullWidth pill onClick={submit} disabled={busy || block !== null}>
             {busy ? <Loader2 size={18} className="animate-spin" /> : <Users size={18} aria-hidden="true" />}
-            Lancer le groupe
+            {t("launch.submit")}
           </Button>
           <p className="text-center text-xs text-foreground/60">
-            Rien à payer maintenant. Le groupe reste ouvert {offer.open_hours} h. Si le prix est obtenu et que vous ne
-            commandez pas, cela compte comme un abandon.
+            {t("launch.footnote", { hours: offer.open_hours })}
           </p>
         </div>
       </div>
@@ -273,13 +270,17 @@ function blockOf(standing: GroupBuyStanding | null, basePrice: number): Standing
 }
 
 function StandingBlock({ block, standing }: { block: StandingBlockKind; standing: GroupBuyStanding }) {
-  const until = formatDay(standing.suspended_until, "Africa/Ouagadougou");
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
+  const until = formatDay(standing.suspended_until, { locale, timeZone: "Africa/Ouagadougou" });
   const text =
     block === "banned"
-      ? "Votre compte ne peut plus participer aux achats groupés. Contactez le service client pour en parler."
+      ? t("blocks.banned")
       : block === "suspended"
-        ? `Après des places laissées sans commande, vous ne pouvez plus rejoindre ni lancer de groupe${until ? ` jusqu’au ${until}` : " pour le moment"}.`
-        : `Votre plafond de réservation (niveau ${standing.level_label}) est atteint. Commandez ou libérez une place dans un autre groupe.`;
+        ? until
+          ? t("blocks.suspendedUntil", { date: until })
+          : t("blocks.suspendedNow")
+        : t("blocks.ceilingLaunch", { level: standing.level_label });
   const Icon = block === "banned" ? Ban : block === "suspended" ? ShieldAlert : Gauge;
 
   return (
@@ -290,7 +291,7 @@ function StandingBlock({ block, standing }: { block: StandingBlockKind; standing
       </p>
       {block !== "banned" && (
         <Link href="/account/achats-groupes" className="mt-1 flex items-center gap-1 pl-6 font-semibold underline">
-          {block === "suspended" ? "Voir ma fiabilité" : "Mes achats groupés"} <ArrowRight size={14} aria-hidden="true" />
+          {block === "suspended" ? t("blocks.seeStanding") : t("blocks.myGroupBuys")} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       )}
     </div>

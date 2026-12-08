@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { MapPin, Phone, Home, Briefcase, Users, Crosshair } from "lucide-react";
 import type { Address } from "@/features/account";
-import { formatAddressLines } from "../utils/address";
+import { addressLabelKey, formatAddressLines } from "../utils/address";
 
 // ─── Icon mapping for address labels ─────────────────────────
 
@@ -28,6 +30,8 @@ interface AddressPreviewProps {
  * Supports both server (link to /account/addresses) and client (onEdit callback) modes.
  */
 function AddressPreview({ address, onEdit, className }: AddressPreviewProps) {
+  const t = useTranslations("checkout");
+  const labelKey = addressLabelKey(address.label);
   return (
     <div
       className={cn(
@@ -46,10 +50,10 @@ function AddressPreview({ address, onEdit, className }: AddressPreviewProps) {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-foreground">
-                Adresse de livraison
+                {t("addressPreview.title")}
               </h3>
               <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                {address.label}
+                {labelKey ? t(`addressLabels.${labelKey}`) : address.label}
               </span>
             </div>
             <p className="text-sm text-foreground font-medium">
@@ -71,7 +75,7 @@ function AddressPreview({ address, onEdit, className }: AddressPreviewProps) {
             {address.latitude !== null && address.longitude !== null && (
               <p className="flex items-center gap-1.5 text-xs text-success mt-1">
                 <Crosshair size={12} />
-                Position GPS enregistrée
+                {t("addressPreview.gpsSaved")}
               </p>
             )}
           </div>
@@ -83,15 +87,15 @@ function AddressPreview({ address, onEdit, className }: AddressPreviewProps) {
             onClick={onEdit}
             className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors flex-shrink-0"
           >
-            Modifier
+            {t("addressPreview.edit")}
           </button>
         ) : (
-          <a
+          <Link
             href="/account/addresses"
             className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors flex-shrink-0"
           >
-            Modifier
-          </a>
+            {t("addressPreview.edit")}
+          </Link>
         )}
       </div>
     </div>

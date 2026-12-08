@@ -1,3 +1,8 @@
+import { formatMoney, formatNumber } from "@/i18n/format";
+import { DEFAULT_LOCALE, normalizeLocale, type Locale } from "@/i18n/locales";
+import frCommon from "../../messages/fr/common.json";
+import enCommon from "../../messages/en/common.json";
+
 // ─── Site / Brand ────────────────────────────────────────────
 export const SITE_NAME = "Feredia";
 export const PUBLISHER = { name: "SCYENS SARL", url: "https://scyens.com/" } as const;
@@ -54,39 +59,58 @@ export const CURRENCY = {
 } as const;
 
 /**
- * Format a price with the site currency.
- * Uses Intl.NumberFormat for correct thousand-separators and symbol placement.
+ * FCFA only (metadata, shared text). On screen, use <Price> or useMoney()
+ * from @/features/currency, which add the chosen display currency.
+ *
+ * Format a price with the site currency, in the language of the screen
+ * (default: French). The currency is the amount's (FCFA), never the
+ * language's: "12 500 F CFA" in French, "F CFA 12,500" in English.
  */
-export function formatPrice(amount: number): string {
-  return new Intl.NumberFormat(CURRENCY.locale, {
-    style: "currency",
-    currency: CURRENCY.code,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+export function formatPrice(amount: number, locale: string = DEFAULT_LOCALE): string {
+  return formatMoney(amount, { locale, currency: CURRENCY.code });
 }
+
+/** Price-range wording per language (messages/<lang>/common.json, "priceRange"). */
+const PRICE_RANGE_TEXT: Record<Locale, { under: string; over: string; between: string }> = {
+  fr: frCommon.priceRange,
+  en: enCommon.priceRange,
+};
 
 /**
  * Build a human-readable price-range label using the site currency symbol.
- * Examples:
+ * Examples (French, the default):
  *   formatPriceRangeLabel(0, 1000)       → "Moins de 1 000 FCFA"
  *   formatPriceRangeLabel(1000, 2000)    → "1 000 – 2 000 FCFA"
  *   formatPriceRangeLabel(5000, Infinity) → "Plus de 5 000 FCFA"
  */
-export function formatPriceRangeLabel(min: number, max: number): string {
-  const fmt = (n: number) =>
-    new Intl.NumberFormat(CURRENCY.locale, {
-      maximumFractionDigits: 0,
-    }).format(n);
+export function formatPriceRangeLabel(min: number, max: number, locale: string = DEFAULT_LOCALE): string {
+  const lang = normalizeLocale(locale) ?? DEFAULT_LOCALE;
+  const fmt = (n: number) => formatNumber(n, { locale: lang }, { maximumFractionDigits: 0 });
+  const text = PRICE_RANGE_TEXT[lang];
+  const fill = (template: string, values: Record<string, string>) =>
+    template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 
-  if (min === 0 || min <= 0) return `Moins de ${fmt(max)} ${CURRENCY.symbol}`;
-  if (max >= 999_999 || max === Infinity) return `Plus de ${fmt(min)} ${CURRENCY.symbol}`;
-  return `${fmt(min)} – ${fmt(max)} ${CURRENCY.symbol}`;
+  if (min === 0 || min <= 0) return fill(text.under, { amount: fmt(max), currency: CURRENCY.symbol });
+  if (max >= 999_999 || max === Infinity) return fill(text.over, { amount: fmt(min), currency: CURRENCY.symbol });
+  return fill(text.between, { min: fmt(min), max: fmt(max), currency: CURRENCY.symbol });
+}
+
+const PRICE_RANGE_BOUNDS = [
+  [0, 1000],
+  [1000, 2000],
+  [2000, 3000],
+  [3000, 5000],
+  [5000, 999999],
+] as const;
+
+/** Default price-range buckets, labelled in the given language (default: French). */
+export function priceRanges(locale: string = DEFAULT_LOCALE) {
+  return PRICE_RANGE_BOUNDS.map(([min, max]) => ({ min, max, label: formatPriceRangeLabel(min, max, locale) }));
 }
 
 /**
  * Default price-range buckets used across filters (search, category, etc.).
- * Labels are auto-generated from the CURRENCY constant.
+ * Labels are in French; use priceRanges(locale) for another language.
  */
 export const DEFAULT_PRICE_RANGES = [
   { min: 0, max: 1000, label: formatPriceRangeLabel(0, 1000) },
@@ -106,6 +130,17 @@ export const DEFAULT_PRICE_RANGES = [
  * où l'adresse avait été créée.
  */
 export const ADDRESS_LABELS = ["Domicile", "Bureau", "Famille", "Autre"] as const;
+
+/**
+ * The stored label (French, the API's value) → its key in common.addressLabels,
+ * to show it in the screen's language: t(`addressLabels.${ADDRESS_LABEL_KEYS[label]}`).
+ */
+export const ADDRESS_LABEL_KEYS = {
+  Domicile: "home",
+  Bureau: "office",
+  Famille: "family",
+  Autre: "other",
+} as const satisfies Record<(typeof ADDRESS_LABELS)[number], string>;
 
 export const DEFAULT_ADDRESS_LABEL = ADDRESS_LABELS[0];
 
@@ -129,9 +164,15 @@ export const DELIVERY_COUNTRIES = [
 
 export const DEFAULT_COUNTRY_CODE = "BF";
 
-/** Nom lisible d'un pays de livraison à partir de son code ISO. */
-export function countryName(code: string | null | undefined): string {
-  return (
-    DELIVERY_COUNTRIES.find((c) => c.code === code)?.name ?? code ?? ""
-  );
+/** Country names per language (messages/<lang>/common.json, "countries"). */
+const COUNTRY_NAMES: Record<Locale, Record<string, string>> = {
+  fr: frCommon.countries,
+  en: enCommon.countries,
+};
+
+/** Nom lisible d'un pays de livraison à partir de son code ISO, dans la langue donnée (défaut : français). */
+export function countryName(code: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  const lang = normalizeLocale(locale) ?? DEFAULT_LOCALE;
+  if (!code) return "";
+  return COUNTRY_NAMES[lang][code] ?? DELIVERY_COUNTRIES.find((c) => c.code === code)?.name ?? code;
 }

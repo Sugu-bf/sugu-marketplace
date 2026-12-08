@@ -1,1 +1,323 @@
-{}
+{
+  "label": "Achat groupé",
+  "productFallback": "Produit",
+  "perUnit": "l’unité",
+  "saving": "-{percent} %",
+  "units": "{count, plural, one {# unité} other {# unités}}",
+  "members": "{count, plural, one {# membre} other {# membres}}",
+  "yourQty": "Votre quantité",
+  "initiator": "Initiateur",
+  "status": {
+    "open": "Ouvert",
+    "confirming": "Confirmation du prix",
+    "locked": "Prix bloqué",
+    "failed": "Non atteint",
+    "finished": "Terminé",
+    "cancelled": "Annulé"
+  },
+  "remaining": {
+    "days": "{days} j {hours} h",
+    "hours": "{hours} h {minutes} min",
+    "minutes": "{minutes} min {seconds} s",
+    "seconds": "{seconds} s"
+  },
+  "deadline": {
+    "tomorrow": "demain à {time}",
+    "onDay": "{day} à {time}"
+  },
+  "nextStep": {
+    "provisional": "Prix provisoire : {price} l’unité",
+    "failed": "Prix de groupe non atteint",
+    "final": "Prix final : {price} l’unité",
+    "missing": "Plus que {missing} pour passer à {price}",
+    "best": "Meilleur prix atteint",
+    "first": "Premier palier à atteindre"
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Réessayez dans un instant."
+  },
+  "countdown": {
+    "closing": "Clôture en cours",
+    "closesIn": "Ferme dans",
+    "still": "Encore",
+    "toOrder": "pour commander",
+    "ordersClosed": "Commandes closes",
+    "toPay": "pour payer",
+    "payDeadlinePassed": "Délai de paiement passé",
+    "priceConfirmedIn": "Prix confirmé dans",
+    "confirmationInProgress": "Confirmation en cours"
+  },
+  "actions": {
+    "payShare": "Payer ma part en ligne · {amount}",
+    "orderForGroup": "Commander pour le groupe",
+    "orderMyShare": "Commander ma part",
+    "orderMyShareWithAmount": "Commander ma part · {amount}",
+    "launch": "Lancer un groupe",
+    "launchOwn": "Lancer mon propre groupe",
+    "join": "Rejoindre",
+    "openGroups": "Groupes ouverts"
+  },
+  "card": {
+    "ariaLabel": "Achat groupé : {name}, {count, plural, one {# membre} other {# membres}}",
+    "counts": "{members, plural, one {# membre} other {# membres}} · {reserved, plural, one {# réservé} other {# réservés}}"
+  },
+  "nav": {
+    "label": "Achats groupés",
+    "labelWithCount": "Achats groupés, {count, plural, one {# groupe ouvert} other {# groupes ouverts}}"
+  },
+  "offer": {
+    "title": "Jusqu’à -{percent} % en achetant à plusieurs",
+    "intro": "Rejoignez ou lancez un groupe : le prix baisse pour tous à chaque palier. Rien à payer avant la clôture.",
+    "upTo": "jusqu’à",
+    "tiersLabel": "Paliers du groupe",
+    "tierFrom": "Dès {qty}",
+    "openGroups": "{count, plural, =1 {Un groupe est ouvert} other {# groupes sont ouverts}} sur ce produit",
+    "groupLine": "{count, plural, one {# membre} other {# membres}} · {price}"
+  },
+  "progress": {
+    "ariaLabel": "Quantité réservée par le groupe",
+    "valueText": "{reserved, plural, one {# réservé} other {# réservés}} sur {top} pour le meilleur prix",
+    "tiersLabel": "Paliers de prix",
+    "tierFrom": "Dès {qty, number}",
+    "reached": "palier atteint",
+    "toReach": "palier à atteindre"
+  },
+  "list": {
+    "sortLabel": "Trier les groupes",
+    "sorts": {
+      "trending": "Bientôt au palier",
+      "endingSoon": "Bientôt fermés",
+      "bestSaving": "Plus grosses remises",
+      "newest": "Nouveaux"
+    },
+    "emptyTitle": "Aucun groupe ouvert pour le moment",
+    "emptyText": "Les produits vendus avec des prix de gros proposent « Acheter en groupe » sur leur fiche. Lancez le premier groupe et partagez-le.",
+    "browse": "Parcourir les produits",
+    "more": "Voir plus de groupes"
+  },
+  "home": {
+    "title": "Achats groupés en cours",
+    "subtitle": "Rejoignez un groupe : plus on est nombreux, moins on paie.",
+    "viewAll": "Tous les groupes",
+    "seeAllOpen": "Voir tous les groupes ouverts"
+  },
+  "share": {
+    "text": "Rejoins mon achat groupé sur Feredia : {name}. Plus on est nombreux, moins on paie.",
+    "textWithBest": "Rejoins mon achat groupé sur Feredia : {name}. Jusqu’à {best} au lieu de {base}. Plus on est nombreux, moins on paie.",
+    "productFallback": "ce produit",
+    "copySuccess": "Lien copié. Collez-le où vous voulez.",
+    "copyError": "Copie impossible. Sélectionnez le lien et copiez-le.",
+    "nativeTitle": "Achat groupé sur Feredia",
+    "whatsapp": "Partager sur WhatsApp",
+    "native": "Partager",
+    "copied": "Copié",
+    "copy": "Copier le lien"
+  },
+  "blocks": {
+    "banned": "Votre compte ne peut plus participer aux achats groupés. Contactez le service client pour en parler.",
+    "suspendedUntil": "Après des places laissées sans commande, vous ne pouvez plus rejoindre ni lancer de groupe jusqu’au {date}.",
+    "suspendedNow": "Après des places laissées sans commande, vous ne pouvez plus rejoindre ni lancer de groupe pour le moment.",
+    "ceilingLaunch": "Votre plafond de réservation (niveau {level}) est atteint. Commandez ou libérez une place dans un autre groupe.",
+    "ceilingJoin": "Votre plafond de réservation (niveau {level}) est atteint. Commandez ou libérez une place dans un autre groupe pour rejoindre celui-ci.",
+    "seeStanding": "Voir ma fiabilité",
+    "myGroupBuys": "Mes achats groupés"
+  },
+  "trustHint": "Votre niveau {level} : jusqu’à {max, plural, one {# unité} other {# unités}} ici. Chaque commande livrée augmente ce plafond.",
+  "paysFirst": {
+    "prepay": "Votre compte paie d’avance : à la clôture, vous paierez votre part en ligne en premier.",
+    "bulk": "Avec cette quantité, vous paierez votre part en ligne en premier à la clôture.",
+    "window": "Vous aurez {hours} h pour payer, sinon la place est libérée."
+  },
+  "confirmingWait": "Les grosses réservations confirment le prix jusqu’à <deadline></deadline> ; vous pourrez commander juste après.",
+  "standing": {
+    "title": "Ma fiabilité",
+    "level": "Niveau {level}",
+    "delivered": "{count, plural, one {# commande livrée} other {# commandes livrées}}. Chaque commande livrée augmente votre plafond.",
+    "noCeiling": "Pas de plafond de réservation",
+    "ceiling": "Plafond : {amount}",
+    "reserved": "Réservé : {amount}",
+    "ceilingUsedLabel": "Part du plafond déjà réservée",
+    "available": "Encore possible : {amount}, au prix normal, tous groupes en cours compris.",
+    "suspendedUntil": "Vous ne pouvez plus rejoindre ni lancer de groupe jusqu’au {date}. Vos places déjà réservées restent valables.",
+    "suspendedNow": "Vous ne pouvez plus rejoindre ni lancer de groupe pour le moment. Vos places déjà réservées restent valables.",
+    "prepay": "Paiement d’avance : à chaque clôture, vous payez votre part en ligne en premier, avant les autres membres.",
+    "noStrikes": "Aucun abandon en cours",
+    "activeStrikes": "{count, plural, one {# abandon compte} other {# abandons comptent}} en ce moment",
+    "thanks": "Merci de tenir vos engagements.",
+    "strikeOn": "Le {date}",
+    "strikeGroup": "groupe {code}",
+    "strikeVoided": "Annulé par Feredia",
+    "strikeCountsUntil": "Compte jusqu’au {date}",
+    "rules": "Une place laissée sans commande après le prix obtenu, une grosse réservation non payée à temps ou un colis refusé à la livraison compte comme un abandon pendant {windowDays} jours. À {suspendAfter} abandons : pas de nouveau groupe pendant {suspensionDays} jours ; à {prepayAfter} : {longSuspensionDays} jours, puis paiement d’avance."
+  },
+  "launch": {
+    "title": "Lancer un achat groupé",
+    "othersAdd": "Les autres membres ajoutent la leur.",
+    "missing": "Il manque <b>{missing}</b> {missing, plural, one {unité} other {unités}} pour le premier palier à <b>{price}</b>. Jusqu’à {best} au dernier palier.",
+    "reachedAtLaunch": "Le premier palier est atteint dès le lancement. Invitez du monde pour descendre jusqu’à <b>{best}</b>.",
+    "visibilityLegend": "Qui peut voir le groupe",
+    "publicTitle": "Tout Feredia",
+    "publicText": "Visible dans les achats groupés : il se remplit plus vite.",
+    "privateTitle": "Mes proches",
+    "privateText": "Seules les personnes qui ont le lien le voient.",
+    "city": "Ville",
+    "optional": "(facultatif)",
+    "seeMyGroup": "Voir mon groupe",
+    "submit": "Lancer le groupe",
+    "footnote": "Rien à payer maintenant. Le groupe reste ouvert {hours} h. Si le prix est obtenu et que vous ne commandez pas, cela compte comme un abandon."
+  },
+  "mine": {
+    "memberStatus": {
+      "reserved": "Place réservée",
+      "ordered": "Commandé",
+      "left": "Parti",
+      "expired": "Pas commandé à temps",
+      "removed": "Retiré",
+      "tierMissed": "Palier non atteint",
+      "groupCancelled": "Groupe annulé"
+    },
+    "stats": {
+      "saved": "Économisé grâce aux groupes",
+      "joined": "Groupes rejoints",
+      "launched": "Groupes lancés",
+      "invited": "Personnes invitées"
+    },
+    "tabsLabel": "Mes groupes",
+    "tabs": {
+      "active": "En cours",
+      "past": "Terminés"
+    },
+    "loadError": "Impossible de charger vos groupes.",
+    "retry": "Réessayer",
+    "emptyActive": "Aucun groupe en cours",
+    "emptyPast": "Aucun groupe terminé",
+    "emptyText": "Rejoignez un groupe ouvert : plus on est nombreux, moins on paie.",
+    "seeOpen": "Voir les groupes ouverts",
+    "rowLine": "{qty, plural, one {# unité} other {# unités}} · {price} l’unité · part {share}",
+    "payFirstNote": "Payez votre part en ligne avant <deadline></deadline> pour confirmer le prix. Sans paiement, votre place est libérée et cela compte comme un abandon.",
+    "trackOrder": "Suivre la commande",
+    "seeGroup": "Voir le groupe"
+  },
+  "page": {
+    "launchedBy": "Lancé par {name}",
+    "seeProduct": "Voir la fiche produit",
+    "asideLabel": "Où en est le groupe",
+    "sessionExpired": "Votre session de paiement a expiré. Cliquez de nouveau sur « Commander ma part » pour reprendre.",
+    "justLaunched": "Votre groupe est lancé. Partagez-le maintenant : chaque personne qui rejoint fait baisser le prix.",
+    "priceNow": "Prix du groupe maintenant",
+    "priceProvisional": "Prix provisoire du groupe",
+    "price": "Prix du groupe",
+    "statMembers": {
+      "one": "membre",
+      "other": "membres"
+    },
+    "statReserved": {
+      "one": "réservé",
+      "other": "réservés"
+    },
+    "statRemaining": {
+      "one": "unité encore possible",
+      "other": "unités encore possibles"
+    },
+    "statOrdered": {
+      "one": "a commandé",
+      "other": "ont commandé"
+    },
+    "orderedOf": "{ordered, plural, one {# membre} other {# membres}} sur {total} {ordered, plural, one {a déjà commandé} other {ont déjà commandé}}",
+    "inviteTitle": "Invitez vos proches",
+    "inviteText": "Plus le groupe grandit, plus le prix baisse pour tout le monde, vous compris.",
+    "deliveryGrouped": "Un seul colis pour le groupe",
+    "deliverySplit": "Chacun reçoit sa part",
+    "deliveryGroupedText": "L’initiateur commande et reçoit tout, puis remet sa part à chacun. Chaque membre le règle directement.",
+    "deliverySplitText": "Chaque membre commande sa part et se fait livrer à son adresse, au prix du groupe.",
+    "freeJoinTitle": "Rien à payer pour rejoindre",
+    "freeJoinText": "Vous payez votre part seulement après la clôture, au prix atteint, à la livraison ou par mobile money. Les grosses réservations paient en ligne en premier.",
+    "membersTitle": "Membres du groupe ({count})",
+    "noMembers": "Personne pour l’instant. Soyez le premier.",
+    "hasOrdered": "A commandé",
+    "othersHidden": "et {count, plural, one {# autre membre} other {# autres membres}}",
+    "howTitle": "Comment ça marche",
+    "how": {
+      "joinTitle": "Rejoignez gratuitement",
+      "joinText": "Réservez votre quantité. Rien à payer, vous pouvez la changer ou partir tant que le groupe est ouvert.",
+      "dropTitle": "Le prix baisse",
+      "dropText": "À chaque palier atteint, le prix baisse pour tous les membres. Partagez pour y arriver plus vite.",
+      "orderTitle": "Commandez votre part",
+      "orderText": "À la clôture, le prix atteint est bloqué. Vous commandez votre part à ce prix, jamais plus cher que le prix normal."
+    },
+    "leaveTitle": "Quitter le groupe ?",
+    "leaveText": "Votre place est libérée et le groupe perd vos {count, plural, one {# unité} other {# unités}}. Vous pourrez le rejoindre de nouveau tant qu’il reste ouvert.",
+    "stay": "Rester dans le groupe",
+    "leave": "Quitter",
+    "joined": "Vous faites partie du groupe. Partagez-le pour faire baisser le prix.",
+    "qtyUpdated": "Quantité mise à jour.",
+    "left": "Vous avez quitté le groupe.",
+    "loginToJoin": "Se connecter pour rejoindre",
+    "freeNow": "Gratuit, sans paiement maintenant.",
+    "removed": "Vous avez été retiré de ce groupe.",
+    "full": "Le groupe est complet. Lancez-en un autre depuis la fiche produit.",
+    "notAccepted": "Ce groupe n’accepte pas votre adhésion.",
+    "initiatorPays": "L’initiateur paie pour tout le groupe en ligne. Votre part reste à lui régler directement.",
+    "payWindowPassed": "Le délai pour payer votre part est passé. Le groupe termine la confirmation du prix.",
+    "provisionalNote": "Prix provisoire : {price} l’unité. Il peut encore changer si une grosse réservation n’est pas payée. Vous recevrez un message dès que vous pourrez commander.",
+    "closedConfirming": "Le groupe est fermé aux nouveaux membres. Les grosses réservations confirment le prix jusqu’à <deadline></deadline>.",
+    "lockedAt": "Prix bloqué à {price} l’unité.",
+    "orderForGroupQty": "Commandez pour tout le groupe : {qty} unités, un seul colis.",
+    "orderYourShare": "Commandez votre part : {qty, plural, one {# unité} other {# unités}}.",
+    "paymentNote": "Paiement à la livraison ou par mobile money, comme une commande normale. Livraison en plus.",
+    "abandonWarning": "Le prix a été obtenu avec votre place : sans commande avant la fin du délai, cela compte comme un abandon.",
+    "initiatorOrders": "L’initiateur commande pour tout le groupe et vous remet votre part. Vous lui réglez directement {amount}.",
+    "closedToNew": "Le groupe est fermé aux nouveaux membres.",
+    "failedOrdered": "Le palier n’a pas été atteint avec les autres membres. Votre commande reste valable au prix que vous avez payé.",
+    "failedSomeOrdered": "Le groupe n’a pas atteint le palier à temps. Vous n’avez rien payé.",
+    "failedNone": "Le groupe n’a pas atteint le premier palier à temps. Personne n’a rien payé.",
+    "cancelled": "Ce groupe a été annulé. Aucune commande déjà passée n’est touchée.",
+    "finished": "Ce groupe est terminé.",
+    "notOrderedInTime": "Vous n’avez pas commandé votre part à temps.",
+    "relaunch": "Relancer le groupe",
+    "estimatedShare": "Votre part estimée : <b>{amount}</b>",
+    "priceWithYou": "Avec vous, le prix passe à {price} pour tout le groupe.",
+    "priceDropsMore": "Le prix baisse encore si le groupe grandit.",
+    "joinButton": "Rejoindre le groupe",
+    "joinFootnote": "Rien à payer maintenant. Si le prix est obtenu et que vous ne commandez pas, cela compte comme un abandon.",
+    "memberLaunched": "Vous avez lancé ce groupe.",
+    "memberJoined": "Vous faites partie du groupe.",
+    "memberReserved": "{qty, plural, one {# unité réservée} other {# unités réservées}}, part estimée {amount}.",
+    "changeQty": "Changer ma quantité",
+    "validate": "Valider",
+    "closeNote": "À la clôture, le prix atteint est bloqué et vous recevez un message pour commander votre part. Sans commande, cela compte comme un abandon.",
+    "cantCome": "Vous ne pouvez plus venir ? Quittez le groupe plutôt que de laisser votre place sans commande.",
+    "leaveGroup": "Quitter le groupe",
+    "payFirstPrepay": "Votre compte paie d’avance : payez votre part en ligne pour garder votre place.",
+    "payFirstBulk": "Votre réservation pèse sur le prix de tout le groupe : payez votre part en ligne pour le confirmer.",
+    "payFirstPrice": "Prix : {price} l’unité.",
+    "payFirstWarning": "Sans paiement avant <deadline></deadline>, votre place est libérée et cela compte comme un abandon.",
+    "mobileMoneyOnly": "Mobile money uniquement (Orange Money, Moov Money, Wave). Livraison en plus. Les autres membres commandent après vous.",
+    "paymentReceived": "Paiement reçu : votre part est confirmée.",
+    "orderPlaced": "Votre commande est passée.",
+    "othersAfter": "Les autres membres pourront commander après <deadline></deadline>.",
+    "paymentPending": "Commande créée, paiement pas encore reçu. Terminez le paiement avant <deadline></deadline>, sinon votre place est libérée et cela compte comme un abandon.",
+    "finishPayment": "Terminer le paiement",
+    "unconfirmed": "Votre place a été libérée : votre part n’a pas été payée avant la fin de la confirmation du prix.",
+    "trackMyOrder": "Suivre ma commande",
+    "orderedAtGroupPrice": "Votre commande est passée au prix du groupe.",
+    "orderedAtGroupPriceNumber": "Votre commande est passée au prix du groupe (n° {number})."
+  },
+  "listPage": {
+    "metaTitle": "Achats groupés",
+    "metaDescription": "Rejoignez un achat groupé sur Feredia : plus on est nombreux, moins on paie. Gratuit pour rejoindre, vous payez votre part au prix atteint.",
+    "heroTitle": "Plus on est nombreux, moins on paie.",
+    "heroText": "Rejoignez un groupe gratuitement, invitez vos proches, et commandez votre part au prix atteint à la clôture.",
+    "perkJoin": "Rejoignez sans payer",
+    "perkDrop": "Le prix baisse à chaque palier",
+    "perkNeverMore": "Jamais plus cher que le prix normal"
+  },
+  "groupPage": {
+    "metaTitle": "Achat groupé",
+    "metaTitleProduct": "Achat groupé : {product}",
+    "productFallback": "un produit",
+    "metaOpen": "{count, plural, one {# membre} other {# membres}}, déjà {price} l’unité. Rejoignez le groupe : plus on est nombreux, moins on paie.",
+    "metaClosed": "Achat groupé sur Feredia : {product}.",
+    "breadcrumbFallback": "Groupe {code}"
+  }
+}

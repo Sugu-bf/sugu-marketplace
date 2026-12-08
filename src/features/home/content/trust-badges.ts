@@ -9,10 +9,17 @@ import { CONTACT } from "@/lib/constants";
  * page, online payment goes through Mobile Money, and the support answers at
  * the one public address. The former badges promised free delivery
  * everywhere, a 24/7 support and "100 % satisfaction", none of which is true.
+ *
+ * title / subtitle are keys of the "home" namespace, translated at render.
  */
 export const TRUST_BADGES: TrustBadge[] = [
-  { iconName: "award", title: "Vendeurs vérifiés", subtitle: "Chaque boutique est vérifiée avant de vendre" },
-  { iconName: "truck", title: "Suivi de commande", subtitle: "Chaque étape jusqu'à la livraison" },
-  { iconName: "shield-check", title: "Paiement Mobile Money", subtitle: "Payez avec votre compte Mobile Money" },
-  { iconName: "headphones", title: "Une question ?", subtitle: `Écrivez à ${CONTACT.email}` },
+  { iconName: "award", title: "trust.verifiedSellers.title", subtitle: "trust.verifiedSellers.subtitle" },
+  { iconName: "truck", title: "trust.orderTracking.title", subtitle: "trust.orderTracking.subtitle" },
+  { iconName: "shield-check", title: "trust.mobileMoney.title", subtitle: "trust.mobileMoney.subtitle" },
+  {
+    iconName: "headphones",
+    title: "trust.question.title",
+    subtitle: "trust.question.subtitle",
+    values: { email: CONTACT.email },
+  },
 ];

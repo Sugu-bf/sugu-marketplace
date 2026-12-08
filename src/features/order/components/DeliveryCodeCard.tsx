@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   AlertCircle,
   CheckCircle2,
@@ -31,6 +32,7 @@ const HEADING_ID = "delivery-code-heading";
  * il ne le peut pas, la raison est dite et aucun code n'est affiché.
  */
 export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCardProps) {
+  const t = useTranslations("orders.deliveryCode");
   const { deliveries, isLoading, isRetrying, problem, retry } = useDeliveryCode(orderId, signal);
 
   // Commande close ou sans livraison : rien à confirmer, rien à afficher.
@@ -48,7 +50,7 @@ export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCar
       <div className="flex items-center gap-2">
         <KeyRound size={18} className="flex-shrink-0 text-primary" aria-hidden="true" />
         <h2 id={HEADING_ID} className="text-base font-bold text-foreground">
-          Code de confirmation de livraison
+          {t("title")}
         </h2>
       </div>
 
@@ -56,22 +58,22 @@ export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCar
         {isLoading && !problem && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            Chargement de votre code…
+            {t("loading")}
           </p>
         )}
 
         {problem === "sign_in" && (
           <Notice icon={AlertCircle} tone="neutral">
-            Connectez-vous avec le compte qui a passé la commande pour lire votre code.{" "}
+            {t("signIn")}{" "}
             <Link href="/login" className="font-semibold text-primary underline underline-offset-2">
-              Se connecter
+              {t("signInLink")}
             </Link>
           </Notice>
         )}
 
         {problem === "not_yours" && (
           <Notice icon={AlertCircle} tone="neutral">
-            Ce code n&apos;est lisible que par le compte qui a passé la commande.
+            {t("notYours")}
           </Notice>
         )}
 
@@ -79,7 +81,7 @@ export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCar
           <DeliveryCodeEntryView
             key={delivery.shipmentId}
             delivery={delivery}
-            label={shown.length > 1 ? `Livraison ${index + 1} sur ${shown.length}` : null}
+            label={shown.length > 1 ? t("shipmentOf", { index: index + 1, total: shown.length }) : null}
           />
         ))}
 
@@ -88,10 +90,7 @@ export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCar
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
             <p className="flex items-start gap-2 text-sm text-red-700">
               <WifiOff size={16} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
-              <span>
-                L&apos;état de votre code ne peut pas être vérifié pour le moment : il reste masqué
-                tant que la vérification n&apos;a pas réussi. Vérifiez votre connexion, puis réessayez.
-              </span>
+              <span>{t("unverified")}</span>
             </p>
             <button
               type="button"
@@ -100,7 +99,7 @@ export function DeliveryCodeCard({ orderId, signal, className }: DeliveryCodeCar
               className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
             >
               <RefreshCw size={14} className={cn(isRetrying && "animate-spin")} aria-hidden="true" />
-              {isRetrying ? "Nouvel essai…" : "Réessayer"}
+              {isRetrying ? t("retrying") : t("retry")}
             </button>
           </div>
         )}
@@ -118,6 +117,7 @@ function DeliveryCodeEntryView({
   delivery: DeliveryCodeEntry;
   label: string | null;
 }) {
+  const t = useTranslations("orders.deliveryCode");
   const heading = label ? (
     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
   ) : null;
@@ -132,12 +132,12 @@ function DeliveryCodeEntryView({
               {delivery.code}
             </span>
             {/* Lu caractère par caractère, pas comme un mot. */}
-            <span className="sr-only">Votre code : {delivery.code.split("").join(" ")}</span>
+            <span className="sr-only">{t("yourCode", { code: delivery.code.split("").join(" ") })}</span>
           </p>
         </div>
         <p className="text-sm text-muted-foreground">{delivery.message}</p>
         <p className="text-xs text-muted-foreground">
-          Ne le donnez à personne d&apos;autre, et jamais avant d&apos;avoir le colis en main.
+          {t("keepSecret")}
         </p>
       </div>
     );

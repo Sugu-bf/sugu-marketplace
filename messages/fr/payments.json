@@ -1,1 +1,44 @@
-{}
+{
+  "result": {
+    "viewOrders": "Voir mes commandes",
+    "continueShopping": "Continuer mes achats",
+    "checking": {
+      "title": "Paiement en cours de vérification",
+      "lead": "Nous attendons la confirmation de votre paiement. Cela ne prend généralement que quelques secondes, ne fermez pas cette page.",
+      "leadWithOrder": "Nous attendons la confirmation de votre paiement pour la commande n° {orderNumber}. Cela ne prend généralement que quelques secondes, ne fermez pas cette page."
+    },
+    "stillProcessing": {
+      "title": "Paiement toujours en cours",
+      "lead": "La confirmation de votre paiement prend plus de temps que prévu. Vous serez notifié dès qu'elle arrivera ; vous pouvez aussi suivre votre commande depuis vos commandes.",
+      "leadWithOrder": "La confirmation de votre paiement pour la commande n° {orderNumber} prend plus de temps que prévu. Vous serez notifié dès qu'elle arrivera ; vous pouvez aussi suivre votre commande depuis vos commandes."
+    },
+    "succeeded": {
+      "title": "Paiement confirmé !",
+      "lead": "Votre paiement de {amount} pour la commande n° {orderNumber} a été confirmé.",
+      "emailNotice": "Un email de confirmation vous sera envoyé sous peu."
+    },
+    "underReview": {
+      "title": "Paiement en cours de vérification par notre équipe",
+      "lead": "Votre paiement pour la commande n° {orderNumber} fait l'objet d'une vérification par notre équipe. Vous serez notifié dès qu'elle sera terminée, aucune action n'est nécessaire de votre part."
+    },
+    "failed": {
+      "title": "Paiement non abouti",
+      "backToShop": "Retour à la boutique",
+      "lead": "Le paiement n'a pas pu être finalisé. Aucun montant n'a été débité de votre compte.",
+      "causesTitle": "Causes possibles :",
+      "causeBalance": "Solde insuffisant sur votre compte mobile money",
+      "causeCancelled": "Transaction annulée manuellement",
+      "causeTimeout": "Délai d'attente dépassé (timeout)",
+      "support": "Besoin d'aide ? Contactez le support"
+    },
+    "login": {
+      "title": "Connectez-vous pour voir votre paiement",
+      "action": "Se connecter",
+      "lead": "Cette commande est liée à un compte. Connectez-vous pour connaître l'état de son paiement."
+    },
+    "unknown": {
+      "title": "État du paiement indisponible",
+      "lead": "Nous ne pouvons pas afficher l'état de ce paiement depuis ce lien. Retrouvez votre commande et son paiement dans vos commandes."
+    }
+  }
+}

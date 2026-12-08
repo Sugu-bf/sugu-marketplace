@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader, ProductCard, ViewAllButton } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 
@@ -13,13 +14,15 @@ interface CartSuggestionsProps {
  * wrap it in another <Link> — nested <a> tags are invalid HTML.
  */
 function CartSuggestions({ products }: CartSuggestionsProps) {
+  const t = useTranslations("cart");
+  const tCommon = useTranslations("common");
   if (!products.length) return null;
 
   return (
     <section aria-labelledby="cart-suggestions-heading">
       <SectionHeader
-        title="Vous aimerez aussi"
-        action={<ViewAllButton href="/search" label="Voir tout" />}
+        title={t("suggestions")}
+        action={<ViewAllButton href="/search" label={tCommon("viewAll")} />}
       />
 
       <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">

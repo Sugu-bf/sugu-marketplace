@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
+import { useMoney } from "@/features/currency/Price";
 import { usePaymentStatus } from "../hooks/usePaymentStatus";
 import type { PaymentStatus } from "../api/payment.schemas";
 
@@ -68,20 +69,22 @@ const secondaryAction = cn(
 );
 
 function OrdersAction({ primary = true }: { primary?: boolean }) {
+  const t = useTranslations("payments.result");
   return (
     <Link href="/account/orders" className={primary ? primaryAction : secondaryAction}>
       <Package size={18} />
-      Voir mes commandes
+      {t("viewOrders")}
       <ArrowRight size={16} />
     </Link>
   );
 }
 
-function ShopAction({ label = "Continuer mes achats" }: { label?: string }) {
+function ShopAction({ label }: { label?: string }) {
+  const t = useTranslations("payments.result");
   return (
     <Link href="/" className={secondaryAction}>
       <ShoppingBag size={18} />
-      {label}
+      {label ?? t("continueShopping")}
     </Link>
   );
 }
@@ -90,34 +93,31 @@ function Lead({ children }: { children: ReactNode }) {
   return <p className="text-muted-foreground text-sm sm:text-base">{children}</p>;
 }
 
-function forOrder(payment: PaymentStatus | null): string {
-  return payment ? ` pour la commande n° ${payment.order_number}` : "";
-}
-
 // ─── States ───────────────────────────────────────────────────
 
 function CheckingView({ payment }: { payment: PaymentStatus | null }) {
+  const t = useTranslations("payments.result.checking");
   return (
     <ResultLayout
       icon={<Loader2 size={40} className="text-primary animate-spin" strokeWidth={2.5} />}
       iconClassName="bg-primary-50 shadow-primary/10"
-      title="Paiement en cours de vérification"
+      title={t("title")}
       actions={<OrdersAction primary={false} />}
     >
       <Lead>
-        Nous attendons la confirmation de votre paiement{forOrder(payment)}. Cela ne prend
-        généralement que quelques secondes, ne fermez pas cette page.
+        {payment ? t("leadWithOrder", { orderNumber: payment.order_number }) : t("lead")}
       </Lead>
     </ResultLayout>
   );
 }
 
 function StillProcessingView({ payment }: { payment: PaymentStatus | null }) {
+  const t = useTranslations("payments.result.stillProcessing");
   return (
     <ResultLayout
       icon={<Clock size={40} className="text-white" strokeWidth={2.5} />}
       iconClassName="bg-gradient-to-br from-amber-400 to-orange-500 shadow-amber-500/30"
-      title="Paiement toujours en cours"
+      title={t("title")}
       actions={
         <>
           <OrdersAction />
@@ -126,20 +126,20 @@ function StillProcessingView({ payment }: { payment: PaymentStatus | null }) {
       }
     >
       <Lead>
-        La confirmation de votre paiement{forOrder(payment)} prend plus de temps que prévu.
-        Vous serez notifié dès qu&apos;elle arrivera ; vous pouvez aussi suivre votre commande
-        depuis vos commandes.
+        {payment ? t("leadWithOrder", { orderNumber: payment.order_number }) : t("lead")}
       </Lead>
     </ResultLayout>
   );
 }
 
 function SucceededView({ payment }: { payment: PaymentStatus }) {
+  const t = useTranslations("payments.result.succeeded");
+  const money = useMoney();
   return (
     <ResultLayout
       icon={<CheckCircle2 size={40} className="text-white" strokeWidth={2.5} />}
       iconClassName="bg-gradient-to-br from-green-400 to-emerald-500 shadow-green-500/30"
-      title="Paiement confirmé !"
+      title={t("title")}
       actions={
         <>
           <OrdersAction />
@@ -148,22 +148,25 @@ function SucceededView({ payment }: { payment: PaymentStatus }) {
       }
     >
       <Lead>
-        Votre paiement de {formatPrice(payment.amount)} pour la commande n°{" "}
-        {payment.order_number} a été confirmé.
+        {t("lead", {
+          amount: money.text(payment.amount, "pay"),
+          orderNumber: payment.order_number,
+        })}
       </Lead>
       <p className="text-xs text-muted-foreground/70">
-        Un email de confirmation vous sera envoyé sous peu.
+        {t("emailNotice")}
       </p>
     </ResultLayout>
   );
 }
 
 function UnderReviewView({ payment }: { payment: PaymentStatus }) {
+  const t = useTranslations("payments.result.underReview");
   return (
     <ResultLayout
       icon={<ShieldCheck size={40} className="text-white" strokeWidth={2.5} />}
       iconClassName="bg-gradient-to-br from-sky-400 to-blue-500 shadow-blue-500/30"
-      title="Paiement en cours de vérification par notre équipe"
+      title={t("title")}
       actions={
         <>
           <OrdersAction />
@@ -172,50 +175,49 @@ function UnderReviewView({ payment }: { payment: PaymentStatus }) {
       }
     >
       <Lead>
-        Votre paiement pour la commande n° {payment.order_number} fait l&apos;objet d&apos;une
-        vérification par notre équipe. Vous serez notifié dès qu&apos;elle sera terminée, aucune
-        action n&apos;est nécessaire de votre part.
+        {t("lead", { orderNumber: payment.order_number })}
       </Lead>
     </ResultLayout>
   );
 }
 
 function FailedView() {
+  const t = useTranslations("payments.result.failed");
+  const tr = useTranslations("payments.result");
   return (
     <ResultLayout
       icon={<XCircle size={40} className="text-white" strokeWidth={2.5} />}
       iconClassName="bg-gradient-to-br from-red-400 to-rose-500 shadow-red-500/30"
-      title="Paiement non abouti"
+      title={t("title")}
       actions={
         <>
           <Link href="/account/orders" className={primaryAction}>
             <RefreshCw size={18} />
-            Voir mes commandes
+            {tr("viewOrders")}
             <ArrowRight size={16} />
           </Link>
-          <ShopAction label="Retour à la boutique" />
+          <ShopAction label={t("backToShop")} />
         </>
       }
     >
       <Lead>
-        Le paiement n&apos;a pas pu être finalisé. Aucun montant n&apos;a été débité de votre
-        compte.
+        {t("lead")}
       </Lead>
       <div className="pt-4">
         <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-left">
-          <p className="text-sm font-medium text-amber-800 mb-2">Causes possibles :</p>
+          <p className="text-sm font-medium text-amber-800 mb-2">{t("causesTitle")}</p>
           <ul className="text-xs text-amber-700 space-y-1.5">
             <li className="flex items-start gap-2">
               <span className="mt-0.5">•</span>
-              <span>Solde insuffisant sur votre compte mobile money</span>
+              <span>{t("causeBalance")}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-0.5">•</span>
-              <span>Transaction annulée manuellement</span>
+              <span>{t("causeCancelled")}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-0.5">•</span>
-              <span>Délai d&apos;attente dépassé (timeout)</span>
+              <span>{t("causeTimeout")}</span>
             </li>
           </ul>
         </div>
@@ -226,7 +228,7 @@ function FailedView() {
           className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary-dark transition-colors"
         >
           <Headphones size={14} />
-          Besoin d&apos;aide ? Contactez le support
+          {t("support")}
         </Link>
       </div>
     </ResultLayout>
@@ -234,32 +236,33 @@ function FailedView() {
 }
 
 function LoginView({ returnTo }: { returnTo: string }) {
+  const t = useTranslations("payments.result.login");
   return (
     <ResultLayout
       icon={<LogIn size={40} className="text-primary" strokeWidth={2.5} />}
       iconClassName="bg-primary-50 shadow-primary/10"
-      title="Connectez-vous pour voir votre paiement"
+      title={t("title")}
       actions={
         <Link href={`/login?redirect=${encodeURIComponent(returnTo)}`} className={primaryAction}>
           <LogIn size={18} />
-          Se connecter
+          {t("action")}
         </Link>
       }
     >
       <Lead>
-        Cette commande est liée à un compte. Connectez-vous pour connaître l&apos;état de son
-        paiement.
+        {t("lead")}
       </Lead>
     </ResultLayout>
   );
 }
 
 function UnknownPaymentView() {
+  const t = useTranslations("payments.result.unknown");
   return (
     <ResultLayout
       icon={<Search size={40} className="text-muted-foreground" strokeWidth={2.5} />}
       iconClassName="bg-muted shadow-black/5"
-      title="État du paiement indisponible"
+      title={t("title")}
       actions={
         <>
           <OrdersAction />
@@ -268,8 +271,7 @@ function UnknownPaymentView() {
       }
     >
       <Lead>
-        Nous ne pouvons pas afficher l&apos;état de ce paiement depuis ce lien. Retrouvez votre
-        commande et son paiement dans vos commandes.
+        {t("lead")}
       </Lead>
     </ResultLayout>
   );

@@ -3,20 +3,29 @@ import { isApiError } from "@/lib/api";
 /**
  * Rules of the address form: the phone of the recipient, and what the user
  * is told when the backend refuses the address.
+ *
+ * Our own words are returned as keys under `account.addresses.errors`
+ * (translated at display); the backend's reasons are passed through as text.
  */
 
 /** An account keeps at most this many addresses (the backend's own limit). */
 export const MAX_ADDRESSES = 20;
 
-export const ADDRESS_LIMIT_MESSAGE =
-  `Vous avez atteint le nombre maximum de ${MAX_ADDRESSES} adresses. Supprimez-en une pour en ajouter une nouvelle.`;
+export type AddressErrorKey =
+  | "limit"
+  | "fullNameRequired"
+  | "phoneRequired"
+  | "cityRequired"
+  | "zoneRequired"
+  | "phoneBurkina"
+  | "phoneInternational"
+  | "network"
+  | "saveFailed";
 
-const BURKINA_MESSAGE =
-  "Numéro invalide : 8 chiffres pour le Burkina Faso, par exemple 70 12 34 56 ou +226 70 12 34 56.";
-const INTERNATIONAL_MESSAGE =
-  "Saisissez le numéro au format international, par exemple +225 07 12 34 56 78.";
+/** A message for the form: one of ours (a key), or the backend's own text. */
+export type AddressFormMessage = { key: AddressErrorKey } | { text: string };
 
-export type AddressPhoneCheck = { ok: true; e164: string } | { ok: false; message: string };
+export type AddressPhoneCheck = { ok: true; e164: string } | { ok: false; messageKey: AddressErrorKey };
 
 /**
  * The phone of the recipient in E.164 (`+226XXXXXXXX` for Burkina Faso).
@@ -35,10 +44,10 @@ export function normalizeAddressPhone(raw: string, countryCode: string): Address
   }
 
   if (phone.startsWith("+226")) {
-    return /^\+226\d{8}$/.test(phone) ? { ok: true, e164: phone } : { ok: false, message: BURKINA_MESSAGE };
+    return /^\+226\d{8}$/.test(phone) ? { ok: true, e164: phone } : { ok: false, messageKey: "phoneBurkina" };
   }
   if (/^\+[1-9]\d{7,14}$/.test(phone)) return { ok: true, e164: phone };
-  return { ok: false, message: countryCode === "BF" ? BURKINA_MESSAGE : INTERNATIONAL_MESSAGE };
+  return { ok: false, messageKey: countryCode === "BF" ? "phoneBurkina" : "phoneInternational" };
 }
 
 /**
@@ -46,16 +55,16 @@ export function normalizeAddressPhone(raw: string, countryCode: string): Address
  * gives for a refused address (its fields, or its limit of addresses), our
  * words for anything else.
  */
-export function addressSaveErrorMessage(err: unknown): string {
+export function addressSaveErrorMessage(err: unknown): AddressFormMessage {
   if (isApiError(err) && err.status === 422) {
     const fields = err.details?.errors as Record<string, string[]> | undefined;
     const reasons = fields ? Object.values(fields).flat().filter(Boolean) : [];
-    if (reasons.length > 0) return reasons.join(" ");
-    if (/maximum d'adresses/i.test(err.message)) return ADDRESS_LIMIT_MESSAGE;
-    if (err.message) return err.message;
+    if (reasons.length > 0) return { text: reasons.join(" ") };
+    if (/maximum d'adresses|maximum number of addresses/i.test(err.message)) return { key: "limit" };
+    if (err.message) return { text: err.message };
   }
   if (isApiError(err) && (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT")) {
-    return "Erreur réseau. Vérifiez votre connexion et réessayez.";
+    return { key: "network" };
   }
-  return "L'adresse n'a pas pu être enregistrée. Réessayez dans un instant.";
+  return { key: "saveFailed" };
 }

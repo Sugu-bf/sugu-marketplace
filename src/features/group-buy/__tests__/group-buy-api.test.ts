@@ -216,7 +216,7 @@ describe("group buy actions", () => {
     const error = await launchGroupBuy({ productId: "P1", qty: 1, visibility: "public" }).catch((e) => e);
 
     expect(isApiError(error)).toBe(true);
-    const refusal = refusalOf(error);
+    const refusal = refusalOf(error, "fallback");
     expect(refusal.code).toBe("ALREADY_RUNNING");
     expect(refusal.meta).toEqual({ code: "K7M2Q9XA" });
     expect(refusal.message).toContain("déjà un groupe");
@@ -238,7 +238,7 @@ describe("group buy actions", () => {
       ),
     );
 
-    const refusal = refusalOf(await joinGroupBuy("K7M2Q9XA", 9).catch((e) => e));
+    const refusal = refusalOf(await joinGroupBuy("K7M2Q9XA", 9).catch((e) => e), "fallback");
 
     expect(refusal.code).toBe("TRUST_CAP");
     expect(refusal.meta).toEqual({ max_qty: 3, level: "new" });

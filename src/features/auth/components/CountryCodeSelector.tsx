@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Search, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { DEFAULT_LOCALE, intlLocale } from "@/i18n/locales";
 import type { CountryCode } from "../models/auth";
 
 interface CountryCodeSelectorProps {
@@ -18,6 +20,8 @@ function CountryCodeSelector({
   onChange,
   className,
 }: CountryCodeSelectorProps) {
+  const t = useTranslations("auth.countrySelector");
+  const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -58,17 +62,30 @@ function CountryCodeSelector({
     }
   }, [isOpen]);
 
+  // ── Nom du pays dans la langue de l'écran ─────────────────
+  // Le français garde les noms de la liste ; les autres langues passent par Intl.
+  const nameOf = useMemo(() => {
+    if (locale === DEFAULT_LOCALE) return (c: CountryCode) => c.name;
+    let names: Intl.DisplayNames | null = null;
+    try {
+      names = new Intl.DisplayNames([intlLocale(locale)], { type: "region" });
+    } catch {
+      names = null;
+    }
+    return (c: CountryCode) => names?.of(c.code) ?? c.name;
+  }, [locale]);
+
   // ── Filtrage par nom ou indicatif ─────────────────────────
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return countryCodes;
     return countryCodes.filter(
       (c) =>
-        c.name.toLowerCase().includes(q) ||
+        nameOf(c).toLowerCase().includes(q) ||
         c.dialCode.includes(q) ||
         c.code.toLowerCase().includes(q)
     );
-  }, [query, countryCodes]);
+  }, [query, countryCodes, nameOf]);
 
   const handleOpen = () => {
     setIsOpen((prev) => !prev);
@@ -88,7 +105,7 @@ function CountryCodeSelector({
         type="button"
         onClick={handleOpen}
         className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label="Sélectionner l'indicatif téléphonique"
+        aria-label={t("trigger")}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
       >
@@ -106,7 +123,7 @@ function CountryCodeSelector({
         <div
           className="absolute left-0 top-full z-50 mt-1 w-64 overflow-hidden rounded-xl border border-border bg-background shadow-xl animate-fade-slide-down"
           role="listbox"
-          aria-label="Indicatifs téléphoniques"
+          aria-label={t("listLabel")}
         >
           {/* Champ de recherche */}
           <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
@@ -116,16 +133,16 @@ function CountryCodeSelector({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Chercher un pays..."
+              placeholder={t("searchPlaceholder")}
               className="flex-1 border-none bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              aria-label="Rechercher un pays"
+              aria-label={t("searchLabel")}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Effacer la recherche"
+                aria-label={t("clear")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -136,7 +153,7 @@ function CountryCodeSelector({
           <div className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
               <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                Aucun pays trouvé
+                {t("empty")}
               </p>
             ) : (
               filtered.map((cc) => (
@@ -152,7 +169,7 @@ function CountryCodeSelector({
                   )}
                 >
                   <span className="text-lg leading-none">{cc.flag}</span>
-                  <span className="flex-1 text-left">{cc.name}</span>
+                  <span className="flex-1 text-left">{nameOf(cc)}</span>
                   <span className="text-xs text-muted-foreground font-medium tabular-nums">
                     {cc.dialCode}
                   </span>

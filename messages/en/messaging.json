@@ -1,1 +1,174 @@
-{}
+{
+  "meta": {
+    "title": "Messages",
+    "description": "View and manage your conversations with sellers on Feredia."
+  },
+  "page": {
+    "selectConversation": "Select a conversation to get started"
+  },
+  "presence": {
+    "online": "Online",
+    "offline": "Offline",
+    "seenRecently": "Seen recently",
+    "seenToday": "Seen today",
+    "seenLongAgo": "Seen a long time ago"
+  },
+  "chatRoom": {
+    "fallbackName": "Chat",
+    "back": "Back",
+    "blocked": "This conversation is blocked: you can no longer write in it.",
+    "closed": "This conversation is closed: you can no longer write in it."
+  },
+  "contactPolicy": {
+    "notice": "For your safety, {list} are not passed on. Stay on Feredia to remain protected.",
+    "kinds": {
+      "phone": "phone numbers",
+      "email": "e-mail addresses",
+      "link": "external links"
+    }
+  },
+  "composer": {
+    "placeholder": "Write your message...",
+    "send": "Send message",
+    "addImage": "Add an image",
+    "removeFile": "Remove {name}",
+    "sendFailed": "Your message was not sent. Please try again.",
+    "rejected": {
+      "summary": "Some files were not added: {reasons}.",
+      "type": "only images, PDFs and Word documents are accepted",
+      "size": "10 MB max per file",
+      "count": "{max} files max per message"
+    }
+  },
+  "contactPanel": {
+    "seller": "Seller",
+    "visitStore": "Visit the store",
+    "recommended": "Recommended products",
+    "seeAll": "See all",
+    "noRecommended": "No recommended products"
+  },
+  "contactSeller": {
+    "label": "Contact",
+    "connecting": "Connecting...",
+    "startFailed": "The conversation could not be opened. Please try again."
+  },
+  "relativeTime": {
+    "justNow": "just now",
+    "seconds": "{count}s",
+    "minutes": "{count} min",
+    "hours": "{count}h",
+    "days": "{count}d",
+    "months": "{count} mo"
+  },
+  "roles": {
+    "seller": "Seller",
+    "agency": "Delivery agency",
+    "support": "Feredia Support",
+    "courier": "Courier"
+  },
+  "conversationCard": {
+    "fallbackName": "Conversation",
+    "hiddenMessage": "Message removed by moderation",
+    "startConversation": "Start the conversation..."
+  },
+  "conversationList": {
+    "title": "Messages",
+    "all": "All ({count})",
+    "unread": "Unread ({count})",
+    "search": "Search..."
+  },
+  "dateSeparator": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "emptyState": {
+    "title": "No conversations",
+    "subtitle": "Contact a seller to start a conversation"
+  },
+  "messageBubble": {
+    "enlarge": "Enlarge {name}",
+    "maskedTitle": "A phone number, e-mail address or external link was not passed on.",
+    "masked": "Contact details hidden",
+    "you": "You",
+    "close": "Close",
+    "enlargedImage": "Enlarged image"
+  },
+  "productCard": {
+    "view": "View {name}"
+  },
+  "readReceipt": {
+    "read": "Read",
+    "sent": "Sent"
+  },
+  "typing": {
+    "one": "{name} is typing",
+    "many": "{names} are typing"
+  },
+  "supportChat": {
+    "title": "Support Chat",
+    "openWidget": "Open support chat",
+    "closeWidget": "Close support chat",
+    "openChat": "Open the chat",
+    "status": {
+      "waiting": "Waiting for an agent...",
+      "withAgent": "With {name}",
+      "withAnyAgent": "With an agent",
+      "ended": "Chat ended",
+      "idle": "We're here to help!"
+    },
+    "end": "End the chat",
+    "endConfirm": "End this chat?",
+    "start": {
+      "title": "Need help?",
+      "line1": "Our team is ready to help you.",
+      "line2": "Describe your problem to get started.",
+      "subjectPlaceholder": "Subject (optional)",
+      "submit": "Start the chat"
+    },
+    "connecting": "Connecting...",
+    "signIn": "Sign in",
+    "signInToWrite": "Sign in to write to support.",
+    "genericError": "Something went wrong. Please try again.",
+    "you": "You",
+    "agentWillReply": "An agent will reply shortly...",
+    "agentTyping": "{name} is typing…",
+    "messagePlaceholder": "Your message...",
+    "send": "Send",
+    "newChat": "Start a new chat"
+  },
+  "supportPage": {
+    "meta": {
+      "title": "Support Chat",
+      "description": "Write to the Feredia support team from the chat."
+    },
+    "breadcrumbHelp": "Help centre",
+    "breadcrumbChat": "Support chat",
+    "title": "Support chat",
+    "subtitle": "Write to the Feredia team from this page.",
+    "startTitle": "Start a conversation",
+    "startDescription": "Open the chat to write to a Feredia agent. Your conversation stays here while it is open.",
+    "signedInOnly": "The chat is open to signed-in accounts.",
+    "steps": {
+      "open": {
+        "title": "Open the chat",
+        "description": "This button, or the orange button at the bottom right"
+      },
+      "describe": {
+        "title": "Describe your problem",
+        "description": "Enter a subject and start the chat"
+      },
+      "talk": {
+        "title": "Talk to an agent",
+        "description": "Their reply appears in the chat"
+      }
+    },
+    "helpTitle": "Help centre",
+    "helpDescription": "Answers to the most frequently asked questions.",
+    "helpLink": "See the FAQ",
+    "tipsTitle": "Tips",
+    "tips": {
+      "detail": "Describe your problem in detail",
+      "order": "For an order, open the chat from its tracking page: the order is attached to the conversation"
+    }
+  }
+}

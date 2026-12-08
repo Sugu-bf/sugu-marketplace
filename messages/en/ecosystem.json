@@ -1,1 +1,145 @@
-{}
+{
+  "shared": {
+    "whyEyebrow": "Why this page exists",
+    "whyTitle": "Clear access to the right Feredia solution.",
+    "ecosystemEyebrow": "Feredia ecosystem",
+    "ecosystemTitle": "Marketplace, business operations and payment stay connected."
+  },
+  "pages": {
+    "acheter": {
+      "metaTitle": "Shop on Feredia",
+      "eyebrow": "Shop on Feredia",
+      "title": "Find your products and order through a clear, local journey.",
+      "description": "Feredia brings products, stores, delivery and payment together to make online shopping easier in Burkina Faso.",
+      "intro": "This page guides shoppers to categories, stores and support without mixing in the areas reserved for professionals.",
+      "features": {
+        "products": {
+          "title": "Products to discover",
+          "description": "Browse categories and compare the offers available on the marketplace."
+        },
+        "stores": {
+          "title": "Identifiable stores",
+          "description": "View sellers' storefronts and the information attached to their offers."
+        },
+        "tracking": {
+          "title": "Tracked orders",
+          "description": "Find the key steps from your account and the tracking tools provided."
+        },
+        "payment": {
+          "title": "Connected payment",
+          "description": "SuguPay handles payment for eligible orders within the Feredia ecosystem."
+        }
+      },
+      "cta": "Discover products",
+      "secondaryCta": "See the stores"
+    },
+    "vendeurs": {
+      "metaTitle": "Sell on Feredia",
+      "eyebrow": "Sell on Feredia",
+      "title": "Grow your store with the Feredia Partenaires professional space.",
+      "description": "Showcase your products on the marketplace and manage catalogue, orders, delivery and revenue from Feredia Partenaires.",
+      "intro": "The marketplace remains the public shopping space. Feredia Partenaires gives sellers the tools they need to run their business.",
+      "features": {
+        "catalog": {
+          "title": "Catalogue",
+          "description": "Prepare clear product listings with prices, media and availability."
+        },
+        "orders": {
+          "title": "Orders",
+          "description": "Process each sale from a status shared with everyone involved."
+        },
+        "delivery": {
+          "title": "Delivery",
+          "description": "Coordinate packing and parcel pickup."
+        },
+        "activity": {
+          "title": "Activity tracking",
+          "description": "Find the operational and financial information that matters to your store."
+        }
+      },
+      "cta": "Discover the seller space",
+      "secondaryCta": "See the suppliers"
+    },
+    "agencesDeLivraison": {
+      "metaTitle": "Partner delivery agencies",
+      "eyebrow": "Delivery agencies",
+      "title": "Connect your delivery team to Feredia orders.",
+      "description": "Partner agencies use Feredia Partenaires to organise missions, assign couriers and track deliveries.",
+      "intro": "An agency doesn't need to browse the marketplace to run its operations: its dedicated space is on Feredia Partenaires.",
+      "features": {
+        "missions": {
+          "title": "Centralised missions",
+          "description": "Receive and view the deliveries entrusted to your organisation."
+        },
+        "assignment": {
+          "title": "Assignment",
+          "description": "Link each mission to the courier in charge of carrying it out."
+        },
+        "statuses": {
+          "title": "Shared statuses",
+          "description": "Track progress with information shared by the teams involved."
+        },
+        "history": {
+          "title": "History",
+          "description": "Keep a structured record of completed operations."
+        }
+      },
+      "cta": "Discover the agency space",
+      "secondaryCta": "Learn about Feredia Partenaires"
+    },
+    "coursiers": {
+      "metaTitle": "Become a partner courier",
+      "eyebrow": "Partner couriers",
+      "title": "A mobile journey to carry out every delivery with clarity.",
+      "description": "Couriers view their missions, update statuses and track their activity from their Feredia Partenaires space.",
+      "intro": "The courier steps in after the order is placed. Their interface puts the information needed in the field first.",
+      "features": {
+        "mission": {
+          "title": "Mission",
+          "description": "View the assigned delivery and the information needed for pickup."
+        },
+        "progress": {
+          "title": "Progress",
+          "description": "Update the relevant steps while carrying out the mission."
+        },
+        "validation": {
+          "title": "Confirmation",
+          "description": "Complete the handover using the mechanisms set out for the order."
+        },
+        "activity": {
+          "title": "Activity",
+          "description": "Find the history and earnings linked to your deliveries."
+        }
+      },
+      "cta": "Discover the courier space",
+      "secondaryCta": "Create my access"
+    },
+    "sugupay": {
+      "metaTitle": "SuguPay, Feredia's official payment service",
+      "eyebrow": "SuguPay payment",
+      "title": "The official payment service connected to Feredia orders.",
+      "description": "SuguPay handles Mobile Money payment for eligible orders in a simple, secure experience.",
+      "intro": "SuguPay has its own public website at sugupay.net, while the actual payment stays linked to the order concerned.",
+      "features": {
+        "order": {
+          "title": "Recognised order",
+          "description": "The payment is presented in the context of the order being paid."
+        },
+        "mobileMoney": {
+          "title": "Mobile Money",
+          "description": "Available networks are offered based on the country and the number entered."
+        },
+        "status": {
+          "title": "Connected status",
+          "description": "Payment confirmation feeds into order tracking."
+        },
+        "support": {
+          "title": "Support",
+          "description": "Help points guide shoppers whenever they need assistance."
+        }
+      },
+      "cta": "Discover SuguPay",
+      "secondaryCta": "See how it works"
+    }
+  }
+}

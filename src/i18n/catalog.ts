@@ -25,6 +25,7 @@ import messaging from "../../messages/fr/messaging.json";
 import ecosystem from "../../messages/fr/ecosystem.json";
 import content from "../../messages/fr/content.json";
 import legal from "../../messages/fr/legal.json";
+import currency from "../../messages/fr/currency.json";
 
 export const frCatalog = {
   common,
@@ -46,6 +47,7 @@ export const frCatalog = {
   ecosystem,
   content,
   legal,
+  currency,
 };
 
 export type Messages = typeof frCatalog;

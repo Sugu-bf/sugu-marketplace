@@ -71,7 +71,8 @@ function bannerItemToSlide(item: ApiBannerItem, index: number): BannerSlide {
   return {
     id: Number(item.id) || index + 1,
     image: item.media?.url ?? "/banners/placeholder.png",
-    alt: item.media?.alt ?? item.title ?? "Banner",
+    // Empty: the page gives its own (translated) alternative text.
+    alt: item.media?.alt ?? item.title ?? "",
     href: resolveHomeHref(item.cta_url, "/search"),
   };
 }
@@ -79,7 +80,7 @@ function bannerItemToSlide(item: ApiBannerItem, index: number): BannerSlide {
 function bannerItemToHero(item: ApiBannerItem): HeroBanner {
   return {
     image: item.media?.url ?? "/banners/placeholder.png",
-    alt: item.media?.alt ?? item.title ?? "Hero Banner",
+    alt: item.media?.alt ?? item.title ?? "",
     href: resolveHomeHref(item.cta_url, "/search"),
   };
 }
@@ -162,7 +163,7 @@ function apiDailyBestSellToProduct(p: ApiDailyBestSellItem): DailyBestSaleProduc
     originalPrice: compareAt ?? price,
     rating: p.rating?.avg ?? 0,
     reviews: p.rating?.count ?? 0,
-    store: p.store?.name ?? "Boutique",
+    store: p.store?.name ?? "",
     soldCount: p.sold_qty ?? 0,
     totalStock: p.total_qty ?? 0,
     promoPercent: p.discount_percent ?? undefined,
@@ -207,8 +208,9 @@ export class ApiHomeService implements HomeRepository {
       const bannerTitle = (b.title ?? "").trim();
       const bannerSubtitle = (b.subtitle ?? "").trim();
 
-      let title = "Frais Tous les Jours";
-      let subtitle = bannerSubtitle || bannerTitle || "Sélection";
+      // Empty texts are replaced by the page's own (translated) defaults.
+      let title = "";
+      let subtitle = bannerSubtitle || bannerTitle || "";
 
       if (bannerSubtitle) {
         title = highlight || bannerTitle || title;
@@ -226,7 +228,7 @@ export class ApiHomeService implements HomeRepository {
         title = bannerTitle;
       }
 
-      const searchFallback = `/search?q=${encodeURIComponent(subtitle)}`;
+      const searchFallback = subtitle ? `/search?q=${encodeURIComponent(subtitle)}` : "/search";
 
       return {
         id: Number(b.id) || i + 1,
@@ -257,8 +259,9 @@ export class ApiHomeService implements HomeRepository {
           result.banner.thumb_url ?? result.banner.image_url ?? "/promos/pasta.png";
         deals.push({
           id: 1,
-          title: result.banner.title ?? "Offres du jour",
-          subtitle: result.banner.subtitle ?? "Temps restant jusqu'à la fin de l'offre.",
+          // Empty texts are replaced by the page's own (translated) defaults.
+          title: result.banner.title ?? "",
+          subtitle: result.banner.subtitle ?? "",
           image: bannerImage,
           variant: "light",
           endsAt,
@@ -277,7 +280,7 @@ export class ApiHomeService implements HomeRepository {
         deals.push({
           id: 2,
           title: firstItem.product.name,
-          subtitle: "Temps restant jusqu'à la fin de l'offre.",
+          subtitle: "",
           image: productImage,
           variant: "dark",
           endsAt,
@@ -317,18 +320,17 @@ export class ApiHomeService implements HomeRepository {
     const result = await fetchHotDeals(1);
     if (result.banner) {
       return {
-        category: result.banner.badge_label ?? "Offres du jour",
-        title: result.banner.title ?? "Offres du jour",
+        // Empty texts are replaced by the page's own (translated) defaults.
+        category: result.banner.badge_label ?? "",
+        title: result.banner.title ?? "",
         subtitle: result.banner.subtitle ?? "",
-        expiry: result.countdown?.ends_at
-          ? `Expire le ${new Date(result.countdown.ends_at).toLocaleDateString("fr-FR")}`
-          : "Offre limitée",
+        endsAt: result.countdown?.ends_at ?? null,
         image:
           result.banner.thumb_url ??
           result.banner.image_url ??
           "/promos/grocery-basket.png",
         href: resolveHomeHref(result.banner.cta_url, "/search"),
-        ctaLabel: result.banner.cta_label ?? "Explorer la boutique",
+        ctaLabel: result.banner.cta_label ?? undefined,
       };
     }
     return null;
@@ -355,8 +357,8 @@ export class ApiHomeService implements HomeRepository {
     if (banner?.title) {
       return {
         title: banner.title,
-        subtitle: banner.subtitle ?? banner.delivery_by_text ?? "Offre limitée",
-        ctaLabel: banner.cta_label ?? "Acheter maintenant",
+        subtitle: banner.subtitle ?? banner.delivery_by_text ?? "",
+        ctaLabel: banner.cta_label ?? "",
         href: resolveHomeHref(banner.cta_url, "/search"),
         image: banner.bg_image_url ?? undefined,
       };

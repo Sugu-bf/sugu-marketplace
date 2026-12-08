@@ -1,1 +1,323 @@
-{}
+{
+  "label": "Group buy",
+  "productFallback": "Product",
+  "perUnit": "each",
+  "saving": "-{percent}%",
+  "units": "{count, plural, one {# unit} other {# units}}",
+  "members": "{count, plural, one {# member} other {# members}}",
+  "yourQty": "Your quantity",
+  "initiator": "Organiser",
+  "status": {
+    "open": "Open",
+    "confirming": "Confirming the price",
+    "locked": "Price locked",
+    "failed": "Not reached",
+    "finished": "Finished",
+    "cancelled": "Cancelled"
+  },
+  "remaining": {
+    "days": "{days}d {hours}h",
+    "hours": "{hours}h {minutes}m",
+    "minutes": "{minutes}m {seconds}s",
+    "seconds": "{seconds}s"
+  },
+  "deadline": {
+    "tomorrow": "tomorrow at {time}",
+    "onDay": "{day} at {time}"
+  },
+  "nextStep": {
+    "provisional": "Provisional price: {price} each",
+    "failed": "Group price not reached",
+    "final": "Final price: {price} each",
+    "missing": "Only {missing} more to drop to {price}",
+    "best": "Best price reached",
+    "first": "First tier still to reach"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again in a moment."
+  },
+  "countdown": {
+    "closing": "Closing now",
+    "closesIn": "Closes in",
+    "still": "Still",
+    "toOrder": "to order",
+    "ordersClosed": "Orders closed",
+    "toPay": "to pay",
+    "payDeadlinePassed": "Payment deadline passed",
+    "priceConfirmedIn": "Price confirmed in",
+    "confirmationInProgress": "Confirmation in progress"
+  },
+  "actions": {
+    "payShare": "Pay my share online · {amount}",
+    "orderForGroup": "Order for the group",
+    "orderMyShare": "Order my share",
+    "orderMyShareWithAmount": "Order my share · {amount}",
+    "launch": "Start a group",
+    "launchOwn": "Start my own group",
+    "join": "Join",
+    "openGroups": "Open groups"
+  },
+  "card": {
+    "ariaLabel": "Group buy: {name}, {count, plural, one {# member} other {# members}}",
+    "counts": "{members, plural, one {# member} other {# members}} · {reserved, plural, one {# reserved} other {# reserved}}"
+  },
+  "nav": {
+    "label": "Group buys",
+    "labelWithCount": "Group buys, {count, plural, one {# open group} other {# open groups}}"
+  },
+  "offer": {
+    "title": "Up to -{percent}% when buying together",
+    "intro": "Join or start a group: the price drops for everyone at each tier. Nothing to pay before it closes.",
+    "upTo": "up to",
+    "tiersLabel": "Group tiers",
+    "tierFrom": "From {qty}",
+    "openGroups": "{count, plural, =1 {One group is open} other {# groups are open}} for this product",
+    "groupLine": "{count, plural, one {# member} other {# members}} · {price}"
+  },
+  "progress": {
+    "ariaLabel": "Quantity reserved by the group",
+    "valueText": "{reserved, plural, other {# reserved}} out of {top} for the best price",
+    "tiersLabel": "Price tiers",
+    "tierFrom": "From {qty, number}",
+    "reached": "tier reached",
+    "toReach": "tier to reach"
+  },
+  "list": {
+    "sortLabel": "Sort groups",
+    "sorts": {
+      "trending": "Close to a tier",
+      "endingSoon": "Closing soon",
+      "bestSaving": "Biggest discounts",
+      "newest": "Newest"
+    },
+    "emptyTitle": "No open groups right now",
+    "emptyText": "Products sold with wholesale prices offer “Buy as a group” on their page. Start the first group and share it.",
+    "browse": "Browse products",
+    "more": "See more groups"
+  },
+  "home": {
+    "title": "Group buys in progress",
+    "subtitle": "Join a group: the more people join, the less everyone pays.",
+    "viewAll": "All groups",
+    "seeAllOpen": "See all open groups"
+  },
+  "share": {
+    "text": "Join my group buy on Feredia: {name}. The more people join, the less everyone pays.",
+    "textWithBest": "Join my group buy on Feredia: {name}. Down to {best} instead of {base}. The more people join, the less everyone pays.",
+    "productFallback": "this product",
+    "copySuccess": "Link copied. Paste it wherever you like.",
+    "copyError": "Could not copy. Select the link and copy it.",
+    "nativeTitle": "Group buy on Feredia",
+    "whatsapp": "Share on WhatsApp",
+    "native": "Share",
+    "copied": "Copied",
+    "copy": "Copy link"
+  },
+  "blocks": {
+    "banned": "Your account can no longer take part in group buys. Contact customer service to discuss it.",
+    "suspendedUntil": "After places left without an order, you can no longer join or start a group until {date}.",
+    "suspendedNow": "After places left without an order, you can no longer join or start a group for now.",
+    "ceilingLaunch": "Your reservation limit ({level} level) has been reached. Order or free up a place in another group.",
+    "ceilingJoin": "Your reservation limit ({level} level) has been reached. Order or free up a place in another group to join this one.",
+    "seeStanding": "See my reliability",
+    "myGroupBuys": "My group buys"
+  },
+  "trustHint": "Your {level} level: up to {max, plural, one {# unit} other {# units}} here. Each delivered order raises this limit.",
+  "paysFirst": {
+    "prepay": "Your account pays in advance: when the group closes, you will pay your share online first.",
+    "bulk": "With this quantity, you will pay your share online first when the group closes.",
+    "window": "You will have {hours} h to pay, otherwise the place is released."
+  },
+  "confirmingWait": "Large reservations confirm the price until <deadline></deadline>; you can order right after.",
+  "standing": {
+    "title": "My reliability",
+    "level": "{level} level",
+    "delivered": "{count, plural, one {# order delivered} other {# orders delivered}}. Each delivered order raises your limit.",
+    "noCeiling": "No reservation limit",
+    "ceiling": "Limit: {amount}",
+    "reserved": "Reserved: {amount}",
+    "ceilingUsedLabel": "Share of the limit already reserved",
+    "available": "Still available: {amount}, at the normal price, across all your ongoing groups.",
+    "suspendedUntil": "You can no longer join or start a group until {date}. Places you have already reserved remain valid.",
+    "suspendedNow": "You can no longer join or start a group for now. Places you have already reserved remain valid.",
+    "prepay": "Advance payment: at each close, you pay your share online first, before the other members.",
+    "noStrikes": "No current dropouts",
+    "activeStrikes": "{count, plural, one {# dropout counts} other {# dropouts count}} right now",
+    "thanks": "Thank you for keeping your commitments.",
+    "strikeOn": "On {date}",
+    "strikeGroup": "group {code}",
+    "strikeVoided": "Cancelled by Feredia",
+    "strikeCountsUntil": "Counts until {date}",
+    "rules": "A place left without an order once the price is reached, a large reservation not paid in time or a parcel refused on delivery counts as a dropout for {windowDays} days. At {suspendAfter} dropouts: no new group for {suspensionDays} days; at {prepayAfter}: {longSuspensionDays} days, then advance payment."
+  },
+  "launch": {
+    "title": "Start a group buy",
+    "othersAdd": "The other members add theirs.",
+    "missing": "<b>{missing}</b> {missing, plural, one {more unit} other {more units}} needed for the first tier at <b>{price}</b>. Down to {best} at the last tier.",
+    "reachedAtLaunch": "The first tier is reached as soon as you start. Invite people to go down to <b>{best}</b>.",
+    "visibilityLegend": "Who can see the group",
+    "publicTitle": "All of Feredia",
+    "publicText": "Listed in the group buys: it fills up faster.",
+    "privateTitle": "My circle",
+    "privateText": "Only people with the link can see it.",
+    "city": "City",
+    "optional": "(optional)",
+    "seeMyGroup": "See my group",
+    "submit": "Start the group",
+    "footnote": "Nothing to pay now. The group stays open for {hours} h. If the price is reached and you do not order, it counts as a dropout."
+  },
+  "mine": {
+    "memberStatus": {
+      "reserved": "Place reserved",
+      "ordered": "Ordered",
+      "left": "Left",
+      "expired": "Not ordered in time",
+      "removed": "Removed",
+      "tierMissed": "Tier not reached",
+      "groupCancelled": "Group cancelled"
+    },
+    "stats": {
+      "saved": "Saved thanks to groups",
+      "joined": "Groups joined",
+      "launched": "Groups started",
+      "invited": "People invited"
+    },
+    "tabsLabel": "My groups",
+    "tabs": {
+      "active": "Ongoing",
+      "past": "Finished"
+    },
+    "loadError": "Could not load your groups.",
+    "retry": "Try again",
+    "emptyActive": "No ongoing groups",
+    "emptyPast": "No finished groups",
+    "emptyText": "Join an open group: the more people join, the less everyone pays.",
+    "seeOpen": "See open groups",
+    "rowLine": "{qty, plural, one {# unit} other {# units}} · {price} each · share {share}",
+    "payFirstNote": "Pay your share online before <deadline></deadline> to confirm the price. Without payment, your place is released and it counts as a dropout.",
+    "trackOrder": "Track the order",
+    "seeGroup": "See the group"
+  },
+  "page": {
+    "launchedBy": "Started by {name}",
+    "seeProduct": "See the product page",
+    "asideLabel": "Where the group stands",
+    "sessionExpired": "Your payment session has expired. Click “Order my share” again to resume.",
+    "justLaunched": "Your group has started. Share it now: everyone who joins lowers the price.",
+    "priceNow": "Group price now",
+    "priceProvisional": "Provisional group price",
+    "price": "Group price",
+    "statMembers": {
+      "one": "member",
+      "other": "members"
+    },
+    "statReserved": {
+      "one": "reserved",
+      "other": "reserved"
+    },
+    "statRemaining": {
+      "one": "unit still available",
+      "other": "units still available"
+    },
+    "statOrdered": {
+      "one": "ordered",
+      "other": "ordered"
+    },
+    "orderedOf": "{ordered} of {total} members {ordered, plural, one {has already ordered} other {have already ordered}}",
+    "inviteTitle": "Invite your friends and family",
+    "inviteText": "The bigger the group, the lower the price for everyone, you included.",
+    "deliveryGrouped": "One parcel for the group",
+    "deliverySplit": "Everyone receives their share",
+    "deliveryGroupedText": "The organiser orders and receives everything, then hands each member their share. Each member pays them directly.",
+    "deliverySplitText": "Each member orders their share and has it delivered to their address, at the group price.",
+    "freeJoinTitle": "Nothing to pay to join",
+    "freeJoinText": "You only pay your share after the group closes, at the price reached, on delivery or by mobile money. Large reservations pay online first.",
+    "membersTitle": "Group members ({count})",
+    "noMembers": "Nobody yet. Be the first.",
+    "hasOrdered": "Has ordered",
+    "othersHidden": "and {count, plural, one {# other member} other {# other members}}",
+    "howTitle": "How it works",
+    "how": {
+      "joinTitle": "Join for free",
+      "joinText": "Reserve your quantity. Nothing to pay, and you can change it or leave while the group is open.",
+      "dropTitle": "The price drops",
+      "dropText": "Each time a tier is reached, the price drops for all members. Share to get there faster.",
+      "orderTitle": "Order your share",
+      "orderText": "When the group closes, the price reached is locked. You order your share at that price, never more than the normal price."
+    },
+    "leaveTitle": "Leave the group?",
+    "leaveText": "Your place is released and the group loses your {count, plural, one {# unit} other {# units}}. You can join again while it stays open.",
+    "stay": "Stay in the group",
+    "leave": "Leave",
+    "joined": "You are part of the group. Share it to bring the price down.",
+    "qtyUpdated": "Quantity updated.",
+    "left": "You have left the group.",
+    "loginToJoin": "Sign in to join",
+    "freeNow": "Free, no payment now.",
+    "removed": "You have been removed from this group.",
+    "full": "The group is full. Start another one from the product page.",
+    "notAccepted": "This group cannot accept you as a member.",
+    "initiatorPays": "The organiser pays online for the whole group. You settle your share with them directly.",
+    "payWindowPassed": "The deadline to pay your share has passed. The group is finishing the price confirmation.",
+    "provisionalNote": "Provisional price: {price} each. It may still change if a large reservation is not paid. You will get a message as soon as you can order.",
+    "closedConfirming": "The group is closed to new members. Large reservations confirm the price until <deadline></deadline>.",
+    "lockedAt": "Price locked at {price} each.",
+    "orderForGroupQty": "Order for the whole group: {qty} units, one parcel.",
+    "orderYourShare": "Order your share: {qty, plural, one {# unit} other {# units}}.",
+    "paymentNote": "Pay on delivery or by mobile money, like a normal order. Delivery extra.",
+    "abandonWarning": "The price was reached with your place: without an order before the deadline, it counts as a dropout.",
+    "initiatorOrders": "The organiser orders for the whole group and hands you your share. You pay them {amount} directly.",
+    "closedToNew": "The group is closed to new members.",
+    "failedOrdered": "The tier was not reached with the other members. Your order remains valid at the price you paid.",
+    "failedSomeOrdered": "The group did not reach the tier in time. You have paid nothing.",
+    "failedNone": "The group did not reach the first tier in time. Nobody has paid anything.",
+    "cancelled": "This group has been cancelled. Orders already placed are not affected.",
+    "finished": "This group is finished.",
+    "notOrderedInTime": "You did not order your share in time.",
+    "relaunch": "Restart the group",
+    "estimatedShare": "Your estimated share: <b>{amount}</b>",
+    "priceWithYou": "With you, the price drops to {price} for the whole group.",
+    "priceDropsMore": "The price drops further if the group grows.",
+    "joinButton": "Join the group",
+    "joinFootnote": "Nothing to pay now. If the price is reached and you do not order, it counts as a dropout.",
+    "memberLaunched": "You started this group.",
+    "memberJoined": "You are part of the group.",
+    "memberReserved": "{qty, plural, one {# unit reserved} other {# units reserved}}, estimated share {amount}.",
+    "changeQty": "Change my quantity",
+    "validate": "Confirm",
+    "closeNote": "When the group closes, the price reached is locked and you get a message to order your share. Without an order, it counts as a dropout.",
+    "cantCome": "Can’t make it any more? Leave the group rather than leaving your place without an order.",
+    "leaveGroup": "Leave the group",
+    "payFirstPrepay": "Your account pays in advance: pay your share online to keep your place.",
+    "payFirstBulk": "Your reservation weighs on the price for the whole group: pay your share online to confirm it.",
+    "payFirstPrice": "Price: {price} each.",
+    "payFirstWarning": "Without payment before <deadline></deadline>, your place is released and it counts as a dropout.",
+    "mobileMoneyOnly": "Mobile money only (Orange Money, Moov Money, Wave). Delivery extra. The other members order after you.",
+    "paymentReceived": "Payment received: your share is confirmed.",
+    "orderPlaced": "Your order has been placed.",
+    "othersAfter": "The other members can order after <deadline></deadline>.",
+    "paymentPending": "Order created, payment not received yet. Finish paying before <deadline></deadline>, otherwise your place is released and it counts as a dropout.",
+    "finishPayment": "Finish paying",
+    "unconfirmed": "Your place was released: your share was not paid before the end of the price confirmation.",
+    "trackMyOrder": "Track my order",
+    "orderedAtGroupPrice": "Your order has been placed at the group price.",
+    "orderedAtGroupPriceNumber": "Your order has been placed at the group price (no. {number})."
+  },
+  "listPage": {
+    "metaTitle": "Group buys",
+    "metaDescription": "Join a group buy on Feredia: the more people join, the less everyone pays. Free to join, you pay your share at the price reached.",
+    "heroTitle": "The more people join, the less everyone pays.",
+    "heroText": "Join a group for free, invite your friends and family, and order your share at the price reached when it closes.",
+    "perkJoin": "Join without paying",
+    "perkDrop": "The price drops at every tier",
+    "perkNeverMore": "Never more than the normal price"
+  },
+  "groupPage": {
+    "metaTitle": "Group buy",
+    "metaTitleProduct": "Group buy: {product}",
+    "productFallback": "a product",
+    "metaOpen": "{count, plural, one {# member} other {# members}}, already {price} each. Join the group: the more people join, the less everyone pays.",
+    "metaClosed": "Group buy on Feredia: {product}.",
+    "breadcrumbFallback": "Group {code}"
+  }
+}

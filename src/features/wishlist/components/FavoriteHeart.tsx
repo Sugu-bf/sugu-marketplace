@@ -2,6 +2,7 @@
 
 import { Heart } from "lucide-react";
 import { useCallback, type MouseEvent } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useIsFavorite } from "../hooks/use-is-favorite";
 import { useToggleFavorite } from "../hooks/use-toggle-favorite";
@@ -18,6 +19,7 @@ export interface FavoriteHeartProps {
  * click must never propagate to navigation.
  */
 export function FavoriteHeart({ productId, className }: FavoriteHeartProps) {
+  const t = useTranslations("catalog.favorites");
   const isFavorite = useIsFavorite(productId);
   const { toggle, isPending } = useToggleFavorite();
 
@@ -34,7 +36,7 @@ export function FavoriteHeart({ productId, className }: FavoriteHeartProps) {
     <button
       type="button"
       onClick={handleClick}
-      aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-label={isFavorite ? t("remove") : t("add")}
       aria-pressed={isFavorite}
       aria-busy={isPending}
       className={cn(

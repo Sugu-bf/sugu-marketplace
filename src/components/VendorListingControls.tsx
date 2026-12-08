@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Search, ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   buildSupplierListingUrl,
@@ -19,11 +19,11 @@ import {
  * have.
  */
 
-const SORT_OPTIONS: { value: SupplierListingState["sort"]; label: string }[] = [
-  { value: "popular", label: "Trier : populaires" },
-  { value: "newest", label: "Plus récents" },
-  { value: "top_rated", label: "Mieux notés" },
-];
+const SORT_OPTIONS = [
+  { value: "popular", label: "popular" },
+  { value: "newest", label: "newest" },
+  { value: "top_rated", label: "topRated" },
+] as const satisfies readonly { value: SupplierListingState["sort"]; label: string }[];
 
 interface VendorListingToolbarProps {
   basePath: string;
@@ -34,6 +34,7 @@ interface VendorListingToolbarProps {
 }
 
 export function VendorListingToolbar({ basePath, state, searchPlaceholder, children }: VendorListingToolbarProps) {
+  const t = useTranslations("catalog.vendorListing");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchValue, setSearchValue] = useState(state.q);
@@ -48,14 +49,14 @@ export function VendorListingToolbar({ basePath, state, searchPlaceholder, child
     <div className={cn("transition-opacity duration-200", isPending ? "opacity-60" : "opacity-100")}>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-end gap-3 mb-4 animate-fade-slide-up">
         <select
-          aria-label="Trier"
+          aria-label={t("sortLabel")}
           className="rounded-lg border border-border px-3 py-2 text-sm bg-white text-foreground focus:outline-none focus:border-primary"
           value={state.sort}
           onChange={(e) => go({ sort: e.target.value as SupplierListingState["sort"] })}
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(`sort.${option.label}`)}
             </option>
           ))}
         </select>
@@ -94,16 +95,17 @@ interface VendorListingPagerProps {
 }
 
 export function VendorListingPager({ basePath, state, nextCursor, nextLabel }: VendorListingPagerProps) {
+  const t = useTranslations("catalog.vendorListing");
   if (!nextCursor && !state.cursor) return null;
 
   return (
-    <nav aria-label="Pagination" className="flex flex-col sm:flex-row items-center justify-between mt-8 gap-4">
+    <nav aria-label={t("pagination")} className="flex flex-col sm:flex-row items-center justify-between mt-8 gap-4">
       {state.cursor ? (
         <Link
           href={buildSupplierListingUrl({ sort: state.sort, q: state.q, cursor: null }, basePath)}
           className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
         >
-          Revenir au début
+          {t("backToStart")}
         </Link>
       ) : (
         <span />

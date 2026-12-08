@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface QuantitySelectorProps {
   value: number;
@@ -45,6 +46,7 @@ function QuantitySelector({
   size = "md",
   className,
 }: QuantitySelectorProps) {
+  const t = useTranslations("catalog.quantity");
   const styles = sizeStyles[size];
   const canDecrement = value > min;
   const canIncrement = value < max;
@@ -69,7 +71,7 @@ function QuantitySelector({
         className
       )}
       role="group"
-      aria-label="Sélecteur de quantité"
+      aria-label={t("selector")}
     >
       <button
         type="button"
@@ -81,7 +83,7 @@ function QuantitySelector({
           "disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-foreground",
           styles.button
         )}
-        aria-label="Diminuer la quantité"
+        aria-label={t("decrease")}
       >
         <Minus size={styles.icon} />
       </button>
@@ -109,7 +111,7 @@ function QuantitySelector({
           styles.text
         )}
         style={{ width: `${digits + 2}ch` }}
-        aria-label="Quantité"
+        aria-label={t("label")}
       />
 
       <button
@@ -122,7 +124,7 @@ function QuantitySelector({
           "disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-foreground",
           styles.button
         )}
-        aria-label="Augmenter la quantité"
+        aria-label={t("increase")}
       >
         <Plus size={styles.icon} />
       </button>

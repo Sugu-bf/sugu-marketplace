@@ -1,4 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { Breadcrumb, Badge, Button } from "@/components/ui";
 import {
   queryOrders,
@@ -7,34 +9,56 @@ import {
   parseOrdersPage,
   ordersPageHref,
 } from "@/features/account";
-import { formatPrice } from "@/lib/constants";
 import { Eye, Package, CreditCard, Truck, CheckCircle2, Banknote, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { Price } from "@/features/currency/Price";
 
-export const metadata = createMetadata({ title: "Mes Commandes", description: "Consultez l'historique de vos commandes sur Feredia.", path: "/account/orders", noIndex: true });
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "account" });
+  return createMetadata({
+    title: t("meta.orders.title"),
+    description: t("meta.orders.description"),
+    path: "/account/orders",
+    noIndex: true,
+    locale,
+  });
+}
 
-// COD Mixte step labels for the orders list
-const COD_STEP_LABELS: Record<string, string> = {
-  awaiting_vendor: "Attente vendeur",
-  // Before the agency accepted the delivery; after, see COD_COURIER_PENDING_LABEL.
-  awaiting_negotiation: "Attente agence",
-  awaiting_delivery_payment: "Payer livraison",
-  awaiting_pickup: "Collecte",
-  awaiting_inspection: "Inspection",
-  awaiting_product_payment: "Payer produit",
-  awaiting_code: "Code livraison",
-  completed: "Terminée",
+type CodStepKey =
+  | "awaitingVendor"
+  | "awaitingNegotiation"
+  | "awaitingDeliveryPayment"
+  | "awaitingPickup"
+  | "awaitingInspection"
+  | "awaitingProductPayment"
+  | "awaitingCode"
+  | "completed"
+  | "courierPending";
+
+// COD Mixte step labels for the orders list (keys under account.orders.codSteps)
+const COD_STEP_KEYS: Record<string, CodStepKey> = {
+  awaiting_vendor: "awaitingVendor",
+  // Before the agency accepted the delivery; after, see COD_COURIER_PENDING_KEY.
+  awaiting_negotiation: "awaitingNegotiation",
+  awaiting_delivery_payment: "awaitingDeliveryPayment",
+  awaiting_pickup: "awaitingPickup",
+  awaiting_inspection: "awaitingInspection",
+  awaiting_product_payment: "awaitingProductPayment",
+  awaiting_code: "awaitingCode",
+  completed: "completed",
 };
 
 /** awaiting_negotiation once the agency accepted: a courier is being assigned. */
-const COD_COURIER_PENDING_LABEL = "Attribution livreur";
+const COD_COURIER_PENDING_KEY: CodStepKey = "courierPending";
 
 export default async function OrdersPage({
   searchParams,
 }: {
   searchParams?: Promise<{ status?: string; page?: string }>;
 }) {
+  const t = await getTranslations("account");
   const params = await searchParams;
   const statusFilter = params?.status || undefined;
   const page = parseOrdersPage(params?.page);
@@ -43,9 +67,9 @@ export default async function OrdersPage({
   return (
     <div className="space-y-4 lg:space-y-6">
       <div>
-        <Breadcrumb items={[{ label: "Mon compte", href: "/account" }, { label: "Mes commandes" }]} />
-        <h1 className="text-lg font-bold text-foreground lg:text-2xl mt-3">Mes commandes</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{pagination.total} commande{pagination.total > 1 ? "s" : ""}</p>
+        <Breadcrumb items={[{ label: t("breadcrumb.account"), href: "/account" }, { label: t("orders.title") }]} />
+        <h1 className="text-lg font-bold text-foreground lg:text-2xl mt-3">{t("orders.title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("orders.count", { count: pagination.total })}</p>
       </div>
 
       {/* ── Status filter tabs ── */}
@@ -54,12 +78,12 @@ export default async function OrdersPage({
           const isActive = statusFilter === f.value;
           const href = ordersPageHref(f.value);
           return (
-            <Link key={f.label} href={href}>
+            <Link key={f.labelKey} href={href}>
               <Button
                 variant={isActive ? "primary" : "ghost"}
                 size="xs"
               >
-                {f.label}
+                {t(`orders.filters.${f.labelKey}`)}
               </Button>
             </Link>
           );
@@ -69,18 +93,18 @@ export default async function OrdersPage({
       {orders.length === 0 ? (
         <div className="rounded-2xl border border-border/80 bg-white shadow-sm p-8 lg:p-12 text-center">
           <Package size={48} className="text-muted-foreground mx-auto mb-4" />
-          <p className="text-base font-semibold text-foreground lg:text-lg">Aucune commande</p>
+          <p className="text-base font-semibold text-foreground lg:text-lg">{t("orders.emptyTitle")}</p>
           {pagination.total > 0 ? (
             <Link href={ordersPageHref(statusFilter)}>
-              <Button variant="primary" size="md" className="mt-4">Revenir à la première page</Button>
+              <Button variant="primary" size="md" className="mt-4">{t("orders.backToFirstPage")}</Button>
             </Link>
           ) : statusFilter ? (
-            <p className="text-sm text-muted-foreground mt-1">Aucune commande ne correspond à ce filtre.</p>
+            <p className="text-sm text-muted-foreground mt-1">{t("orders.emptyFiltered")}</p>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground mt-1">Vous n&apos;avez pas encore passé de commande.</p>
+              <p className="text-sm text-muted-foreground mt-1">{t("orders.emptyText")}</p>
               <Link href="/">
-                <Button variant="primary" size="md" className="mt-4">Commencer à acheter</Button>
+                <Button variant="primary" size="md" className="mt-4">{t("orders.startShopping")}</Button>
               </Link>
             </>
           )}
@@ -89,6 +113,7 @@ export default async function OrdersPage({
         <div className="space-y-3 lg:space-y-4">
           {orders.map((order) => {
             const config = orderStatusBadge(order.statusCode, order.status);
+            const statusLabel = config.labelKey ? t(`orders.status.${config.labelKey}`) : config.label;
             const isCodMixte = order.is_cod && order.cod_flow_type === "mixte";
             // Legacy COD awaiting cash: shown only when both signals agree, so the
             // indicator disappears the moment the cash payment lands (paymentStatusCode
@@ -96,12 +121,13 @@ export default async function OrdersPage({
             const isCodLegacyAwaitingCash =
               order.cod_flow_type === "legacy" &&
               order.paymentStatusCode === "cod_pending";
-            const codStep =
+            const codStepKey =
               order.cod_current_step === "awaiting_negotiation" && order.agencyAccepted === true
-                ? COD_COURIER_PENDING_LABEL
+                ? COD_COURIER_PENDING_KEY
                 : order.cod_current_step
-                  ? COD_STEP_LABELS[order.cod_current_step]
-                  : null;
+                  ? COD_STEP_KEYS[order.cod_current_step]
+                  : undefined;
+            const codStep = codStepKey ? t(`orders.codSteps.${codStepKey}`) : null;
             // C1-res — the « Payer livraison » indicator must NOT fire before the
             // agency has accepted (parity with the 6C-4 track-order gate); a missing
             // agencyAccepted defaults to false upstream, so it never re-opens payment.
@@ -119,7 +145,7 @@ export default async function OrdersPage({
                     <p className="text-xs text-muted-foreground mt-0.5">{order.date}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant={config.variant} size="sm" pill>{config.label}</Badge>
+                    <Badge variant={config.variant} size="sm" pill>{statusLabel}</Badge>
                     {/* COD Mixte payment badge */}
                     {isCodMixte && (
                       <CodMixteBadge
@@ -131,11 +157,11 @@ export default async function OrdersPage({
                     {isCodLegacyAwaitingCash && (
                       <Badge variant="warning" size="sm" pill>
                         <Banknote size={12} className="mr-1 inline-block" />
-                        Paiement à la livraison
+                        {t("orders.cashOnDelivery")}
                       </Badge>
                     )}
                     <Link href={`/track-order?id=${order.id}`}>
-                      <Button variant="ghost" size="xs"><Eye size={14} /> Détails</Button>
+                      <Button variant="ghost" size="xs"><Eye size={14} /> {t("orders.details")}</Button>
                     </Link>
                   </div>
                 </div>
@@ -156,11 +182,11 @@ export default async function OrdersPage({
                     ) : (
                       <Truck size={14} />
                     )}
-                    <span>COD Mixte : {codStep}</span>
+                    <span>{t("orders.codMixteStep", { step: codStep })}</span>
                     {/* Mini progress dots */}
                     <div className="ml-auto flex gap-1">
-                      <span className={`inline-block h-1.5 w-1.5 rounded-full ${order.delivery_fee_paid ? "bg-green-500" : "bg-gray-300"}`} title="Livraison" />
-                      <span className={`inline-block h-1.5 w-1.5 rounded-full ${order.product_fee_paid ? "bg-green-500" : "bg-gray-300"}`} title="Produit" />
+                      <span className={`inline-block h-1.5 w-1.5 rounded-full ${order.delivery_fee_paid ? "bg-green-500" : "bg-gray-300"}`} title={t("orders.deliveryDot")} />
+                      <span className={`inline-block h-1.5 w-1.5 rounded-full ${order.product_fee_paid ? "bg-green-500" : "bg-gray-300"}`} title={t("orders.productDot")} />
                     </div>
                   </div>
                 )}
@@ -186,8 +212,8 @@ export default async function OrdersPage({
 
                 {/* Total */}
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-border-light lg:mt-4">
-                  <span className="text-sm text-muted-foreground">Total</span>
-                  <span className="text-base font-bold text-primary">{formatPrice(order.totalAmount)}</span>
+                  <span className="text-sm text-muted-foreground">{t("orders.total")}</span>
+                  <span className="text-base font-bold text-primary"><Price amountXof={order.totalAmount} mode="pay" /></span>
                 </div>
               </div>
             );
@@ -196,6 +222,12 @@ export default async function OrdersPage({
       )}
 
       <OrdersPager
+        labels={{
+          nav: t("orders.pagerLabel"),
+          previous: t("orders.previous"),
+          next: t("orders.next"),
+          pageOf: t("orders.pageOf", { current: pagination.currentPage, last: pagination.lastPage }),
+        }}
         status={statusFilter}
         currentPage={pagination.currentPage}
         lastPage={pagination.lastPage}
@@ -207,10 +239,12 @@ export default async function OrdersPage({
 // ─── Pages of the list ──────────────────────────────────────────
 
 function OrdersPager({
+  labels,
   status,
   currentPage,
   lastPage,
 }: {
+  labels: { nav: string; previous: string; next: string; pageOf: string };
   status: string | undefined;
   currentPage: number;
   lastPage: number;
@@ -221,20 +255,20 @@ function OrdersPager({
     "inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-50 hover:text-primary";
 
   return (
-    <nav aria-label="Pages des commandes" className="flex items-center justify-between gap-3">
+    <nav aria-label={labels.nav} className="flex items-center justify-between gap-3">
       {currentPage > 1 ? (
         <Link href={ordersPageHref(status, currentPage - 1)} className={linkClass} rel="prev">
-          <ChevronLeft size={16} /> Précédente
+          <ChevronLeft size={16} /> {labels.previous}
         </Link>
       ) : (
         <span />
       )}
       <span className="text-sm text-muted-foreground" aria-current="page">
-        Page {currentPage} sur {lastPage}
+        {labels.pageOf}
       </span>
       {currentPage < lastPage ? (
         <Link href={ordersPageHref(status, currentPage + 1)} className={linkClass} rel="next">
-          Suivante <ChevronRight size={16} />
+          {labels.next} <ChevronRight size={16} />
         </Link>
       ) : (
         <span />

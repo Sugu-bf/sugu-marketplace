@@ -287,27 +287,41 @@ export function isPriceChangedError(error: unknown): boolean {
   );
 }
 
+/** Keys of `checkout.errors` used by {@link checkoutErrorMessage}. */
+export type CheckoutErrorKey =
+  | "unexpected"
+  | "conflict"
+  | "validation"
+  | "unauthorized"
+  | "network"
+  | "rateLimited"
+  | "server";
+
+/** A translator scoped to `checkout.errors` (e.g. `useTranslations("checkout.errors")`). */
+export type CheckoutErrorTranslator = (key: CheckoutErrorKey) => string;
+
 /**
- * Map API errors to user-friendly checkout messages.
+ * Map API errors to user-friendly checkout messages, in the screen's language.
+ * Messages written by the API (validation, server) are shown as sent.
  */
-export function checkoutErrorMessage(error: unknown): string {
+export function checkoutErrorMessage(error: unknown, t: CheckoutErrorTranslator): string {
   if (!(error instanceof ApiError)) {
-    return "Une erreur inattendue est survenue. Veuillez réessayer.";
+    return t("unexpected");
   }
 
   switch (error.code) {
     case "CONFLICT":
-      return "Le stock ou les prix ont changé. Veuillez rafraîchir la page.";
+      return t("conflict");
     case "VALIDATION_ERROR":
-      return error.message || "Veuillez corriger les erreurs du formulaire.";
+      return error.message || t("validation");
     case "UNAUTHORIZED":
-      return "Votre session a expiré. Veuillez vous reconnecter.";
+      return t("unauthorized");
     case "TIMEOUT":
     case "NETWORK_ERROR":
-      return "Problème de connexion. Vérifiez votre réseau et réessayez.";
+      return t("network");
     case "RATE_LIMITED":
-      return "Trop de tentatives. Veuillez patienter un moment.";
+      return t("rateLimited");
     default:
-      return error.message || "Erreur serveur. Veuillez réessayer plus tard.";
+      return error.message || t("server");
   }
 }

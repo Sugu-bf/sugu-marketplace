@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { TimelineEvent } from "@/features/order";
 
@@ -8,9 +9,10 @@ interface TrackingTimelineProps {
 
 /**
  * Vertical activity timeline — shows order history events.
- * Server Component — purely presentational.
+ * Purely presentational (rendered by the client tracking wrapper).
  */
 function TrackingTimeline({ events, className }: TrackingTimelineProps) {
+  const t = useTranslations("orders.timeline");
   return (
     <div
       className={cn(
@@ -18,9 +20,9 @@ function TrackingTimeline({ events, className }: TrackingTimelineProps) {
         className
       )}
     >
-      <h2 className="text-base font-bold text-foreground mb-5">Historique</h2>
+      <h2 className="text-base font-bold text-foreground mb-5">{t("title")}</h2>
 
-      <div className="relative" role="list" aria-label="Historique de la commande">
+      <div className="relative" role="list" aria-label={t("ariaLabel")}>
         {/* Vertical line */}
         <div
           className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-border"

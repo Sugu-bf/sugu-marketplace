@@ -8,6 +8,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@/test/render";
+import { testTranslator } from "@/test/intl";
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn() }));
 
@@ -72,17 +73,21 @@ beforeEach(() => {
   getMock.mockReset();
 });
 
+const t = testTranslator("account.orders");
+
 describe("status of an order", () => {
   it.each(BACKEND_STATUSES)("labels %s « %s »", (code, label) => {
-    expect(orderStatusBadge(code).label).toBe(label);
+    const { labelKey } = orderStatusBadge(code);
+    expect(labelKey).not.toBeNull();
+    expect(labelKey && t(`status.${labelKey}`)).toBe(label);
   });
 
   it("keeps the backend label of a status it does not know", () => {
-    expect(orderStatusBadge("on_hold", "En pause")).toEqual({ label: "En pause", variant: "secondary" });
+    expect(orderStatusBadge("on_hold", "En pause")).toEqual({ labelKey: null, label: "En pause", variant: "secondary" });
   });
 
   it("filters « En livraison » on the orders on their way", () => {
-    expect(ORDER_STATUS_FILTERS.find((f) => f.label === "En livraison")?.value).toBe("in_delivery");
+    expect(ORDER_STATUS_FILTERS.find((f) => t(`filters.${f.labelKey}`) === "En livraison")?.value).toBe("in_delivery");
   });
 });
 

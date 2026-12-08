@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, getPathname, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
   User,
@@ -23,8 +23,21 @@ import type { UserProfile } from "@/features/account";
 
 // ─── Navigation items ────────────────────────────────────────
 
+type NavLabelKey =
+  | "details"
+  | "orders"
+  | "groupBuys"
+  | "cart"
+  | "addresses"
+  | "notifications"
+  | "messages"
+  | "referral"
+  | "settings"
+  | "help";
+
 interface NavItem {
-  label: string;
+  /** Key under `account.sidebar.nav`. */
+  labelKey: NavLabelKey;
   href: string;
   icon: React.ReactNode;
   variant?: "default" | "danger";
@@ -32,14 +45,14 @@ interface NavItem {
 }
 
 const MAIN_NAV: NavItem[] = [
-  { label: "Détails du compte", href: "/account", icon: <User size={18} /> },
-  { label: "Mes commandes", href: "/account/orders", icon: <Package size={18} /> },
-  { label: "Mes achats groupés", href: "/account/achats-groupes", icon: <Users size={18} /> },
-  { label: "Mon panier", href: "/cart", icon: <ShoppingCart size={18} /> },
-  { label: "Mes adresses", href: "/account/addresses", icon: <MapPin size={18} /> },
-  { label: "Notifications", href: "/account/notifications", icon: <Bell size={18} /> },
-  { label: "Messages", href: "/messages", icon: <MessageSquare size={18} /> },
-  { label: "Parrainer un ami", href: "/account/referral", icon: <Gift size={18} /> },
+  { labelKey: "details", href: "/account", icon: <User size={18} /> },
+  { labelKey: "orders", href: "/account/orders", icon: <Package size={18} /> },
+  { labelKey: "groupBuys", href: "/account/achats-groupes", icon: <Users size={18} /> },
+  { labelKey: "cart", href: "/cart", icon: <ShoppingCart size={18} /> },
+  { labelKey: "addresses", href: "/account/addresses", icon: <MapPin size={18} /> },
+  { labelKey: "notifications", href: "/account/notifications", icon: <Bell size={18} /> },
+  { labelKey: "messages", href: "/messages", icon: <MessageSquare size={18} /> },
+  { labelKey: "referral", href: "/account/referral", icon: <Gift size={18} /> },
 ];
 
 // ─── Props ───────────────────────────────────────────────────
@@ -55,6 +68,8 @@ interface AccountSidebarProps {
  * Shared across all /account/* pages.
  */
 function AccountSidebar({ profile, className }: AccountSidebarProps) {
+  const t = useTranslations("account.sidebar");
+  const locale = useLocale();
   const pathname = usePathname();
 
   // Extract initials from the single `name` field
@@ -75,12 +90,12 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
     } catch {
       // Even if logout fails, the browser's session state is cleared.
     }
-    await resetClientSession("/login");
+    await resetClientSession(getPathname({ href: "/login", locale }));
   };
 
   const SECONDARY_NAV: NavItem[] = [
-    { label: "Paramètres du compte", href: "/account/settings", icon: <Settings size={18} /> },
-    { label: "Centre d'aide", href: "/help", icon: <HelpCircle size={18} /> },
+    { labelKey: "settings", href: "/account/settings", icon: <Settings size={18} /> },
+    { labelKey: "help", href: "/help", icon: <HelpCircle size={18} /> },
   ];
 
   return (
@@ -110,7 +125,7 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
               <div className="flex items-center gap-1 mt-1">
                 <CheckCircle2 size={12} className="text-success" />
                 <span className="text-[10px] font-semibold text-success">
-                  Vérifié
+                  {t("verified")}
                 </span>
               </div>
             )}
@@ -119,7 +134,7 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
       </div>
 
       {/* Main navigation */}
-      <nav className="p-2" aria-label="Menu du compte">
+      <nav className="p-2" aria-label={t("menuLabel")}>
         <ul className="space-y-0.5">
           {MAIN_NAV.map((item) => (
             <li key={item.href}>
@@ -141,7 +156,7 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
                 )}>
                   {item.icon}
                 </span>
-                {item.label}
+                {t(`nav.${item.labelKey}`)}
               </Link>
             </li>
           ))}
@@ -172,7 +187,7 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
                 )}>
                   {item.icon}
                 </span>
-                {item.label}
+                {t(`nav.${item.labelKey}`)}
               </Link>
             </li>
           ))}
@@ -189,7 +204,7 @@ function AccountSidebar({ profile, className }: AccountSidebarProps) {
               <span className="flex-shrink-0 text-error">
                 <LogOut size={18} />
               </span>
-              Se déconnecter
+              {t("logout")}
             </button>
           </li>
         </ul>

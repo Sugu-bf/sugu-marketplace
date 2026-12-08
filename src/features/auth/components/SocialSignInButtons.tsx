@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { SocialProviderConfig } from "../mocks/auth";
 
@@ -22,31 +23,35 @@ function SocialSignInButtons({
   providers,
   className,
 }: SocialSignInButtonsProps) {
+  const t = useTranslations("auth.social");
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {providers.map((provider) => (
+      {providers.map((provider) => {
+        const label = t(`providers.${provider.id}`);
+        return (
         <div key={provider.id} className="relative">
           <button
             type="button"
             disabled
-            aria-label={`${provider.label} — bientôt disponible`}
+            aria-label={t("comingSoonLabel", { provider: label })}
             className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-border bg-background text-sm font-medium text-muted-foreground opacity-50 cursor-not-allowed select-none"
           >
             <Image
               src={provider.iconPath}
-              alt={`${provider.id} logo`}
+              alt={t("logoAlt", { provider: provider.id })}
               width={20}
               height={20}
               className="h-5 w-5 grayscale"
             />
-            <span>{provider.label}</span>
+            <span>{label}</span>
           </button>
           {/* Badge "Bientôt" */}
           <span className="absolute -top-2 right-3 rounded-full bg-muted border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-            Bientôt
+            {t("comingSoon")}
           </span>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

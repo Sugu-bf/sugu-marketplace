@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { openSupportChat } from "./launcher";
 
@@ -9,10 +10,11 @@ import { openSupportChat } from "./launcher";
  * renders <SupportChatWidget />.
  */
 export function OpenSupportChatButton({ className }: { className?: string }) {
+  const t = useTranslations("messaging.supportChat");
   return (
     <Button type="button" variant="primary" size="md" className={className} onClick={() => openSupportChat()}>
       <MessageCircle size={16} />
-      Ouvrir le chat
+      {t("openChat")}
     </Button>
   );
 }

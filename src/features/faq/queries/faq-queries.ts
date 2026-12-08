@@ -40,7 +40,8 @@ export function groupFaqsByCategory(
   const map = new Map<string, { slug: string; items: FaqItem[] }>();
 
   for (const item of items) {
-    const catName = item.category?.name ?? "Général";
+    // Empty: shown as the translated "General" heading (FaqSection).
+    const catName = item.category?.name ?? "";
     const catSlug = item.category?.slug ?? "general";
 
     if (!map.has(catName)) {

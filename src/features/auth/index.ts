@@ -21,6 +21,7 @@ export type {
   CountryCode,
   RegisterInput,
   User,
+  AuthValidationKey,
 } from "./models/auth";
 
 // ─── Queries ─────────────────────────────────────────────────
@@ -56,6 +57,8 @@ export type {
   ResetPasswordParams,
   GuestEntryResult,
   AuthUserProfile,
+  AuthErrorKey,
+  AuthErrorTranslator,
 } from "./services/auth-service";
 
 // ─── Mocks (types only for re-export) ────────────────────────

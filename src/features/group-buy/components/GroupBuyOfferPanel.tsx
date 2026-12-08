@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, TrendingDown, Users } from "lucide-react";
 import { Button } from "@/components/ui";
 import { fetchGroupBuyOffer } from "../api/group-buy.api";
-import { clockOffsetFrom, formatCentimes, nextStepLabel } from "../lib/group-buy-format";
+import { clockOffsetFrom, nextStepLabel, centimesToXof } from "../lib/group-buy-format";
+import { useMoney } from "@/features/currency/Price";
 import { GroupBuyCountdown } from "./GroupBuyCountdown";
 import { LaunchGroupDialog } from "./LaunchGroupDialog";
+import { Price } from "@/features/currency/Price";
 
 interface GroupBuyOfferPanelProps {
   productId: string;
@@ -22,6 +25,9 @@ interface GroupBuyOfferPanelProps {
  * has not opened to group buying.
  */
 export function GroupBuyOfferPanel({ productId, variantId }: GroupBuyOfferPanelProps) {
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
+  const money = useMoney();
   const [launching, setLaunching] = useState(false);
   const query = useQuery({
     queryKey: ["group-buys", "offer", productId, variantId],
@@ -44,26 +50,26 @@ export function GroupBuyOfferPanel({ productId, variantId }: GroupBuyOfferPanelP
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-primary-700">
-            <Users size={14} aria-hidden="true" /> Achat groupé
+            <Users size={14} aria-hidden="true" /> {t("label")}
           </p>
           <h2 id="gb-offer-title" className="mt-1 text-base font-bold leading-snug text-foreground">
-            Jusqu’à -{Math.round(offer.best_saving_percent)} % en achetant à plusieurs
+            {t("offer.title", { percent: Math.round(offer.best_saving_percent) })}
           </h2>
           <p className="mt-0.5 text-xs text-foreground/70">
-            Rejoignez ou lancez un groupe : le prix baisse pour tous à chaque palier. Rien à payer avant la clôture.
+            {t("offer.intro")}
           </p>
         </div>
         <div className="flex-shrink-0 text-right">
-          <p className="text-[11px] text-foreground/60">jusqu’à</p>
-          <p className="text-lg font-extrabold text-primary">{formatCentimes(offer.best_unit_price)}</p>
+          <p className="text-[11px] text-foreground/60">{t("offer.upTo")}</p>
+          <p className="text-lg font-extrabold text-primary"><Price amountXof={centimesToXof(offer.best_unit_price)} mode="browse" /></p>
         </div>
       </div>
 
-      <ol className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Paliers du groupe">
+      <ol className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label={t("offer.tiersLabel")}>
         {tiers.map((tier) => (
           <li key={tier.min_qty} className="min-w-[88px] flex-1 rounded-xl border border-primary/15 bg-white px-2 py-1.5 text-center">
-            <p className="text-[11px] font-semibold text-foreground/70">Dès {tier.min_qty}</p>
-            <p className="text-sm font-bold text-foreground">{formatCentimes(tier.unit_price)}</p>
+            <p className="text-[11px] font-semibold text-foreground/70">{t("offer.tierFrom", { qty: tier.min_qty })}</p>
+            <p className="text-sm font-bold text-foreground"><Price amountXof={centimesToXof(tier.unit_price)} mode="browse" /></p>
           </li>
         ))}
       </ol>
@@ -71,7 +77,7 @@ export function GroupBuyOfferPanel({ productId, variantId }: GroupBuyOfferPanelP
       {offer.open_groups.length > 0 && (
         <div className="mt-3 space-y-2">
           <p className="text-xs font-semibold text-foreground">
-            {offer.open_groups.length === 1 ? "Un groupe est ouvert" : `${offer.open_groups.length} groupes sont ouverts`} sur ce produit
+            {t("offer.openGroups", { count: offer.open_groups.length })}
           </p>
           <ul className="space-y-2">
             {offer.open_groups.map((group) => (
@@ -85,17 +91,17 @@ export function GroupBuyOfferPanel({ productId, variantId }: GroupBuyOfferPanelP
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-foreground">
-                      {group.members_count} membre{group.members_count > 1 ? "s" : ""} · {formatCentimes(group.current_unit_price)}
+                      {t("offer.groupLine", { count: group.members_count, price: money.text(centimesToXof(group.current_unit_price)) })}
                     </span>
                     <span className="flex flex-wrap items-center gap-x-2 text-xs text-foreground/60">
                       <span className="inline-flex items-center gap-1 text-primary-700">
-                        <TrendingDown size={12} aria-hidden="true" /> {nextStepLabel(group)}
+                        <TrendingDown size={12} aria-hidden="true" /> {nextStepLabel(group, t, locale, (c) => money.text(centimesToXof(c)))}
                       </span>
                       <GroupBuyCountdown target={group.closes_at} offset={offset} className="text-xs" />
                     </span>
                   </span>
                   <span className="inline-flex flex-shrink-0 items-center gap-1 text-sm font-bold text-primary">
-                    Rejoindre <ArrowRight size={14} aria-hidden="true" />
+                    {t("actions.join")} <ArrowRight size={14} aria-hidden="true" />
                   </span>
                 </Link>
               </li>
@@ -106,7 +112,7 @@ export function GroupBuyOfferPanel({ productId, variantId }: GroupBuyOfferPanelP
 
       <Button variant="secondary" fullWidth pill className="mt-3" onClick={() => setLaunching(true)}>
         <Users size={16} aria-hidden="true" />
-        {offer.open_groups.length > 0 ? "Lancer mon propre groupe" : "Lancer un groupe"}
+        {offer.open_groups.length > 0 ? t("actions.launchOwn") : t("actions.launch")}
       </Button>
 
       {launching && (

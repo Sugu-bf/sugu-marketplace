@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Truck, Star } from "lucide-react";
 import type { DeliveryAgency } from "@/features/checkout";
@@ -17,6 +18,7 @@ function DeliveryAgencyPreview({
   onEdit,
   className,
 }: DeliveryAgencyPreviewProps) {
+  const t = useTranslations("checkout");
   // ─── No agency selected yet ────────────────────────────
   if (!agency) {
     return (
@@ -35,14 +37,14 @@ function DeliveryAgencyPreview({
         </div>
         <div className="flex-1">
           <p className="text-sm font-bold text-foreground">
-            Agence de livraison
+            {t("agency.title")}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Choisissez une agence pour voir les options de livraison
+            {t("agency.choosePrompt")}
           </p>
         </div>
         <span className="text-sm font-semibold text-primary flex-shrink-0">
-          Choisir
+          {t("agency.choose")}
         </span>
       </button>
     );
@@ -66,7 +68,7 @@ function DeliveryAgencyPreview({
           {/* Agency details */}
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-foreground">
-              Agence de livraison
+              {t("agency.title")}
             </h3>
             <p className="text-sm text-foreground font-medium">
               {agency.name}
@@ -80,7 +82,7 @@ function DeliveryAgencyPreview({
                 {agency.rating}
               </span>
               <span className="text-xs text-muted-foreground">
-                ({agency.reviewCount} avis)
+                {t("agency.reviews", { count: agency.reviewCount })}
               </span>
             </div>
           </div>
@@ -91,7 +93,7 @@ function DeliveryAgencyPreview({
           onClick={onEdit}
           className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors flex-shrink-0"
         >
-          Modifier
+          {t("agency.edit")}
         </button>
       </div>
     </div>

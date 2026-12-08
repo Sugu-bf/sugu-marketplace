@@ -2,10 +2,10 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ShoppingCart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
 import { fetchCartPreview, type CartPreviewData } from "../api/header.api";
 import { CartDropdownSkeleton } from "./HeaderSkeletons";
 import { onCartChanged, type CartItemPreview } from "@/features/cart/events/cart-events";
@@ -15,6 +15,7 @@ import {
   getCartItemCount,
   setCartItems as saveCartItems,
 } from "@/features/cart/events/cart-storage";
+import { Price } from "@/features/currency/Price";
 
 interface CartDropdownProps {
   /** Initial badge count from server (or 0). */
@@ -31,6 +32,8 @@ interface CartDropdownProps {
  * 4. Badge count = backend count || localStorage count || initialCount
  */
 export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
+  const t = useTranslations("nav.cart");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<CartPreviewData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -150,7 +153,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
       <Link
         href="/cart"
         className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
-        aria-label={`Panier${badgeCount > 0 ? ` (${badgeCount} articles)` : ""}`}
+        aria-label={badgeCount > 0 ? t("triggerLabelCount", { count: badgeCount }) : t("triggerLabel")}
         id="header-cart-trigger"
       >
         <ShoppingCart size={20} />
@@ -166,10 +169,10 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
         <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-white shadow-xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
           {/* Header */}
           <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-            <p className="text-sm font-bold text-foreground">Mon Panier</p>
+            <p className="text-sm font-bold text-foreground">{t("title")}</p>
             {badgeCount > 0 && (
               <span className="text-xs font-medium text-white bg-primary px-2 py-0.5 rounded-full">
-                {badgeCount} article{badgeCount !== 1 ? "s" : ""}
+                {tCommon("itemCount", { count: badgeCount })}
               </span>
             )}
           </div>
@@ -181,14 +184,14 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
             <div className="px-4 py-6 text-center">
               <ShoppingCart size={28} className="mx-auto mb-2 text-border" />
               <p className="text-sm text-muted-foreground mb-3">
-                Votre panier est vide
+                {t("empty")}
               </p>
               <Link
                 href="/search"
                 className="text-xs font-medium text-primary hover:underline"
                 onClick={() => setOpen(false)}
               >
-                Découvrir des produits
+                {t("discover")}
               </Link>
             </div>
           ) : hasBackendItems ? (
@@ -222,7 +225,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-xs font-bold text-primary">
-                        {formatPrice(item.unit_price)}
+                        <Price amountXof={item.unit_price} mode="browse" />
                       </span>
                       <span className="text-[10px] text-muted-foreground">
                         × {item.qty}
@@ -234,9 +237,9 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
               {totals && (
                 <div className="px-4 pt-3 pb-1 border-t border-border mt-1 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Sous-total</span>
+                    <span className="text-sm text-muted-foreground">{t("subtotal")}</span>
                     <span className="text-base font-bold text-foreground">
-                      {formatPrice(totals.subtotal)}
+                      <Price amountXof={totals.subtotal} mode="browse" />
                     </span>
                   </div>
                   <Link
@@ -247,7 +250,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                     )}
                     onClick={() => setOpen(false)}
                   >
-                    Voir le panier
+                    {t("viewCart")}
                   </Link>
                 </div>
               )}
@@ -277,7 +280,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-xs font-bold text-primary">
-                        {formatPrice(item.price)}
+                        <Price amountXof={item.price} mode="browse" />
                       </span>
                       <span className="text-[10px] text-muted-foreground">
                         × {item.qty}
@@ -288,9 +291,9 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
               ))}
               <div className="px-4 pt-3 pb-1 border-t border-border mt-1 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Sous-total</span>
+                  <span className="text-sm text-muted-foreground">{t("subtotal")}</span>
                   <span className="text-base font-bold text-foreground">
-                    {formatPrice(optimisticSubtotal)}
+                    <Price amountXof={optimisticSubtotal} mode="browse" />
                   </span>
                 </div>
                 <Link
@@ -301,7 +304,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                   )}
                   onClick={() => setOpen(false)}
                 >
-                  Voir le panier
+                  {t("viewCart")}
                 </Link>
               </div>
             </>

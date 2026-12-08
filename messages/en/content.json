@@ -1,1 +1,61 @@
-{}
+{
+  "faq": {
+    "noResults": "No results found",
+    "resultCount": "{count, plural, one {# result found} other {# results found}}",
+    "general": "General",
+    "empty": "No frequently asked questions yet.",
+    "searchPlaceholder": "Search the FAQ..."
+  },
+  "blog": {
+    "meta": {
+      "title": "Blog",
+      "titlePage": "Blog — Page {page}",
+      "description": "Discover the latest articles, tips and news from the Feredia ecosystem."
+    },
+    "breadcrumb": "Blog",
+    "quoted": "“{q}”",
+    "heroTitle": "Our blog",
+    "heroText": "Tips, news and discoveries for your shopping on Feredia.",
+    "articleCount": "{count, plural, one {# article} other {# articles}}",
+    "searchPlaceholder": "Search for an article...",
+    "all": "All",
+    "clearAll": "Clear all",
+    "readingTime": "{minutes} min",
+    "readingTimeLong": "{minutes} min read",
+    "emptyTitle": "No articles found",
+    "emptyText": "Try changing your filters or your search.",
+    "seeAll": "See all articles",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "categories": "Categories",
+    "allArticles": "All articles",
+    "notFound": "Article not found",
+    "tags": "Tags",
+    "lastUpdated": "Last updated: {date}",
+    "backToBlog": "Back to the blog"
+  },
+  "help": {
+    "meta": {
+      "title": "Help Centre - FAQ",
+      "description": "Find answers to your questions about Feredia. FAQ, contact, customer support."
+    },
+    "title": "Help Centre",
+    "subtitle": "How can we help you?",
+    "faqTitle": "Frequently asked questions",
+    "contactTitle": "Contact us",
+    "email": "Email",
+    "needHelp": "Need help?",
+    "chatText": "Write to the Feredia team from the chat.",
+    "openChat": "Open the chat"
+  },
+  "cms": {
+    "notFound": "Page not found",
+    "lastUpdated": "Last updated: {date}"
+  },
+  "banners": {
+    "title": "Promotions & Banners",
+    "metaDescription": "Discover our special offers and current promotions on Feredia.",
+    "text": "All our current offers and promotions."
+  }
+}

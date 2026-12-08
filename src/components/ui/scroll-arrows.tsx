@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface ScrollArrowsProps {
@@ -24,6 +25,7 @@ function ScrollArrows({
   size = "md",
   className,
 }: ScrollArrowsProps) {
+  const t = useTranslations("common.scroll");
   const scroll = useCallback(
     (direction: "left" | "right") => {
       scrollRef.current?.scrollBy({
@@ -49,7 +51,7 @@ function ScrollArrows({
         type="button"
         onClick={() => scroll("left")}
         className={btnClasses}
-        aria-label="Défiler vers la gauche"
+        aria-label={t("left")}
       >
         <ChevronLeft size={iconSize} className="text-muted-foreground" />
       </button>
@@ -57,7 +59,7 @@ function ScrollArrows({
         type="button"
         onClick={() => scroll("right")}
         className={btnClasses}
-        aria-label="Défiler vers la droite"
+        aria-label={t("right")}
       >
         <ChevronRight size={iconSize} className="text-muted-foreground" />
       </button>
@@ -86,6 +88,7 @@ function ScrollArrow({
   size = "md",
   className,
 }: ScrollArrowProps) {
+  const t = useTranslations("common.scroll");
   const scroll = useCallback(() => {
     scrollRef.current?.scrollBy({
       left: direction === "left" ? -scrollAmount : scrollAmount,
@@ -108,8 +111,8 @@ function ScrollArrow({
       )}
       aria-label={
         direction === "left"
-          ? "Défiler vers la gauche"
-          : "Défiler vers la droite"
+          ? t("left")
+          : t("right")
       }
     >
       <Icon size={iconSize} className="text-muted-foreground" />

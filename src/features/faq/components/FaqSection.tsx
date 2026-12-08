@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { FaqItem } from "@/features/faq";
 import { FaqAccordion, FaqSearch } from "@/features/faq/components/FaqAccordion";
 
@@ -14,6 +15,7 @@ interface FaqSectionProps {
  * Receives server-fetched data as props (SSR-friendly).
  */
 export function FaqSection({ items, categories }: FaqSectionProps) {
+  const t = useTranslations("content.faq");
   const [search, setSearch] = useState("");
 
   const filteredCategories = useMemo(() => {
@@ -42,9 +44,7 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
       {/* Results indicator */}
       {search.trim() && (
         <p className="text-xs text-muted-foreground">
-          {totalResults === 0
-            ? "Aucun résultat trouvé"
-            : `${totalResults} résultat${totalResults > 1 ? "s" : ""} trouvé${totalResults > 1 ? "s" : ""}`}
+          {totalResults === 0 ? t("noResults") : t("resultCount", { count: totalResults })}
         </p>
       )}
 
@@ -53,7 +53,7 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
         filteredCategories.map((cat) => (
           <div key={cat.slug} className="mb-6 last:mb-0">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-              {cat.category}
+              {cat.category || t("general")}
             </h3>
             <FaqAccordion items={cat.items} />
           </div>
@@ -62,7 +62,7 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
         !search.trim() && (
           <div className="text-center py-12">
             <p className="text-muted-foreground text-sm">
-              Aucune question fréquente pour le moment.
+              {t("empty")}
             </p>
           </div>
         )

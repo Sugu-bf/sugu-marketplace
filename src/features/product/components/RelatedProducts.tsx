@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader, ProductCard, ViewAllButton } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";
 
@@ -14,14 +15,16 @@ interface RelatedProductsProps {
  * as that would create invalid nested <a> tags and cause a hydration error.
  */
 function RelatedProducts({ products, className }: RelatedProductsProps) {
+  const t = useTranslations("catalog.product");
+  const tCommon = useTranslations("common");
   if (!products.length) return null;
 
   return (
     <section className={className} aria-labelledby="related-products-heading">
       <SectionHeader
-        title="Produits Similaires"
+        title={t("related")}
         action={
-          <ViewAllButton href="/search" label="Voir tout" />
+          <ViewAllButton href="/search" label={tCommon("viewAll")} />
         }
       />
 

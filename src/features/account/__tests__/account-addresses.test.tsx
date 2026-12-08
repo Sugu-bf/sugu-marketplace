@@ -17,8 +17,13 @@ vi.mock("@/lib/api", async () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { AddressListClient } from "../components/AddressListClient";
-import { addressSaveErrorMessage, normalizeAddressPhone } from "../models/address-form";
+import { addressSaveErrorMessage, normalizeAddressPhone, type AddressFormMessage } from "../models/address-form";
+import { testTranslator } from "@/test/intl";
 import type { Address } from "../api/account.types";
+
+const tErrors = testTranslator("account.addresses.errors");
+/** The message as the form shows it (French catalogue). */
+const shown = (message: AddressFormMessage) => ("text" in message ? message.text : tErrors(message.key, { max: 20 }));
 
 describe("normalizeAddressPhone", () => {
   it.each([
@@ -54,7 +59,7 @@ describe("addressSaveErrorMessage", () => {
       message: "The given data was invalid.",
       details: { errors: { phone: ["Le téléphone ne doit pas dépasser 20 caractères."] } },
     });
-    expect(addressSaveErrorMessage(err)).toBe("Le téléphone ne doit pas dépasser 20 caractères.");
+    expect(shown(addressSaveErrorMessage(err))).toBe("Le téléphone ne doit pas dépasser 20 caractères.");
   });
 
   it("explains the limit of addresses", () => {
@@ -63,12 +68,12 @@ describe("addressSaveErrorMessage", () => {
       code: "VALIDATION_ERROR",
       message: "Vous avez atteint le nombre maximum d'adresses (20).",
     });
-    expect(addressSaveErrorMessage(err)).toMatch(/maximum de 20 adresses\. Supprimez-en une/);
+    expect(shown(addressSaveErrorMessage(err))).toMatch(/maximum de 20 adresses\. Supprimez-en une/);
   });
 
   it("never shows a raw server error", () => {
     const err = new ApiError({ status: 500, code: "SERVER_ERROR", message: "Erreur API 500: Internal Server Error" });
-    expect(addressSaveErrorMessage(err)).toBe("L'adresse n'a pas pu être enregistrée. Réessayez dans un instant.");
+    expect(shown(addressSaveErrorMessage(err))).toBe("L'adresse n'a pas pu être enregistrée. Réessayez dans un instant.");
   });
 });
 

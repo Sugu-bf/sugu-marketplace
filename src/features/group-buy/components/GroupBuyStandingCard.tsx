@@ -1,9 +1,11 @@
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Ban, CircleCheck, Gauge, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { MyGroupBuyStanding } from "../api/group-buy.schemas";
-import { formatCentimes, formatDay, plural } from "../lib/group-buy-format";
+import { formatDay, centimesToXof } from "../lib/group-buy-format";
+import { useMoney } from "@/features/currency/Price";
 
 /** Dates of the record are calendar days in Ouagadougou, like the server's messages. */
 const TZ = "Africa/Ouagadougou";
@@ -14,10 +16,14 @@ const TZ = "Africa/Ouagadougou";
  * comes as a surprise.
  */
 export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStanding }) {
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
+  const money = useMoney();
+  const day = (iso: string | null | undefined) => formatDay(iso, { locale, timeZone: TZ });
   const rules = standing.rules ?? null;
   const active = standing.strikes.filter((strike) => !strike.voided);
   const voided = standing.strikes.filter((strike) => strike.voided);
-  const until = formatDay(standing.suspended_until, TZ);
+  const until = day(standing.suspended_until);
   const used =
     standing.max_amount && standing.max_amount > 0
       ? Math.min(100, Math.round((standing.reserved_amount / standing.max_amount) * 100))
@@ -28,36 +34,38 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="gb-standing" className="inline-flex items-center gap-2 text-base font-bold text-foreground">
           <ShieldCheck size={18} className="text-primary" aria-hidden="true" />
-          Ma fiabilité
+          {t("standing.title")}
         </h2>
         <Badge variant={standing.active_strikes > 0 ? "warning" : "success"} size="sm" pill>
-          Niveau {standing.level_label}
+          {t("standing.level", { level: standing.level_label })}
         </Badge>
       </div>
 
       <p className="mt-1 text-xs text-foreground/70">
-        {standing.delivered_orders} {plural(standing.delivered_orders, "commande livrée", "commandes livrées")}. Chaque
-        commande livrée augmente votre plafond.
+        {t("standing.delivered", { count: standing.delivered_orders })}
       </p>
 
       {/* ── Ceiling ── */}
       <div className="mt-3 rounded-xl bg-muted/60 p-3">
         {standing.max_amount === null ? (
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-            <Gauge size={16} className="text-primary" aria-hidden="true" /> Pas de plafond de réservation
+            <Gauge size={16} className="text-primary" aria-hidden="true" /> {t("standing.noCeiling")}
           </p>
         ) : (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Gauge size={16} className="text-primary" aria-hidden="true" /> Plafond : {formatCentimes(standing.max_amount)}
+                <Gauge size={16} className="text-primary" aria-hidden="true" />{" "}
+                {t("standing.ceiling", { amount: money.text(centimesToXof(standing.max_amount), "pay") })}
               </span>
-              <span className="text-foreground/70">Réservé : {formatCentimes(standing.reserved_amount)}</span>
+              <span className="text-foreground/70">
+                {t("standing.reserved", { amount: money.text(centimesToXof(standing.reserved_amount), "pay") })}
+              </span>
             </div>
             <div
               className="mt-2 h-2 overflow-hidden rounded-full bg-white"
               role="progressbar"
-              aria-label="Part du plafond déjà réservée"
+              aria-label={t("standing.ceilingUsedLabel")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={used}
@@ -65,7 +73,7 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
               <div className={cn("h-full rounded-full", used >= 100 ? "bg-amber-500" : "bg-primary")} style={{ width: `${used}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-foreground/70">
-              Encore possible : {formatCentimes(standing.available_amount ?? 0)}, au prix normal, tous groupes en cours compris.
+              {t("standing.available", { amount: money.text(centimesToXof(standing.available_amount ?? 0), "pay") })}
             </p>
           </>
         )}
@@ -74,31 +82,28 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
       {/* ── Sanctions ── */}
       {standing.banned && (
         <Callout tone="danger" icon={<Ban size={16} />}>
-          Votre compte ne peut plus participer aux achats groupés. Contactez le service client pour en parler.
+          {t("blocks.banned")}
         </Callout>
       )}
       {!standing.banned && standing.suspended_until && (
         <Callout tone="warning" icon={<ShieldAlert size={16} />}>
-          Vous ne pouvez plus rejoindre ni lancer de groupe{until ? ` jusqu’au ${until}` : " pour le moment"}. Vos places
-          déjà réservées restent valables.
+          {until ? t("standing.suspendedUntil", { date: until }) : t("standing.suspendedNow")}
         </Callout>
       )}
       {!standing.banned && standing.prepay_required && (
         <Callout tone="warning" icon={<Wallet size={16} />}>
-          Paiement d’avance : à chaque clôture, vous payez votre part en ligne en premier, avant les autres membres.
+          {t("standing.prepay")}
         </Callout>
       )}
 
       {/* ── Strikes ── */}
       <div className="mt-4">
         <p className="text-sm font-semibold text-foreground">
-          {active.length === 0
-            ? "Aucun abandon en cours"
-            : `${active.length} ${plural(active.length, "abandon compte", "abandons comptent")} en ce moment`}
+          {active.length === 0 ? t("standing.noStrikes") : t("standing.activeStrikes", { count: active.length })}
         </p>
         {active.length === 0 && (
           <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-green-700">
-            <CircleCheck size={14} aria-hidden="true" /> Merci de tenir vos engagements.
+            <CircleCheck size={14} aria-hidden="true" /> {t("standing.thanks")}
           </p>
         )}
         {standing.strikes.length > 0 && (
@@ -110,12 +115,12 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
                     {strike.label}
                   </p>
                   <p className="text-xs text-foreground/60">
-                    {formatDay(strike.at, TZ) ? `Le ${formatDay(strike.at, TZ)}` : null}
+                    {day(strike.at) ? t("standing.strikeOn", { date: day(strike.at)! }) : null}
                     {strike.group_code && (
                       <>
                         {" · "}
                         <Link href={`/groupe/${strike.group_code}`} className="font-semibold text-primary hover:underline">
-                          groupe {strike.group_code}
+                          {t("standing.strikeGroup", { code: strike.group_code })}
                         </Link>
                       </>
                     )}
@@ -123,9 +128,9 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
                 </div>
                 <span className="text-xs text-foreground/60">
                   {strike.voided
-                    ? "Annulé par Feredia"
+                    ? t("standing.strikeVoided")
                     : strike.counts_until
-                      ? `Compte jusqu’au ${formatDay(strike.counts_until, TZ)}`
+                      ? t("standing.strikeCountsUntil", { date: day(strike.counts_until) ?? "" })
                       : null}
                 </span>
               </li>
@@ -136,10 +141,13 @@ export function GroupBuyStandingCard({ standing }: { standing: MyGroupBuyStandin
 
       {rules && (
         <p className="mt-4 text-xs leading-relaxed text-foreground/70">
-          Une place laissée sans commande après le prix obtenu, une grosse réservation non payée à temps ou un colis refusé à
-          la livraison compte comme un abandon pendant {rules.strike_window_days} jours. À {rules.suspend_after_strikes}{" "}
-          abandons : pas de nouveau groupe pendant {rules.suspension_days} jours ; à {rules.prepay_after_strikes} :{" "}
-          {rules.long_suspension_days} jours, puis paiement d’avance.
+          {t("standing.rules", {
+            windowDays: rules.strike_window_days,
+            suspendAfter: rules.suspend_after_strikes,
+            suspensionDays: rules.suspension_days,
+            prepayAfter: rules.prepay_after_strikes,
+            longSuspensionDays: rules.long_suspension_days,
+          })}
         </p>
       )}
     </section>

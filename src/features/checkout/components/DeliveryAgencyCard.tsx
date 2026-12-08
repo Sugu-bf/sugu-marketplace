@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Star, ChevronRight } from "lucide-react";
 import type { DeliveryAgency } from "@/features/checkout";
@@ -15,6 +16,7 @@ interface DeliveryAgencyCardProps {
  * Client component — handles selection interaction.
  */
 function DeliveryAgencyCard({ agency, isSelected, onSelect }: DeliveryAgencyCardProps) {
+  const t = useTranslations("checkout");
   return (
     <button
       type="button"
@@ -67,7 +69,7 @@ function DeliveryAgencyCard({ agency, isSelected, onSelect }: DeliveryAgencyCard
             {agency.rating}
           </span>
           <span className="text-xs text-muted-foreground">
-            ({agency.reviewCount} avis)
+            {t("agency.reviews", { count: agency.reviewCount })}
           </span>
         </div>
       </div>

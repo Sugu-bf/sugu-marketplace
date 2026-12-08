@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/features/product";
 import { FavoriteHeart } from "@/features/wishlist/components/FavoriteHeart";
@@ -19,6 +20,7 @@ interface ProductImageGalleryProps {
  * FavoriteHeart (favorites store, synced with cards, header and /wishlist).
  */
 function ProductImageGallery({ images, productName, productId }: ProductImageGalleryProps) {
+  const t = useTranslations("catalog.product.gallery");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const currentImage = images[selectedIndex] ?? images[0];
 
@@ -58,12 +60,12 @@ function ProductImageGallery({ images, productName, productId }: ProductImageGal
                   ? "border-primary ring-1 ring-primary/20"
                   : "border-border-light"
               )}
-              aria-label={`Voir image ${idx + 1}`}
+              aria-label={t("viewImage", { index: idx + 1 })}
               aria-current={idx === selectedIndex ? "true" : undefined}
             >
               <Image
                 src={img.url}
-                alt={img.alt || `${productName} - vue ${idx + 1}`}
+                alt={img.alt || t("thumbAlt", { name: productName, index: idx + 1 })}
                 fill
                 className="object-contain p-1.5"
                 sizes="64px"

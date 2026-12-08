@@ -1,36 +1,45 @@
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { isLocale } from "@/i18n/locales";
 import { Container, Breadcrumb, buttonVariants } from "@/components/ui";
 import { SupportChatWidget } from "@/features/support-chat";
 import { OpenSupportChatButton } from "@/features/support-chat/OpenSupportChatButton";
 import { cn } from "@/lib/utils";
 import { Headphones, BookOpen } from "lucide-react";
 
-export const metadata = createMetadata({
-  title: "Chat Support",
-  description: "Écrivez à l'équipe support Feredia depuis le chat.",
-  path: "/support-chat",
-  noIndex: true,
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : "fr";
+  const t = await getTranslations({ locale, namespace: "messaging" });
+  return createMetadata({
+    title: t("supportPage.meta.title"),
+    description: t("supportPage.meta.description"),
+    path: "/support-chat",
+    noIndex: true,
+    locale,
+  });
+}
 
 /**
  * The live support chat, and only what is true of it: how to open it, what
  * helps the agent, and the help centre. No phone, no address, no promise of
  * availability or response time the page cannot keep.
  */
-export default function SupportChatPage() {
+export default async function SupportChatPage() {
+  const t = await getTranslations("messaging.supportPage");
   return (
     <main className="pb-12">
       <Container className="pt-4 pb-2">
-        <Breadcrumb items={[{ label: "Centre d'aide", href: "/help" }, { label: "Chat support" }]} />
+        <Breadcrumb items={[{ label: t("breadcrumbHelp"), href: "/help" }, { label: t("breadcrumbChat") }]} />
       </Container>
 
       <Container className="pb-6">
         <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-          Chat support
+          {t("title")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Écrivez à l&apos;équipe Feredia depuis cette page.
+          {t("subtitle")}
         </p>
       </Container>
 
@@ -44,23 +53,23 @@ export default function SupportChatPage() {
                 <Headphones size={32} />
               </div>
               <h2 className="text-lg font-bold text-foreground text-center">
-                Démarrez une conversation
+                {t("startTitle")}
               </h2>
               <p className="text-sm text-muted-foreground text-center mt-2 max-w-md mx-auto">
-                Ouvrez le chat pour écrire à un agent Feredia. Votre conversation reste ici tant qu&apos;elle est ouverte.
+                {t("startDescription")}
               </p>
               <div className="mt-5 flex flex-col items-center gap-2">
                 <OpenSupportChatButton />
                 <p className="text-xs text-muted-foreground">
-                  Le chat est ouvert aux comptes connectés.
+                  {t("signedInOnly")}
                 </p>
               </div>
 
               {/* Steps */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
-                <StepCard number={1} title="Ouvrir le chat" description="Ce bouton, ou le bouton orange en bas à droite" />
-                <StepCard number={2} title="Décrire votre problème" description="Entrez un sujet et lancez le chat" />
-                <StepCard number={3} title="Échanger avec un agent" description="Sa réponse s'affiche dans le chat" />
+                <StepCard number={1} title={t("steps.open.title")} description={t("steps.open.description")} />
+                <StepCard number={2} title={t("steps.describe.title")} description={t("steps.describe.description")} />
+                <StepCard number={3} title={t("steps.talk.title")} description={t("steps.talk.description")} />
               </div>
             </div>
           </div>
@@ -71,27 +80,27 @@ export default function SupportChatPage() {
             <div className="rounded-2xl border border-border-light bg-background p-5">
               <div className="flex items-center gap-2 mb-2">
                 <BookOpen size={18} className="text-primary" />
-                <h3 className="text-sm font-bold text-foreground">Centre d&apos;aide</h3>
+                <h3 className="text-sm font-bold text-foreground">{t("helpTitle")}</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Les réponses aux questions les plus fréquentes.
+                {t("helpDescription")}
               </p>
               <Link href="/help" className={cn(buttonVariants({ variant: "outline", size: "sm", fullWidth: true }), "mt-3 text-xs")}>
-                Voir les questions fréquentes
+                {t("helpLink")}
               </Link>
             </div>
 
             {/* Tips */}
             <div className="rounded-2xl border border-border-light bg-background p-5">
-              <h3 className="text-sm font-bold text-foreground mb-3">Conseils</h3>
+              <h3 className="text-sm font-bold text-foreground mb-3">{t("tipsTitle")}</h3>
               <ul className="space-y-2 text-xs text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <span className="text-primary mt-0.5">•</span>
-                  Décrivez votre problème en détail
+                  {t("tips.detail")}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-primary mt-0.5">•</span>
-                  Pour une commande, ouvrez le chat depuis son suivi : elle est jointe à la conversation
+                  {t("tips.order")}
                 </li>
               </ul>
             </div>

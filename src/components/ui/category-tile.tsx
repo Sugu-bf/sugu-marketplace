@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
+import { Price } from "@/features/currency/Price";
 
 /** Soft pastel backgrounds cycling like home Fresh Categories tiles */
 export const CATEGORY_TILE_BG_COLORS = [
@@ -60,6 +61,7 @@ export function CategoryTile({
   className,
   size = "md",
 }: CategoryTileProps) {
+  const t = useTranslations("common.categoryTile");
   const resolvedBg = bgColor ?? categoryTileBgColor(index);
   const imgSrc = image && image.trim() ? image : "/categories/placeholder.png";
   const isIconLike = /\.svg($|\?)/i.test(imgSrc) || imgSrc.includes("/icons/");
@@ -69,11 +71,12 @@ export function CategoryTile({
       <span className="font-bold text-info">{footer}</span>
     ) : price != null ? (
       <>
-        À partir de{" "}
-        <span className="font-bold text-info">{formatPrice(price)}</span>
+        {t.rich("fromPrice", {
+          price: () => <span className="font-bold text-info"><Price amountXof={price} mode="browse" /></span>,
+        })}
       </>
     ) : (
-      <span className="font-bold text-info">Voir les produits</span>
+      <span className="font-bold text-info">{t("viewProducts")}</span>
     );
 
   const content = (

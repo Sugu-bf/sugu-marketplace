@@ -1,19 +1,21 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Shield, Lock, Eye, Database, UserCheck, Bell, FileText, Scale } from "lucide-react";
+import type { Locale } from "@/i18n/locales";
+import {
+  LEGAL_LINK,
+  LegalLastUpdated,
+  LegalTranslationNotice,
+  externalLink,
+  legalMetadata,
+  legalTags,
+  mailLink,
+} from "../conditions-generales/_legal/legal-text";
 
-export const metadata: Metadata = {
-  title: "Politique de Confidentialité — Feredia",
-  description:
-    "Politique de confidentialité de Feredia : découvrez comment nous collectons, utilisons et protégeons vos données personnelles conformément à la Convention de Malabo (Union Africaine), aux lois nationales de la zone UEMOA et aux cadres AES (Burkina, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
-  alternates: { canonical: "/politique-de-confidentialite" },
-  openGraph: {
-    title: "Politique de Confidentialité — Feredia",
-    description:
-      "Découvrez comment Feredia protège vos données personnelles dans l'espace AES, CEDEAO et UEMOA conformément à la Convention de Malabo.",
-    type: "article",
-  },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return legalMetadata("privacy", "/politique-de-confidentialite", locale);
+}
 
 /* ── Section Component ── */
 function Section({
@@ -44,21 +46,50 @@ function Section({
 
 /* ── Table of Contents ── */
 const tocItems = [
-  { id: "responsable", label: "Responsable du traitement" },
-  { id: "collecte", label: "Données collectées" },
-  { id: "finalites", label: "Finalités du traitement" },
-  { id: "base-legale", label: "Base légale" },
-  { id: "partage", label: "Partage des données" },
-  { id: "securite", label: "Sécurité des données" },
-  { id: "duree", label: "Durée de conservation" },
-  { id: "droits", label: "Vos droits" },
-  { id: "cookies", label: "Cookies et traceurs" },
-  { id: "mineurs", label: "Protection des mineurs" },
-  { id: "modifications", label: "Modifications" },
-  { id: "contact", label: "Contact" },
-];
+  { id: "responsable", key: "responsable" },
+  { id: "collecte", key: "collecte" },
+  { id: "finalites", key: "finalites" },
+  { id: "base-legale", key: "baseLegale" },
+  { id: "partage", key: "partage" },
+  { id: "securite", key: "securite" },
+  { id: "duree", key: "duree" },
+  { id: "droits", key: "droits" },
+  { id: "cookies", key: "cookies" },
+  { id: "mineurs", key: "mineurs" },
+  { id: "modifications", key: "modifications" },
+  { id: "contact", key: "contact" },
+] as const;
+
+const dataGroups = [
+  { key: "identification", box: "bg-orange-50/50 rounded-xl p-5 border border-orange-100", items: ["privacy.sections.collecte.identification.i1", "privacy.sections.collecte.identification.i2", "privacy.sections.collecte.identification.i3", "privacy.sections.collecte.identification.i4", "privacy.sections.collecte.identification.i5"] },
+  { key: "orders", box: "bg-blue-50/50 rounded-xl p-5 border border-blue-100", items: ["privacy.sections.collecte.orders.i1", "privacy.sections.collecte.orders.i2", "privacy.sections.collecte.orders.i3", "privacy.sections.collecte.orders.i4", "privacy.sections.collecte.orders.i5"] },
+  { key: "technical", box: "bg-green-50/50 rounded-xl p-5 border border-green-100", items: ["privacy.sections.collecte.technical.i1", "privacy.sections.collecte.technical.i2", "privacy.sections.collecte.technical.i3", "privacy.sections.collecte.technical.i4"] },
+  { key: "sellers", box: "bg-purple-50/50 rounded-xl p-5 border border-purple-100", items: ["privacy.sections.collecte.sellers.i1", "privacy.sections.collecte.sellers.i2", "privacy.sections.collecte.sellers.i3", "privacy.sections.collecte.sellers.i4"] },
+] as const;
+
+const purposeRows = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9"] as const;
+const securityMeasures = ["tls", "hash", "locking", "token", "pii", "rateLimit", "audit", "idempotency"] as const;
+const retentionRows = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"] as const;
+const rights = ["access", "rectification", "erasure", "objection", "portability", "withdrawal"] as const;
+const aesAuthorities = ["bf", "ml", "ne"] as const;
+const cedeaoAuthorities = ["ci", "sn", "bj", "tg", "gw"] as const;
+const cookieRows = ["essential", "analytics", "marketing"] as const;
+
+const tags = {
+  ...legalTags,
+  bw: (chunks: ReactNode) => <strong className="text-white">{chunks}</strong>,
+  mailStrong: mailLink(`${LEGAL_LINK} font-medium`),
+  cil: externalLink("https://www.cil.bf", LEGAL_LINK, true),
+  artci: externalLink("https://www.artci.ci", LEGAL_LINK, true),
+  cdp: externalLink("https://www.cdp.sn", LEGAL_LINK, true),
+  apdp: externalLink("https://apdp.bj", LEGAL_LINK, true),
+  ipdcp: externalLink("https://ipdcp.tg", LEGAL_LINK, true),
+};
 
 export default function PrivacyPolicyPage() {
+  const t = useTranslations("legal");
+  const p = (key: Parameters<typeof t.rich>[0]) => t.rich(key, tags);
+
   return (
     <article className="min-h-screen bg-white">
       {/* ── Hero ── */}
@@ -67,27 +98,23 @@ export default function PrivacyPolicyPage() {
         <div className="relative max-w-4xl mx-auto px-4 py-16 md:py-24 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm text-white/80 text-sm mb-6">
             <Shield size={14} />
-            <span>Dernière mise à jour : 8 mars 2026</span>
+            <LegalLastUpdated />
           </div>
           <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
-            Politique de Confidentialité
+            {t("privacy.hero.title")}
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Chez Feredia, la protection de vos données personnelles est une priorité.
-            Cette politique détaille nos pratiques conformément à la <strong className="text-white">Convention de
-            Malabo</strong> de l&apos;Union Africaine, aux <strong className="text-white">lois nationales</strong>{" "}
-            de protection des données en vigueur dans les 8 pays UEMOA — qu&apos;ils relèvent de
-            l&apos;<strong className="text-white">AES</strong> (Burkina Faso, Mali, Niger) ou de la
-            <strong className="text-white"> CEDEAO</strong> (Bénin, Côte d&apos;Ivoire, Guinée-Bissau,
-            Sénégal, Togo).
+            {p("privacy.hero.intro")}
           </p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-10 md:py-16">
+        <LegalTranslationNotice />
+
         {/* ── Table of Contents ── */}
-        <nav className="mb-12 p-6 rounded-2xl bg-gray-50 border border-gray-100" aria-label="Sommaire">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Sommaire</h2>
+        <nav className="mb-12 p-6 rounded-2xl bg-gray-50 border border-gray-100" aria-label={t("common.toc")}>
+          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">{t("common.toc")}</h2>
           <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {tocItems.map((item, i) => (
               <li key={item.id}>
@@ -98,7 +125,7 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-400 group-hover:border-orange-200 group-hover:text-[#F15412] transition-colors">
                     {i + 1}
                   </span>
-                  {item.label}
+                  {t(`privacy.toc.${item.key}`)}
                 </a>
               </li>
             ))}
@@ -108,368 +135,217 @@ export default function PrivacyPolicyPage() {
         {/* ── Content ── */}
         <div className="space-y-12">
           {/* 1 — Responsable */}
-          <Section icon={UserCheck} title="Responsable du traitement" id="responsable">
-            <p>
-              Le responsable du traitement des données à caractère personnel collectées
-              via la plateforme <strong>feredia.com</strong> et l&apos;application mobile Feredia est :
-            </p>
+          <Section icon={UserCheck} title={t("privacy.sections.responsable.title")} id="responsable">
+            <p>{p("privacy.sections.responsable.p1")}</p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5">
-              <p className="font-semibold text-gray-900">SCYENS SARL</p>
-              <p>Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso
-                (État membre de l&apos;<strong>AES</strong>)</p>
-              <p>Zone de service : 8 pays UEMOA — <strong>AES</strong> (Burkina Faso, Mali, Niger)
-                et <strong>CEDEAO</strong> (Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo)</p>
-              <p>Email du DPO : <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline">dpo@sugu.pro</a></p>
+              <p className="font-semibold text-gray-900">{t("privacy.sections.responsable.company")}</p>
+              <p>{p("privacy.sections.responsable.address")}</p>
+              <p>{p("privacy.sections.responsable.zone")}</p>
+              <p>{p("privacy.sections.responsable.dpo")}</p>
             </div>
-            <p>
-              Conformément à la <strong>Convention de Malabo</strong> de l&apos;Union Africaine (2014),
-              instrument panafricain commun aux pays AES et CEDEAO, et aux <strong>lois nationales</strong>{" "}
-              de protection des données en vigueur dans la zone UEMOA — notamment la <strong>Loi
-              N°001-2021/AN</strong> du Burkina Faso (loi du siège social, AES), la Loi N°2013-015
-              au Mali (AES), la Loi N°2017-28 au Niger (AES), la Loi N°2017-547 en Côte d&apos;Ivoire
-              (CEDEAO), la Loi N°2008-12 au Sénégal (CEDEAO), la Loi N°2017-20 au Bénin (CEDEAO),
-              la Loi N°2019-014 au Togo (CEDEAO) et le cadre national en Guinée-Bissau (CEDEAO) —
-              Feredia s&apos;engage à respecter l&apos;ensemble des obligations qui lui incombent, sous
-              le contrôle de l&apos;autorité de protection des données du pays de résidence de
-              l&apos;utilisateur. L&apos;<strong>Acte Additionnel A/SA.1/01/10 de la CEDEAO</strong>{" "}
-              demeure applicable dans les pays restés membres de la CEDEAO ; pour les pays de
-              l&apos;AES, ce sont les lois nationales transposées (issues de ce cadre) qui demeurent
-              en vigueur en attendant l&apos;adoption d&apos;un cadre AES dédié.
-            </p>
+            <p>{p("privacy.sections.responsable.p2")}</p>
           </Section>
 
           {/* 2 — Données collectées */}
-          <Section icon={Database} title="Données collectées" id="collecte">
-            <p>Dans le cadre de l&apos;utilisation de nos services, nous collectons les catégories de données suivantes :</p>
+          <Section icon={Database} title={t("privacy.sections.collecte.title")} id="collecte">
+            <p>{t("privacy.sections.collecte.intro")}</p>
 
             <div className="space-y-4">
-              <div className="bg-orange-50/50 rounded-xl p-5 border border-orange-100">
-                <h3 className="font-semibold text-gray-900 mb-2">Données d&apos;identification</h3>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li>Nom complet, prénom</li>
-                  <li>Adresse email</li>
-                  <li>Numéro de téléphone (format E.164)</li>
-                  <li>Photo de profil (optionnelle)</li>
-                  <li>Type d&apos;utilisateur (acheteur, vendeur, livreur)</li>
-                </ul>
-              </div>
-
-              <div className="bg-blue-50/50 rounded-xl p-5 border border-blue-100">
-                <h3 className="font-semibold text-gray-900 mb-2">Données de commandes</h3>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li>Historique des commandes et numéros de suivi</li>
-                  <li>Adresses de livraison</li>
-                  <li>Montants des transactions (en FCFA — XOF, monnaie de la zone UEMOA)</li>
-                  <li>Mode de paiement utilisé (Cash-on-Delivery, Mobile Money — Orange Money, Moov Money, MTN MoMo, Wave, Free Money, etc. selon le pays)</li>
-                  <li>Codes de vérification de livraison (stockés sous forme de hash cryptographique)</li>
-                </ul>
-              </div>
-
-              <div className="bg-green-50/50 rounded-xl p-5 border border-green-100">
-                <h3 className="font-semibold text-gray-900 mb-2">Données techniques</h3>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li>Adresse IP (masquée dans les logs après 30 jours)</li>
-                  <li>Identifiant de l&apos;appareil (FCM token pour les notifications push)</li>
-                  <li>User-Agent du navigateur (tronqué à 200 caractères)</li>
-                  <li>Données de géolocalisation (uniquement pour les coursiers en service, avec consentement)</li>
-                </ul>
-              </div>
-
-              <div className="bg-purple-50/50 rounded-xl p-5 border border-purple-100">
-                <h3 className="font-semibold text-gray-900 mb-2">Données vendeurs</h3>
-                <ul className="list-disc pl-5 space-y-1 text-sm">
-                  <li>Nom commercial et raison sociale</li>
-                  <li>Numéro RCCM et identifiant fiscal national (IFU, NINEA, CC/IDU, NIF selon le pays UEMOA d&apos;immatriculation)</li>
-                  <li>Informations bancaires pour les versements (IBAN / numéro Mobile Money) — <strong>stockées de manière chiffrée et masquées dans l&apos;interface</strong></li>
-                  <li>Score de fiabilité (calculé automatiquement, non public)</li>
-                </ul>
-              </div>
+              {dataGroups.map((group) => (
+                <div key={group.key} className={group.box}>
+                  <h3 className="font-semibold text-gray-900 mb-2">{t(`privacy.sections.collecte.${group.key}.title`)}</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    {group.items.map((item) => (
+                      <li key={item}>{p(item)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </Section>
 
           {/* 3 — Finalités */}
-          <Section icon={Eye} title="Finalités du traitement" id="finalites">
-            <p>Vos données sont traitées pour les finalités suivantes :</p>
+          <Section icon={Eye} title={t("privacy.sections.finalites.title")} id="finalites">
+            <p>{t("privacy.sections.finalites.intro")}</p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-gray-200">
-                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">Finalité</th>
-                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">Base légale</th>
+                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t("privacy.sections.finalites.headPurpose")}</th>
+                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t("privacy.sections.finalites.headBasis")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-2.5 pr-4">Création et gestion de votre compte</td><td className="py-2.5">Exécution du contrat</td></tr>
-                  <tr><td className="py-2.5 pr-4">Traitement et suivi des commandes</td><td className="py-2.5">Exécution du contrat</td></tr>
-                  <tr><td className="py-2.5 pr-4">Vérification de livraison (code à 6 chiffres)</td><td className="py-2.5">Exécution du contrat</td></tr>
-                  <tr><td className="py-2.5 pr-4">Gestion des paiements et du wallet vendeur</td><td className="py-2.5">Exécution du contrat</td></tr>
-                  <tr><td className="py-2.5 pr-4">Détection de fraude et scoring de fiabilité</td><td className="py-2.5">Intérêt légitime</td></tr>
-                  <tr><td className="py-2.5 pr-4">Résolution des litiges et support client</td><td className="py-2.5">Intérêt légitime</td></tr>
-                  <tr><td className="py-2.5 pr-4">Notifications push, email et WhatsApp</td><td className="py-2.5">Consentement</td></tr>
-                  <tr><td className="py-2.5 pr-4">Amélioration des services et statistiques</td><td className="py-2.5">Intérêt légitime</td></tr>
-                  <tr><td className="py-2.5 pr-4">Obligations légales et fiscales</td><td className="py-2.5">Obligation légale</td></tr>
+                  {purposeRows.map((row) => (
+                    <tr key={row}>
+                      <td className="py-2.5 pr-4">{t(`privacy.sections.finalites.rows.${row}.purpose`)}</td>
+                      <td className="py-2.5">{t(`privacy.sections.finalites.rows.${row}.basis`)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           </Section>
 
           {/* 4 — Base légale */}
-          <Section icon={Scale} title="Base légale du traitement" id="base-legale">
-            <p>
-              Conformément à la <strong>Convention de Malabo</strong> (UA, 2014) et aux lois
-              nationales de protection des données en vigueur dans les pays AES et CEDEAO,
-              tout traitement de données à caractère personnel par Feredia repose sur l&apos;une des
-              bases légales suivantes :
-            </p>
+          <Section icon={Scale} title={t("privacy.sections.baseLegale.title")} id="base-legale">
+            <p>{p("privacy.sections.baseLegale.intro")}</p>
             <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>Exécution du contrat</strong> — Le traitement est nécessaire à l&apos;exécution
-                du contrat de vente en ligne entre l&apos;acheteur et le vendeur, dont Feredia est
-                l&apos;intermédiaire au sens des lois nationales sur les transactions électroniques
-                (issues du cadre <strong>CEDEAO</strong> — Acte Additionnel A/SA.2/01/10 — pour les
-                pays CEDEAO et demeurées en vigueur dans les pays <strong>AES</strong>).
-              </li>
-              <li>
-                <strong>Consentement</strong> — Pour les communications marketing,
-                les notifications WhatsApp et la géolocalisation des coursiers. Le consentement peut
-                être retiré à tout moment.
-              </li>
-              <li>
-                <strong>Intérêt légitime</strong> — Pour la détection de fraude, le scoring de
-                fiabilité des vendeurs et la sécurité de la plateforme. Ces traitements sont
-                proportionnés et ne portent pas atteinte aux droits fondamentaux des personnes.
-              </li>
-              <li>
-                <strong>Obligation légale</strong> — Pour la conservation des données de facturation
-                et de transaction, conformément à l&apos;<strong>Acte Uniforme OHADA</strong> portant
-                Droit Commercial Général (socle commun aux 8 pays AES et CEDEAO) et aux obligations
-                fiscales nationales.
-              </li>
+              {(["i1", "i2", "i3", "i4"] as const).map((item) => (
+                <li key={item}>{p(`privacy.sections.baseLegale.${item}`)}</li>
+              ))}
             </ul>
           </Section>
 
           {/* 5 — Partage */}
-          <Section icon={UserCheck} title="Partage des données" id="partage">
-            <p>
-              Vos données ne sont <strong>jamais vendues</strong> à des tiers. Elles peuvent être partagées
-              dans les cas strictement nécessaires suivants :
-            </p>
+          <Section icon={UserCheck} title={t("privacy.sections.partage.title")} id="partage">
+            <p>{p("privacy.sections.partage.intro")}</p>
             <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>Vendeurs partenaires</strong> — Nom, adresse de livraison et numéro de commande,
-                nécessaires à l&apos;exécution de votre commande. Le vendeur ne reçoit jamais votre email
-                ni votre numéro de téléphone personnel, sauf si vous le communiquez directement.
-              </li>
-              <li>
-                <strong>Agences de livraison et coursiers</strong> — Nom, adresse de livraison et
-                informations de contact nécessaires à la livraison. Les numéros de téléphone sont masqués
-                dans les interfaces coursier.
-              </li>
-              <li>
-                <strong>Prestataires techniques</strong> — Firebase (notifications push), fournisseur
-                d&apos;hébergement cloud (infrastructure). Ces prestataires sont contractuellement tenus
-                au respect de la confidentialité.
-              </li>
-              <li>
-                <strong>Autorités compétentes</strong> — Sur réquisition judiciaire ou demande de
-                l&apos;autorité nationale de protection des données du pays concerné (CIL au Burkina
-                Faso, APDP au Mali, HAPDP au Niger — pays AES ; ARTCI/CTPD en Côte d&apos;Ivoire,
-                CDP au Sénégal, APDP au Bénin, IPDCP au Togo — pays CEDEAO), dans le cadre des
-                dispositions légales en vigueur.
-              </li>
+              {(["i1", "i2", "i3", "i4"] as const).map((item) => (
+                <li key={item}>{p(`privacy.sections.partage.${item}`)}</li>
+              ))}
             </ul>
             <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 text-sm">
-              <p className="font-semibold text-amber-900 mb-1">🔒 Transferts internationaux</p>
-              <p className="text-amber-800">
-                Certaines données techniques transitent par des serveurs situés hors de la zone UEMOA
-                (notifications Firebase, CDN). Ces transferts sont encadrés par des clauses contractuelles
-                conformes aux recommandations des autorités nationales de protection des données et
-                aux principes de la <strong>Convention de Malabo</strong> (Union Africaine), instrument
-                commun aux pays AES et CEDEAO.
+              <p className="font-semibold text-amber-900 mb-1 flex items-center gap-1.5">
+                <Lock size={14} aria-hidden="true" />
+                {t("privacy.sections.partage.transfersTitle")}
               </p>
+              <p className="text-amber-800">{p("privacy.sections.partage.transfersText")}</p>
             </div>
           </Section>
 
           {/* 6 — Sécurité */}
-          <Section icon={Lock} title="Sécurité des données" id="securite">
-            <p>
-              Feredia met en œuvre des mesures techniques et organisationnelles avancées
-              pour protéger vos données :
-            </p>
+          <Section icon={Lock} title={t("privacy.sections.securite.title")} id="securite">
+            <p>{t("privacy.sections.securite.intro")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { label: "Chiffrement TLS/SSL", desc: "Toutes les communications sont chiffrées en transit (HTTPS)" },
-                { label: "Hachage des codes", desc: "Les codes de livraison sont stockés sous forme de hash, jamais en clair" },
-                { label: "Verrouillage pessimiste", desc: "Les transactions financières utilisent des verrous en base de données" },
-                { label: "Authentification par token", desc: "API sécurisée via Laravel Sanctum avec tokens à durée limitée" },
-                { label: "Masquage PII", desc: "Téléphones et IBAN masqués dans les logs et les interfaces" },
-                { label: "Limitation de débit", desc: "Protection contre les attaques par force brute (rate limiting)" },
-                { label: "Audit trail", desc: "Toute opération sensible est journalisée avec horodatage" },
-                { label: "Idempotence", desc: "Les opérations financières ont des clés d'idempotence anti-doublon" },
-              ].map((item) => (
-                <div key={item.label} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                  <p className="font-semibold text-gray-900 text-sm mb-1">{item.label}</p>
-                  <p className="text-xs text-gray-600">{item.desc}</p>
+              {securityMeasures.map((key) => (
+                <div key={key} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <p className="font-semibold text-gray-900 text-sm mb-1">{t(`privacy.sections.securite.measures.${key}.label`)}</p>
+                  <p className="text-xs text-gray-600">{t(`privacy.sections.securite.measures.${key}.desc`)}</p>
                 </div>
               ))}
             </div>
           </Section>
 
           {/* 7 — Durée de conservation */}
-          <Section icon={FileText} title="Durée de conservation" id="duree">
+          <Section icon={FileText} title={t("privacy.sections.duree.title")} id="duree">
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-gray-200">
-                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">Catégorie de données</th>
-                    <th className="text-left py-3 font-semibold text-gray-900">Durée</th>
+                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t("privacy.sections.duree.headCategory")}</th>
+                    <th className="text-left py-3 font-semibold text-gray-900">{t("privacy.sections.duree.headDuration")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-2.5 pr-4">Données de compte actif</td><td className="py-2.5">Durée de la relation commerciale</td></tr>
-                  <tr><td className="py-2.5 pr-4">Données de compte supprimé</td><td className="py-2.5">Anonymisées sous 30 jours, sauf obligations légales</td></tr>
-                  <tr><td className="py-2.5 pr-4">Données de commande et facturation</td><td className="py-2.5">10 ans (obligation comptable — Art. 24 AUDCG OHADA)</td></tr>
-                  <tr><td className="py-2.5 pr-4">Données de paiement wallet</td><td className="py-2.5">10 ans (obligation fiscale)</td></tr>
-                  <tr><td className="py-2.5 pr-4">Logs de connexion (IP, User-Agent)</td><td className="py-2.5">6 mois (IP masquée après 30 jours)</td></tr>
-                  <tr><td className="py-2.5 pr-4">Codes de vérification livraison</td><td className="py-2.5">90 jours après livraison, puis supprimés</td></tr>
-                  <tr><td className="py-2.5 pr-4">Données de scoring fraude</td><td className="py-2.5">90 jours glissants</td></tr>
-                  <tr><td className="py-2.5 pr-4">Données de prospection marketing</td><td className="py-2.5">3 ans après le dernier contact</td></tr>
+                  {retentionRows.map((row) => (
+                    <tr key={row}>
+                      <td className="py-2.5 pr-4">{t(`privacy.sections.duree.rows.${row}.category`)}</td>
+                      <td className="py-2.5">{t(`privacy.sections.duree.rows.${row}.duration`)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           </Section>
 
           {/* 8 — Droits */}
-          <Section icon={UserCheck} title="Vos droits" id="droits">
-            <p>
-              Conformément à la <strong>Convention de Malabo</strong> (Union Africaine) et aux lois
-              nationales de protection des données dans la zone UEMOA — pays AES (Burkina Faso, Mali,
-              Niger) et CEDEAO (Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo) — vous
-              disposez des droits suivants :
-            </p>
+          <Section icon={UserCheck} title={t("privacy.sections.droits.title")} id="droits">
+            <p>{p("privacy.sections.droits.intro")}</p>
             <div className="space-y-3">
-              {[
-                { right: "Droit d'accès", desc: "Obtenir la confirmation que vos données sont traitées et en recevoir une copie." },
-                { right: "Droit de rectification", desc: "Faire corriger vos données inexactes ou incomplètes." },
-                { right: "Droit de suppression", desc: "Demander l'effacement de vos données, sous réserve des obligations légales de conservation." },
-                { right: "Droit d'opposition", desc: "Vous opposer au traitement pour des motifs légitimes, notamment pour le marketing direct." },
-                { right: "Droit à la portabilité", desc: "Recevoir vos données dans un format structuré et couramment utilisé." },
-                { right: "Retrait du consentement", desc: "Retirer votre consentement à tout moment pour les traitements fondés sur celui-ci (notifications, WhatsApp, géolocalisation)." },
-              ].map((item) => (
-                <div key={item.right} className="flex gap-3 items-start bg-gray-50 rounded-xl p-4 border border-gray-100">
+              {rights.map((key) => (
+                <div key={key} className="flex gap-3 items-start bg-gray-50 rounded-xl p-4 border border-gray-100">
                   <div className="h-2 w-2 rounded-full bg-[#F15412] mt-1.5 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold text-gray-900 text-sm">{item.right}</p>
-                    <p className="text-sm text-gray-600">{item.desc}</p>
+                    <p className="font-semibold text-gray-900 text-sm">{t(`privacy.sections.droits.rights.${key}.right`)}</p>
+                    <p className="text-sm text-gray-600">{t(`privacy.sections.droits.rights.${key}.desc`)}</p>
                   </div>
                 </div>
               ))}
             </div>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 mt-4 space-y-2">
-              <p className="font-semibold text-gray-900 text-sm">Comment exercer vos droits ?</p>
-              <p className="text-sm">
-                Envoyez votre demande à <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline font-medium">dpo@sugu.pro</a>{" "}
-                en joignant une copie d&apos;une pièce d&apos;identité. Nous répondrons sous <strong>30 jours</strong> maximum.
-              </p>
-              <p className="text-sm">
-                En cas de litige, vous pouvez saisir l&apos;<strong>autorité de protection des
-                données de votre pays de résidence</strong> :
-              </p>
-              <p className="text-xs font-semibold text-gray-700 mt-2">Pays AES :</p>
+              <p className="font-semibold text-gray-900 text-sm">{t("privacy.sections.droits.howTitle")}</p>
+              <p className="text-sm">{t.rich("privacy.sections.droits.howText", { ...tags, mail: tags.mailStrong })}</p>
+              <p className="text-sm">{p("privacy.sections.droits.authority")}</p>
+              <p className="text-xs font-semibold text-gray-700 mt-2">{t("privacy.sections.droits.aesTitle")}</p>
               <ul className="text-sm text-gray-600 space-y-1">
-                <li>• <strong>Burkina Faso</strong> — CIL — <a href="https://www.cil.bf" target="_blank" rel="noopener noreferrer" className="text-[#F15412] hover:underline">www.cil.bf</a></li>
-                <li>• <strong>Mali</strong> — APDP</li>
-                <li>• <strong>Niger</strong> — HAPDP</li>
+                {aesAuthorities.map((key) => (
+                  <li key={key}>• {p(`privacy.sections.droits.aes.${key}`)}</li>
+                ))}
               </ul>
-              <p className="text-xs font-semibold text-gray-700 mt-3">Pays CEDEAO :</p>
+              <p className="text-xs font-semibold text-gray-700 mt-3">{t("privacy.sections.droits.cedeaoTitle")}</p>
               <ul className="text-sm text-gray-600 space-y-1">
-                <li>• <strong>Côte d&apos;Ivoire</strong> — ARTCI / CTPD — <a href="https://www.artci.ci" target="_blank" rel="noopener noreferrer" className="text-[#F15412] hover:underline">www.artci.ci</a></li>
-                <li>• <strong>Sénégal</strong> — CDP — <a href="https://www.cdp.sn" target="_blank" rel="noopener noreferrer" className="text-[#F15412] hover:underline">www.cdp.sn</a></li>
-                <li>• <strong>Bénin</strong> — APDP — <a href="https://apdp.bj" target="_blank" rel="noopener noreferrer" className="text-[#F15412] hover:underline">apdp.bj</a></li>
-                <li>• <strong>Togo</strong> — IPDCP — <a href="https://ipdcp.tg" target="_blank" rel="noopener noreferrer" className="text-[#F15412] hover:underline">ipdcp.tg</a></li>
-                <li>• <strong>Guinée-Bissau</strong> — autorité nationale compétente</li>
+                {cedeaoAuthorities.map((key) => (
+                  <li key={key}>• {p(`privacy.sections.droits.cedeao.${key}`)}</li>
+                ))}
               </ul>
             </div>
           </Section>
 
           {/* 9 — Cookies */}
-          <Section icon={Eye} title="Cookies et traceurs" id="cookies">
-            <p>
-              Feredia utilise des cookies strictement nécessaires au fonctionnement du site.
-              Les cookies analytiques et marketing ne sont déposés qu&apos;avec votre consentement explicite.
-            </p>
+          <Section icon={Eye} title={t("privacy.sections.cookies.title")} id="cookies">
+            <p>{t("privacy.sections.cookies.p1")}</p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-gray-200">
-                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">Type</th>
-                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">Finalité</th>
-                    <th className="text-left py-3 font-semibold text-gray-900">Durée</th>
+                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t("privacy.sections.cookies.headType")}</th>
+                    <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t("privacy.sections.cookies.headPurpose")}</th>
+                    <th className="text-left py-3 font-semibold text-gray-900">{t("privacy.sections.cookies.headDuration")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-2.5 pr-4">Essentiels</td><td className="py-2.5 pr-4">Session, panier, authentification</td><td className="py-2.5">Session / 30 jours</td></tr>
-                  <tr><td className="py-2.5 pr-4">Analytiques</td><td className="py-2.5 pr-4">Mesure d&apos;audience anonymisée</td><td className="py-2.5">13 mois max</td></tr>
-                  <tr><td className="py-2.5 pr-4">Marketing</td><td className="py-2.5 pr-4">Personnalisation des recommandations</td><td className="py-2.5">6 mois max</td></tr>
+                  {cookieRows.map((row) => (
+                    <tr key={row}>
+                      <td className="py-2.5 pr-4">{t(`privacy.sections.cookies.rows.${row}.type`)}</td>
+                      <td className="py-2.5 pr-4">{t(`privacy.sections.cookies.rows.${row}.purpose`)}</td>
+                      <td className="py-2.5">{t(`privacy.sections.cookies.rows.${row}.duration`)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            <p>
-              Vous pouvez gérer vos préférences cookies à tout moment depuis les paramètres de votre navigateur
-              ou via notre bandeau de consentement.
-            </p>
+            <p>{t("privacy.sections.cookies.p2")}</p>
           </Section>
 
           {/* 10 — Mineurs */}
-          <Section icon={Shield} title="Protection des mineurs" id="mineurs">
-            <p>
-              Les services de Feredia sont destinés aux personnes âgées de <strong>18 ans et plus</strong>,
-              ou de 16 ans avec le consentement d&apos;un représentant légal, conformément à la
-              <strong> Convention de Malabo</strong> et aux dispositions nationales applicables dans
-              les pays AES et CEDEAO de la zone UEMOA. Nous ne collectons pas sciemment de données
-              de mineurs de moins de 16 ans.
-            </p>
+          <Section icon={Shield} title={t("privacy.sections.mineurs.title")} id="mineurs">
+            <p>{p("privacy.sections.mineurs.p1")}</p>
           </Section>
 
           {/* 11 — Modifications */}
-          <Section icon={Bell} title="Modifications de cette politique" id="modifications">
-            <p>
-              Nous pouvons mettre à jour cette politique pour refléter les évolutions de nos pratiques
-              ou de la réglementation. Toute modification substantielle sera notifiée par email et/ou
-              notification push au moins <strong>15 jours</strong> avant son entrée en vigueur.
-            </p>
-            <p>
-              La date de dernière mise à jour figure en haut de cette page.
-            </p>
+          <Section icon={Bell} title={t("privacy.sections.modifications.title")} id="modifications">
+            <p>{p("privacy.sections.modifications.p1")}</p>
+            <p>{t("privacy.sections.modifications.p2")}</p>
           </Section>
 
           {/* 12 — Contact */}
-          <Section icon={UserCheck} title="Contact" id="contact">
-            <p>Pour toute question relative à vos données personnelles :</p>
+          <Section icon={UserCheck} title={t("privacy.sections.contact.title")} id="contact">
+            <p>{t("privacy.sections.contact.intro")}</p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5 text-sm">
-              <p><strong>Délégué à la Protection des Données (DPO)</strong></p>
-              <p>Email : <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline">dpo@sugu.pro</a></p>
-              <p>Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso</p>
+              <p><strong>{t("privacy.sections.contact.dpoTitle")}</strong></p>
+              <p>{p("privacy.sections.contact.email")}</p>
+              <p>{t("privacy.sections.contact.address")}</p>
             </div>
           </Section>
         </div>
 
         {/* ── Legal references ── */}
         <div className="mt-16 pt-8 border-t border-gray-200">
-          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Références légales</h3>
+          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">{t("common.legalReferences")}</h3>
           <ul className="space-y-1.5 text-xs text-gray-500">
-            <li><strong className="text-gray-700">Cadre panafricain (commun aux 8 pays)</strong></li>
-            <li>• Convention de l&apos;Union Africaine sur la cybersécurité et la protection des données à caractère personnel (Convention de Malabo, 2014)</li>
-            <li>• Acte Uniforme OHADA relatif au Droit Commercial Général (AUDCG) — Obligations comptables</li>
-            <li className="pt-2"><strong className="text-gray-700">Cadre CEDEAO (Bénin, Côte d&apos;Ivoire, Guinée-Bissau, Sénégal, Togo)</strong></li>
-            <li>• Acte Additionnel A/SA.1/01/10 de la CEDEAO — Protection des données à caractère personnel</li>
-            <li>• Acte Additionnel A/SA.2/01/10 de la CEDEAO — Transactions électroniques</li>
-            <li className="pt-2"><strong className="text-gray-700">Cadre AES (Burkina Faso, Mali, Niger)</strong></li>
-            <li>• Traité de la Confédération de l&apos;Alliance des États du Sahel (2024) et droit dérivé émergent</li>
-            <li>• Lois nationales transposant l&apos;ancien cadre CEDEAO, demeurées en vigueur</li>
-            <li className="pt-2"><strong className="text-gray-700">Lois nationales de protection des données</strong></li>
-            <li>• Pays AES — Loi N°001-2021/AN (BF) ; Loi N°2013-015 (ML) ; Loi N°2017-28 (NE)</li>
-            <li>• Pays CEDEAO — Loi N°2017-547 (CI) ; Loi N°2008-12 (SN) ; Loi N°2017-20 (BJ) ; Loi N°2019-014 (TG) ; cadre national (GW)</li>
+            <li><strong className="text-gray-700">{t("privacy.references.panAfricanTitle")}</strong></li>
+            <li>• {t("privacy.references.malabo")}</li>
+            <li>• {t("privacy.references.audcg")}</li>
+            <li className="pt-2"><strong className="text-gray-700">{t("privacy.references.cedeaoTitle")}</strong></li>
+            <li>• {t("privacy.references.cedeaoData")}</li>
+            <li>• {t("privacy.references.cedeaoTransactions")}</li>
+            <li className="pt-2"><strong className="text-gray-700">{t("privacy.references.aesTitle")}</strong></li>
+            <li>• {t("privacy.references.aesTreaty")}</li>
+            <li>• {t("privacy.references.aesNational")}</li>
+            <li className="pt-2"><strong className="text-gray-700">{t("privacy.references.nationalTitle")}</strong></li>
+            <li>• {t("privacy.references.nationalAes")}</li>
+            <li>• {t("privacy.references.nationalCedeao")}</li>
           </ul>
         </div>
       </div>

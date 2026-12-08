@@ -1,19 +1,22 @@
+import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/locales";
 import { Container, Breadcrumb, buttonVariants } from "@/components/ui";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { queryFaqItems, groupFaqsByCategory } from "@/features/faq";
 import { FaqSection } from "@/features/faq/components/FaqSection";
 import { cn } from "@/lib/utils";
 import { Headphones, Mail } from "lucide-react";
 import { faqPageJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 
-export const metadata = createMetadata({
-  title: "Centre d'aide - FAQ",
-  description: "Trouvez des réponses à vos questions sur Feredia. FAQ, contact, support client.",
-  path: "/help",
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "content.help.meta" });
+  return createMetadata({ title: t("title"), description: t("description"), path: "/help", locale });
+}
 
 export default async function HelpCenterPage() {
+  const t = await getTranslations("content.help");
   const faqItems = await queryFaqItems();
   const categories = groupFaqsByCategory(faqItems);
 
@@ -31,12 +34,12 @@ export default async function HelpCenterPage() {
       )}
 
       <Container className="pt-4 pb-2">
-        <Breadcrumb items={[{ label: "Centre d'aide" }]} />
+        <Breadcrumb items={[{ label: t("title") }]} />
       </Container>
 
       <Container className="pb-8">
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Centre d&apos;aide</h1>
-        <p className="text-sm text-muted-foreground mt-1">Comment pouvons-nous vous aider ?</p>
+        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </Container>
 
       <Container>
@@ -44,7 +47,7 @@ export default async function HelpCenterPage() {
           {/* FAQ */}
           <div className="lg:col-span-2 space-y-6">
             <div className="rounded-2xl border border-border-light bg-background p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-foreground mb-5">Questions fréquentes</h2>
+              <h2 className="text-lg font-bold text-foreground mb-5">{t("faqTitle")}</h2>
               <FaqSection items={faqItems} categories={categories} />
             </div>
           </div>
@@ -52,16 +55,16 @@ export default async function HelpCenterPage() {
           {/* Contact sidebar — only real ways to reach Sugu */}
           <div className="space-y-4">
             <div className="rounded-2xl border border-border-light bg-background p-5 sm:p-6">
-              <h2 className="text-base font-bold text-foreground mb-4">Contactez-nous</h2>
+              <h2 className="text-base font-bold text-foreground mb-4">{t("contactTitle")}</h2>
               <div className="space-y-3">
-                <ContactRow icon={<Mail size={16} />} label="Email" value="support@sugu.pro" href="mailto:support@sugu.pro" />
+                <ContactRow icon={<Mail size={16} />} label={t("email")} value="support@sugu.pro" href="mailto:support@sugu.pro" />
               </div>
             </div>
 
             <div className="rounded-2xl bg-gradient-to-br from-primary to-primary-light p-6 text-white text-center">
               <Headphones size={32} className="mx-auto mb-3 opacity-80" />
-              <p className="text-base font-bold">Besoin d&apos;aide ?</p>
-              <p className="text-sm opacity-80 mt-1">Écrivez à l&apos;équipe Feredia depuis le chat.</p>
+              <p className="text-base font-bold">{t("needHelp")}</p>
+              <p className="text-sm opacity-80 mt-1">{t("chatText")}</p>
               <Link
                 href="/support-chat"
                 className={cn(
@@ -69,7 +72,7 @@ export default async function HelpCenterPage() {
                   "mt-4 bg-white/20 text-white border-white/30 hover:bg-white/30"
                 )}
               >
-                Ouvrir le chat
+                {t("openChat")}
               </Link>
             </div>
           </div>

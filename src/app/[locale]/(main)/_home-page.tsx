@@ -31,6 +31,7 @@ import {
 import { queryFeaturedProducts } from "@/features/product";
 import { fetchGroupBuys } from "@/features/group-buy/api/group-buy.api";
 import { HomeGroupBuysStrip } from "@/features/group-buy/components/HomeGroupBuysStrip";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Home page content — Server Component with ISR + parallel data fetching.
@@ -59,6 +60,7 @@ import { HomeGroupBuysStrip } from "@/features/group-buy/components/HomeGroupBuy
  * A section the API has nothing for is left out: no stand-in content.
  */
 export default async function HomePage() {
+  const t = await getTranslations("home");
   // ─── Data fetching (SSR) — all requests in parallel ─────────
   const [
     bannerSlides,
@@ -103,7 +105,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1 className="sr-only">Feredia — Votre marketplace en ligne</h1>
+      <h1 className="sr-only">{t("heading")}</h1>
 
       {/* SECTION 1: Main Hero Banner */}
       {heroBanner && <HeroBanners heroBanner={heroBanner} />}

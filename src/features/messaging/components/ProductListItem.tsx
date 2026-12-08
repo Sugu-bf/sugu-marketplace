@@ -1,8 +1,9 @@
 "use client";
 
 import type { RecommendedProduct } from "../api";
-import { formatPrice } from "@/lib/constants";
+import { Link } from "@/i18n/navigation";
 import { safeSrc } from "../security";
+import { Price } from "@/features/currency/Price";
 
 interface ProductListItemProps {
   product: RecommendedProduct;
@@ -13,7 +14,7 @@ interface ProductListItemProps {
  */
 export function ProductListItem({ product }: ProductListItemProps) {
   return (
-    <a
+    <Link
       href={`/product/${product.slug}`}
       className="flex items-center gap-3 py-2 px-1 rounded-lg hover:bg-muted/50 transition-colors duration-150 group"
     >
@@ -40,16 +41,16 @@ export function ProductListItem({ product }: ProductListItemProps) {
         </p>
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-xs font-semibold text-foreground">
-            {formatPrice(product.price)}
+            <Price amountXof={product.price} mode="browse" />
           </span>
           {product.compare_price &&
             product.compare_price > product.price && (
               <span className="text-[10px] line-through text-primary">
-                {formatPrice(product.compare_price)}
+                <Price amountXof={product.compare_price} mode="browse" single />
               </span>
             )}
         </div>
       </div>
-    </a>
+    </Link>
   );
 }

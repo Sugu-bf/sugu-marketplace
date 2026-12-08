@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Loader2, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -24,6 +25,7 @@ interface GroupBuysListClientProps {
  * when the tab is hidden), with "Voir plus" for the next ones.
  */
 export function GroupBuysListClient({ sort, initial }: GroupBuysListClientProps) {
+  const t = useTranslations("groupBuy");
   const query = useInfiniteQuery({
     queryKey: ["group-buys", "list", sort],
     queryFn: ({ pageParam }) => fetchGroupBuys({ sort, page: pageParam, perPage: PER_PAGE }),
@@ -45,7 +47,7 @@ export function GroupBuysListClient({ sort, initial }: GroupBuysListClientProps)
 
   return (
     <div>
-      <nav className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide" aria-label="Trier les groupes">
+      <nav className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide" aria-label={t("list.sortLabel")}>
         {GROUP_BUY_SORTS.map((option) => (
           <Link
             key={option.value}
@@ -59,7 +61,7 @@ export function GroupBuysListClient({ sort, initial }: GroupBuysListClientProps)
             )}
             aria-current={option.value === sort ? "page" : undefined}
           >
-            {option.label}
+            {t(option.labelKey)}
           </Link>
         ))}
       </nav>
@@ -69,16 +71,15 @@ export function GroupBuysListClient({ sort, initial }: GroupBuysListClientProps)
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary">
             <Users size={24} aria-hidden="true" />
           </span>
-          <p className="mt-3 text-base font-semibold text-foreground">Aucun groupe ouvert pour le moment</p>
+          <p className="mt-3 text-base font-semibold text-foreground">{t("list.emptyTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-foreground/70">
-            Les produits vendus avec des prix de gros proposent « Acheter en groupe » sur leur fiche. Lancez le premier
-            groupe et partagez-le.
+            {t("list.emptyText")}
           </p>
           <Link
             href="/search"
             className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
           >
-            <Search size={16} aria-hidden="true" /> Parcourir les produits
+            <Search size={16} aria-hidden="true" /> {t("list.browse")}
           </Link>
         </div>
       ) : (
@@ -99,7 +100,7 @@ export function GroupBuysListClient({ sort, initial }: GroupBuysListClientProps)
                 disabled={query.isFetchingNextPage}
               >
                 {query.isFetchingNextPage && <Loader2 size={16} className="animate-spin" />}
-                Voir plus de groupes
+                {t("list.more")}
               </Button>
             </div>
           )}

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { hasAuthSession } from "@/features/auth/services/auth-service";
 import { useToast } from "@/features/toast/toast-store";
 import { useFavoritesStore } from "../store/favorites-store";
@@ -24,6 +25,7 @@ type ToggleVars = { productId: string; action: "add" | "remove" };
  * call, reverts + toasts on error, invalidates the bootstrap query on success.
  */
 export function useToggleFavorite() {
+  const t = useTranslations("catalog.favorites");
   const queryClient = useQueryClient();
 
   const mutation = useMutation<void, unknown, ToggleVars>({
@@ -45,8 +47,8 @@ export function useToggleFavorite() {
         .getState()
         .error(
           action === "add"
-            ? "Impossible d'ajouter aux favoris"
-            : "Impossible de retirer des favoris",
+            ? t("addError")
+            : t("removeError"),
         );
     },
     onSuccess: () => {

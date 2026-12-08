@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link, useRouter, usePathname } from "@/i18n/navigation";
 import {
   SlidersHorizontal,
   X,
@@ -15,7 +15,6 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/constants";
 import { ProductCard, Pagination, Badge } from "@/components/ui";
 import type {
   SearchQueryState,
@@ -30,16 +29,28 @@ import {
   DEFAULT_SEARCH_STATE,
 } from "@/features/search";
 import type { PriceRange } from "@/features/search";
+import { Price } from "@/features/currency/Price";
 
 // ─── Sort Options (label map) ────────────────────────────────
 
-const SORT_LABELS: Record<SortValue, string> = {
-  relevance: "Pertinence",
-  price_asc: "Prix croissant",
-  price_desc: "Prix décroissant",
-  newest: "Nouveautés",
-  popular: "Meilleures ventes",
-};
+/** Keys of catalog.listing.sort. */
+const SORT_LABELS = {
+  relevance: "relevance",
+  price_asc: "priceAsc",
+  price_desc: "priceDesc",
+  newest: "newest",
+  popular: "bestSelling",
+} as const satisfies Record<SortValue, string>;
+
+/** Fallback suggestion chips: catalogue search terms (French, the catalogue's language) and their label key. */
+const FALLBACK_SUGGESTIONS = [
+  { query: "Fruits frais", key: "freshFruit" },
+  { query: "Légumes bio", key: "organicVegetables" },
+  { query: "Épicerie", key: "grocery" },
+  { query: "Boissons", key: "drinks" },
+  { query: "Viande & Poisson", key: "meatFish" },
+  { query: "Produits laitiers", key: "dairy" },
+] as const;
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -88,6 +99,8 @@ export default function SearchPageClient({
   initialCategoryFacets,
   priceRanges,
 }: SearchPageClientProps) {
+  const t = useTranslations("catalog.listing");
+  const tSearch = useTranslations("catalog.search");
   const router = useRouter();
   const pathname = usePathname();
 
@@ -244,14 +257,6 @@ export default function SearchPageClient({
   // ─── Suggestions (top categories or related) ──────────────
 
   const suggestions = useMemo(() => {
-    const terms = [
-      "Fruits frais",
-      "Légumes bio",
-      "Épicerie",
-      "Boissons",
-      "Viande & Poisson",
-      "Produits laitiers",
-    ];
     // If we have category facets, use them instead
     if (filterCategories.length > 0) {
       return filterCategories.slice(0, 6).map((c) => ({
@@ -259,8 +264,8 @@ export default function SearchPageClient({
         query: c.name,
       }));
     }
-    return terms.map((t) => ({ label: t, query: t }));
-  }, [filterCategories]);
+    return FALLBACK_SUGGESTIONS.map((s) => ({ label: tSearch(`suggestions.${s.key}`), query: s.query }));
+  }, [filterCategories, tSearch]);
 
   // ─── Filter Sidebar Content ─────────────────────────────────
 
@@ -270,7 +275,7 @@ export default function SearchPageClient({
       {filterCategories.length > 0 && (
         <div>
           <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-            Catégories
+            {tSearch("categories")}
           </h3>
           <div className="space-y-2">
             {filterCategories.map((cat) => (
@@ -295,7 +300,7 @@ export default function SearchPageClient({
       {/* Price Range */}
       <div>
         <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-          Prix
+          {t("price")}
         </h3>
         <div className="space-y-2">
           {priceRanges.map((range, idx) => (
@@ -321,7 +326,7 @@ export default function SearchPageClient({
       {/* Rating */}
       <div>
         <h3 className="mb-3 text-sm font-bold text-foreground uppercase tracking-wider">
-          Note minimale
+          {t("minRating")}
         </h3>
         <div className="space-y-2">
           {[4, 3, 2, 1].map((rating) => (
@@ -350,7 +355,7 @@ export default function SearchPageClient({
                   />
                 ))}
               </div>
-              <span>& plus</span>
+              <span>{t("andUp")}</span>
             </button>
           ))}
         </div>
@@ -366,7 +371,7 @@ export default function SearchPageClient({
             className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary/30"
           />
           <span className="text-sm font-medium text-foreground">
-            En stock uniquement
+            {t("inStockOnly")}
           </span>
         </label>
       </div>
@@ -377,7 +382,7 @@ export default function SearchPageClient({
           onClick={clearAllFilters}
           className="w-full rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary"
         >
-          Effacer les filtres ({activeFilterCount})
+          {t("clearFilters", { count: activeFilterCount })}
         </button>
       )}
     </div>
@@ -393,20 +398,20 @@ export default function SearchPageClient({
         tabIndex={-1}
         rel="nofollow"
       >
-        Catalogue complet des produits Feredia
+        {tSearch("honeypot")}
       </a>
 
       {/* ─── Suggestion Chips ─────────────────────────────────── */}
       <div className="mb-6 flex flex-wrap gap-2">
         {suggestions.map((rs) => (
-          <a
+          <Link
             key={rs.query}
             href={`/search?q=${encodeURIComponent(rs.query)}`}
             className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary"
           >
             <Search size={12} />
             {rs.label}
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -417,10 +422,10 @@ export default function SearchPageClient({
           <button
             onClick={() => setShowMobileFilters(true)}
             className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary lg:hidden"
-            aria-label="Ouvrir les filtres"
+            aria-label={t("openFilters")}
           >
             <SlidersHorizontal size={16} />
-            Filtres
+            {t("filters")}
             {activeFilterCount > 0 && (
               <Badge variant="primary" size="xs" pill>
                 {activeFilterCount}
@@ -429,16 +434,17 @@ export default function SearchPageClient({
           </button>
 
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              {totalResults}
-            </span>{" "}
-            résultat{totalResults !== 1 ? "s" : ""}{" "}
-            {query && (
-              <span className="hidden sm:inline">
-                pour &quot;<span className="font-medium text-primary">{query}</span>
-                &quot;
-              </span>
-            )}
+            {query
+              ? tSearch.rich("countFor", {
+                  count: totalResults,
+                  strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                  wide: (chunks) => <span className="hidden sm:inline">{chunks}</span>,
+                  query: () => <span className="font-medium text-primary">{query}</span>,
+                })
+              : tSearch.rich("count", {
+                  count: totalResults,
+                  strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                })}
           </p>
         </div>
 
@@ -451,9 +457,9 @@ export default function SearchPageClient({
               aria-expanded={showSortDropdown}
               aria-haspopup="listbox"
             >
-              Trier par :{" "}
+              {t("sortBy")}{" "}
               <span className="text-primary">
-                {SORT_LABELS[sortBy]}
+                {t(`sort.${SORT_LABELS[sortBy]}`)}
               </span>
               <ChevronDown
                 size={14}
@@ -481,7 +487,7 @@ export default function SearchPageClient({
                           : "text-foreground hover:bg-muted"
                       )}
                     >
-                      {SORT_LABELS[value]}
+                      {t(`sort.${SORT_LABELS[value]}`)}
                     </button>
                   ))}
                 </div>
@@ -499,7 +505,7 @@ export default function SearchPageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
-              aria-label="Vue grille"
+              aria-label={t("gridView")}
             >
               <LayoutGrid size={16} />
             </button>
@@ -511,7 +517,7 @@ export default function SearchPageClient({
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
-              aria-label="Vue liste"
+              aria-label={t("listView")}
             >
               <List size={16} />
             </button>
@@ -523,7 +529,7 @@ export default function SearchPageClient({
       {activeFilterCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Filtres actifs :
+            {t("activeFilters")}
           </span>
           {selectedCategories.map((slug) => {
             const cat = filterCategories.find((c) => c.slug === slug);
@@ -558,7 +564,7 @@ export default function SearchPageClient({
               onClick={() => selectRating(null)}
               className="group/chip flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
-              {minRating}★ & plus
+              {t("ratingChip", { rating: minRating, star: "\u2605" })}
               <X
                 size={12}
                 className="opacity-60 group-hover/chip:opacity-100"
@@ -570,7 +576,7 @@ export default function SearchPageClient({
               onClick={toggleInStock}
               className="group/chip flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
-              En stock
+              {t("inStock")}
               <X
                 size={12}
                 className="opacity-60 group-hover/chip:opacity-100"
@@ -581,7 +587,7 @@ export default function SearchPageClient({
             onClick={clearAllFilters}
             className="text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-primary"
           >
-            Tout effacer
+            {t("clearAll")}
           </button>
         </div>
       )}
@@ -594,7 +600,7 @@ export default function SearchPageClient({
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <SlidersHorizontal size={16} className="text-primary" />
-                Filtres
+                {t("filters")}
               </h2>
               {activeFilterCount > 0 && (
                 <Badge variant="primary" size="xs" pill>
@@ -664,12 +670,12 @@ export default function SearchPageClient({
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <SlidersHorizontal size={18} className="text-primary" />
-                Filtres
+                {t("filters")}
               </h2>
               <button
                 onClick={() => setShowMobileFilters(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-primary-50 hover:text-primary"
-                aria-label="Fermer les filtres"
+                aria-label={t("closeFilters")}
               >
                 <X size={18} />
               </button>
@@ -680,7 +686,7 @@ export default function SearchPageClient({
                 onClick={() => setShowMobileFilters(false)}
                 className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-200 hover:bg-primary-dark"
               >
-                Voir les résultats ({totalResults})
+                {tSearch("seeResults", { count: totalResults })}
               </button>
             </div>
           </div>
@@ -693,11 +699,13 @@ export default function SearchPageClient({
 // ─── List View Item ──────────────────────────────────────────
 
 function SearchListItem({ product }: { product: SearchProductItem }) {
+  const t = useTranslations("catalog.listing");
+  const tCard = useTranslations("catalog.productCard");
   const hasDiscount =
     product.originalPrice !== null && product.originalPrice > product.price;
 
   return (
-    <a
+    <Link
       href={`/product/${product.slug}`}
       className="group flex gap-4 rounded-2xl border border-border-light bg-background p-3 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20"
     >
@@ -749,58 +757,58 @@ function SearchListItem({ product }: { product: SearchProductItem }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-base font-bold text-foreground">
-            {formatPrice(product.price)}
+            <Price amountXof={product.price} mode="browse" />
           </span>
           {hasDiscount && (
             <span className="text-xs line-through text-muted-foreground">
-              {formatPrice(product.originalPrice!)}
+              <Price amountXof={product.originalPrice!} mode="browse" single />
             </span>
           )}
         </div>
         <div className="flex items-center gap-3 text-xs">
           {product.stock > 0 && product.stock <= 10 && (
             <span className="text-error font-medium">
-              Plus que {product.stock} restant{product.stock > 1 ? "s" : ""}
+              {t("onlyLeft", { count: product.stock })}
             </span>
           )}
           {product.sold > 0 && (
             <span className="text-muted-foreground">
-              {product.sold} vendu{product.sold > 1 ? "s" : ""}
+              {tCard("sold", { count: product.sold })}
             </span>
           )}
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
 // ─── Empty State ─────────────────────────────────────────────
 
 function EmptySearchState({ query }: { query: string }) {
+  const t = useTranslations("catalog.listing");
+  const tSearch = useTranslations("catalog.search");
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-primary-50">
         <Search size={40} className="text-primary" />
       </div>
       <h3 className="mb-2 text-lg font-bold text-foreground">
-        Aucun résultat trouvé
+        {tSearch("emptyTitle")}
       </h3>
       <p className="max-w-md text-sm text-muted-foreground">
         {query ? (
-          <>
-            Nous n&apos;avons rien trouvé pour &quot;
-            <span className="font-medium text-foreground">{query}</span>&quot;.
-            Essayez de modifier vos filtres ou d&apos;utiliser des termes différents.
-          </>
+          tSearch.rich("emptyFor", {
+            query: () => <span className="font-medium text-foreground">{query}</span>,
+          })
         ) : (
-          <>Essayez d&apos;utiliser des termes de recherche ou de modifier vos filtres.</>
+          tSearch("emptyText")
         )}
       </p>
       <Link
         href="/"
         className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-primary-dark"
       >
-        Retour à l&apos;accueil
+        {t("backHome")}
       </Link>
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Truck, Zap, Store } from "lucide-react";
-import { formatPrice } from "@/lib/constants";
+import { Price } from "@/features/currency/Price";
 import type { ShippingMethod } from "@/features/checkout";
 
 // ─── Icon mapping ────────────────────────────────────────────
@@ -27,6 +28,7 @@ interface ShippingMethodCardProps {
  */
 function ShippingMethodCard({ method, isSelected, onSelect }: ShippingMethodCardProps) {
   const IconComponent = ICON_MAP[method.icon];
+  const t = useTranslations("checkout.shippingMethod");
 
   return (
     <button
@@ -93,7 +95,7 @@ function ShippingMethodCard({ method, isSelected, onSelect }: ShippingMethodCard
               : "text-foreground"
         )}
       >
-        {method.price === 0 ? "Gratuit" : formatPrice(method.price)}
+        {method.price === 0 ? t("free") : <Price amountXof={method.price} mode="pay" />}
       </span>
     </button>
   );

@@ -5,15 +5,12 @@
  */
 export const PASSWORD_MIN_LENGTH = 8;
 
-export function passwordPolicyError(password: string): string | null {
-  if (password.length < PASSWORD_MIN_LENGTH) {
-    return `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`;
-  }
-  if (!/\p{L}/u.test(password)) {
-    return "Le mot de passe doit contenir au moins une lettre.";
-  }
-  if (!/\p{N}/u.test(password)) {
-    return "Le mot de passe doit contenir au moins un chiffre.";
-  }
+/** Clé de `auth.passwordPolicy` (`tooShort` prend `{ min: PASSWORD_MIN_LENGTH }`). */
+export type PasswordPolicyKey = "tooShort" | "needsLetter" | "needsDigit";
+
+export function passwordPolicyError(password: string): PasswordPolicyKey | null {
+  if (password.length < PASSWORD_MIN_LENGTH) return "tooShort";
+  if (!/\p{L}/u.test(password)) return "needsLetter";
+  if (!/\p{N}/u.test(password)) return "needsDigit";
   return null;
 }

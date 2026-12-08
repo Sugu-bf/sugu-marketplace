@@ -1,1 +1,186 @@
-{}
+{
+  "meta": {
+    "title": "Checkout",
+    "description": "Complete your order on Feredia. Fast delivery and secure payment."
+  },
+  "steps": {
+    "cart": "Cart",
+    "address": "Address",
+    "shipping": "Delivery",
+    "payment": "Payment"
+  },
+  "page": {
+    "title": "Checkout",
+    "breadcrumbGroupBuy": "Group buy",
+    "missingSession": {
+      "title": "Missing session",
+      "message": "No checkout session found. Please add items to your cart first."
+    },
+    "invalidSession": {
+      "title": "Invalid session",
+      "message": "The checkout session is invalid or has expired."
+    }
+  },
+  "error": {
+    "retry": "Try again",
+    "backToCart": "Back to cart"
+  },
+  "errors": {
+    "unexpected": "An unexpected error occurred. Please try again.",
+    "conflict": "Stock or prices have changed. Please refresh the page.",
+    "validation": "Please correct the errors in the form.",
+    "unauthorized": "Your session has expired. Please sign in again.",
+    "network": "Connection problem. Check your network and try again.",
+    "rateLimited": "Too many attempts. Please wait a moment.",
+    "server": "Server error. Please try again later."
+  },
+  "paymentInitFailed": {
+    "title": "The payment could not be started",
+    "lead": "Your order <strong>no. {number}</strong> has been recorded but is not paid. No amount has been charged.",
+    "outOfStock": "One or more items in this order are no longer in stock: its payment can no longer be started.",
+    "notPayable": "This order can no longer be paid online: it is already paid, cancelled or under review.",
+    "notFound": "This order cannot be found.",
+    "initFailed": "The payment still could not be started. Please try again in a moment.",
+    "redirecting": "Redirecting…",
+    "retry": "Retry payment",
+    "viewOrder": "View order",
+    "myOrders": "My orders"
+  },
+  "addressLabels": {
+    "home": "Home",
+    "office": "Office",
+    "family": "Family",
+    "other": "Other",
+    "delivery": "Delivery"
+  },
+  "addressPreview": {
+    "title": "Delivery address",
+    "gpsSaved": "GPS location saved",
+    "edit": "Edit"
+  },
+  "addressModal": {
+    "titleSelect": "Delivery address",
+    "titleCreate": "New address",
+    "loading": "Loading your addresses…",
+    "default": "Default",
+    "addNew": "Add a new address",
+    "backToAddresses": "Back to addresses",
+    "labelType": "Address type",
+    "geoUnsupported": "Geolocation is not available on this device.",
+    "geoUnavailable": "Location unavailable. Check that location access is allowed.",
+    "errors": {
+      "fullNameRequired": "Full name is required.",
+      "phoneRequired": "Phone number is required.",
+      "cityRequired": "City is required.",
+      "zoneRequired": "Neighbourhood is required.",
+      "saveFailed": "Could not save the address. Please try again."
+    },
+    "fields": {
+      "fullName": "Full name *",
+      "fullNamePlaceholder": "e.g. Mamadou Diallo",
+      "phone": "Phone *",
+      "phonePlaceholder": "e.g. +226 70 00 00 00",
+      "phoneHint": "The courier will call you on this number.",
+      "city": "City *",
+      "cityPlaceholder": "e.g. Ouagadougou",
+      "zone": "Neighbourhood / Sector *",
+      "zonePlaceholder": "e.g. Tanghin, Sector 15",
+      "street": "Street, door or landmark (optional)",
+      "streetPlaceholder": "e.g. Street 12.34, door 567 — behind the pharmacy",
+      "complement": "Additional details (optional)",
+      "complementPlaceholder": "e.g. 2nd floor, green gate"
+    },
+    "gps": {
+      "title": "GPS location (optional)",
+      "saved": "Location saved: {lat}, {lng}",
+      "hint": "Helps the courier find you faster.",
+      "locating": "Locating…",
+      "ok": "Location OK",
+      "use": "Use my location"
+    },
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save address"
+  },
+  "agency": {
+    "title": "Delivery agency",
+    "choosePrompt": "Choose an agency to see the delivery options",
+    "choose": "Choose",
+    "edit": "Edit",
+    "modalTitle": "Choose a delivery agency",
+    "reviews": "({count, plural, one {# review} other {# reviews}})"
+  },
+  "shippingMethod": {
+    "free": "Free"
+  },
+  "summary": {
+    "title": "Order summary",
+    "subtotal": "Subtotal",
+    "shipping": "Delivery",
+    "shippingFree": "Free",
+    "discount": "Discount",
+    "codFee": "Cash on delivery fee",
+    "total": "Total",
+    "groupPriceApplied": "Group price applied. Promo codes cannot be added to a group buy.",
+    "removeCoupon": "Remove promo code",
+    "couponPlaceholder": "Promo code",
+    "apply": "Apply",
+    "couponNotApplied": "Coupon not applied: {reason}",
+    "couponNotEligible": "This coupon does not apply to this order.",
+    "couponInvalid": "Invalid promo code",
+    "couponApplyError": "Error while applying the coupon",
+    "couponRemoveError": "Error while removing the coupon",
+    "paymentMethod": "Payment method",
+    "cod": "Cash on delivery",
+    "codUnavailableGroup": "Unavailable: to confirm the group price, your share is paid online.",
+    "codDescription": "Pay in cash when you receive your order",
+    "mobile": "Mobile payment",
+    "processing": "Processing...",
+    "placeOrder": "Proceed to payment",
+    "securePayment": "Secure payment",
+    "freshness": "Freshness guaranteed",
+    "realtimeTracking": "Real-time tracking"
+  },
+  "orchestrator": {
+    "rateFallback": {
+      "name": "Standard",
+      "description": "Delivery",
+      "estimatedDays": "2-5 days"
+    },
+    "addressNotSaved": "Address used for this order, but not saved in your address book.",
+    "couponUnverified": "The coupon could not be verified. Try again.",
+    "couponNotEligible": "This coupon does not apply to this order.",
+    "validation": {
+      "addressRequired": "Please add a delivery address.",
+      "agencyRequired": "Please choose a delivery agency.",
+      "methodRequired": "Please choose a delivery method."
+    },
+    "priceChanged": "Your order total has changed: {total}. Check it, then confirm again.",
+    "priceChangedReload": "Your order total has changed. Reload the page to see the new amount.",
+    "stockChanged": "Stock or prices have changed. Please check your order.",
+    "warnings": {
+      "title": "Warning — changes detected:",
+      "stockLimited": "Limited stock: only {count, plural, one {# unit available} other {# units available}}",
+      "priceChanged": "The price has changed for some items"
+    },
+    "address": {
+      "title": "Delivery address",
+      "loading": "Loading your addresses…",
+      "required": "Delivery address required",
+      "loadingHint": "We are fetching your saved addresses.",
+      "requiredHint": "Please add a delivery address to continue your order.",
+      "add": "Add an address"
+    },
+    "zone": {
+      "title": "Delivery zone",
+      "hint": "Select the zone of your address: the rates offered are those of this zone.",
+      "placeholder": "Choose a zone",
+      "noAgency": "No agency delivers to this address's zone yet. Choose another address."
+    },
+    "agencyTitle": "Delivery agency",
+    "methods": {
+      "title": "Delivery method",
+      "availableFor": "Options available for <strong>{agency}</strong>"
+    }
+  }
+}

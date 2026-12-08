@@ -39,23 +39,6 @@ import { resolveNotificationLink } from "../models/notification-link";
 
 // ─── Mappers ─────────────────────────────────────────────────
 
-/** Compute a relative time string from an ISO date */
-function relativeTimeFromDate(isoDate: string | null): string {
-  if (!isoDate) return "Jamais modifié";
-  const then = new Date(isoDate).getTime();
-  const now = Date.now();
-  const diffMs = now - then;
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffDays < 1) return "Aujourd'hui";
-  if (diffDays === 1) return "Hier";
-  if (diffDays < 30) return `Il y a ${diffDays} jours`;
-  const diffMonths = Math.floor(diffDays / 30);
-  if (diffMonths < 12) return `Il y a ${diffMonths} mois`;
-  const diffYears = Math.floor(diffMonths / 12);
-  return `Il y a ${diffYears} an${diffYears > 1 ? "s" : ""}`;
-}
-
 /** Map API account response to UI shape */
 function mapApiAccountToUI(data: {
   profile: {
@@ -100,9 +83,6 @@ function mapApiAccountToUI(data: {
       twoFactorEnabled: data.security.two_factor_enabled,
       hasPassword: data.security.has_password ?? true,
       passwordUpdatedAt: data.security.password_updated_at,
-      passwordLastChanged: relativeTimeFromDate(
-        data.security.password_updated_at
-      ),
     },
     preferences: {
       newsletterSubscribed: data.preferences.newsletter_subscribed,

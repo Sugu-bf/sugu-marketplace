@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { QuantitySelector } from "@/components/ui";
 import { Trash2, Loader2 } from "lucide-react";
-import { formatPrice } from "@/lib/constants";
 import type { CartLineUI } from "@/features/cart";
+import { Price } from "@/features/currency/Price";
 
 interface CartItemCardProps {
   line: CartLineUI;
@@ -24,6 +25,7 @@ interface CartItemCardProps {
  * The front does NOT compute totals.
  */
 function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, isRemoving = false }: CartItemCardProps) {
+  const t = useTranslations("cart.item");
   const hasDiscount = line.compareAtPrice !== null && line.compareAtPrice > line.unitPrice;
   const isRemoveDisabled = isRemoving;
 
@@ -85,14 +87,14 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
           {/* Unavailable badge */}
           {line.flags.unavailable && (
             <span className="inline-flex rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-600">
-              Indisponible
+              {t("unavailable")}
             </span>
           )}
 
           {/* Price changed badge */}
           {line.flags.price_changed && (
             <span className="inline-flex rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-              Prix mis à jour
+              {t("priceUpdated")}
             </span>
           )}
         </div>
@@ -102,11 +104,11 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
           {/* Price */}
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-primary sm:text-base">
-              {formatPrice(line.unitPrice)}
+              <Price amountXof={line.unitPrice} mode="browse" />
             </span>
             {hasDiscount && (
               <span className="text-xs text-muted-foreground line-through">
-                {formatPrice(line.compareAtPrice!)}
+                <Price amountXof={line.compareAtPrice!} mode="browse" single />
               </span>
             )}
           </div>
@@ -143,7 +145,7 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
                 "hover:bg-red-50 hover:text-error active:scale-90",
                 "disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
               )}
-              aria-label={`Supprimer ${line.name} du panier`}
+              aria-label={t("remove", { name: line.name })}
             >
               {isRemoving ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -157,7 +159,7 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
         {/* Subtotal (line_total from backend) */}
         <div className="flex justify-end">
           <span className="text-sm font-bold text-foreground">
-            {formatPrice(line.lineTotal)}
+            <Price amountXof={line.lineTotal} mode="browse" />
           </span>
         </div>
       </div>

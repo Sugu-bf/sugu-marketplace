@@ -1,1 +1,307 @@
-{}
+{
+  "rating": {
+    "label": "Rating: {rating} out of {max}",
+    "reviewCount": "({count, plural, one {# review} other {# reviews}})"
+  },
+  "quantity": {
+    "selector": "Quantity selector",
+    "decrease": "Decrease quantity",
+    "label": "Quantity",
+    "increase": "Increase quantity"
+  },
+  "productCard": {
+    "outOfStock": "This product is out of stock.",
+    "added": "{name} added to cart!",
+    "viewCart": "View cart",
+    "addError": "Could not add to cart.",
+    "promo": "SALE",
+    "addLabel": "Add {name} to cart",
+    "sold": "{count} sold"
+  },
+  "vendorListing": {
+    "sortLabel": "Sort",
+    "sort": {
+      "popular": "Sort: most popular",
+      "newest": "Newest",
+      "topRated": "Top rated"
+    },
+    "pagination": "Pagination",
+    "backToStart": "Back to start"
+  },
+  "favorites": {
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "addError": "Could not add to favourites",
+    "removeError": "Could not remove from favourites",
+    "mergeTruncated": "Some favourites could not be transferred (limit reached)"
+  },
+  "wishlist": {
+    "loading": "Loading wishlist",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyText": "Add your favourite products by clicking the heart",
+    "discover": "Browse the catalogue",
+    "errorTitle": "Could not load your wishlist",
+    "errorText": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "signInPrompt": "Sign in to see your wishlist",
+    "signIn": "Sign in"
+  },
+  "product": {
+    "related": "Similar Products",
+    "bulk": {
+      "title": "Volume discounts",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "savings": "Savings",
+      "range": "{min}-{max} units",
+      "from": "{min}+ units",
+      "bestPrice": "Best price"
+    },
+    "actions": {
+      "selectVariant": "Please select an available variant combination.",
+      "added": "Added to cart!",
+      "insufficientStock": "Not enough stock.",
+      "signInToAdd": "Please sign in to add to your cart.",
+      "rateLimited": "Too many requests. Please wait.",
+      "unexpectedError": "Unexpected error. Please try again later.",
+      "reviewCart": "Your cart contains other items: check it before paying.",
+      "orderError": "Could not place the order.",
+      "variantUnavailable": "This variant combination is not available. Change your selection.",
+      "outOfStock": "Out of stock",
+      "belowMinimum": "Not enough stock for the minimum of {min}",
+      "lowStock": "{count, plural, one {# left in stock} other {# left in stock}}",
+      "quantity": "Quantity:",
+      "minimumOrder": "Minimum order: {min}",
+      "tierShortcuts": "Tier quantities",
+      "fromQty": "From {qty}",
+      "total": "Total: <amount></amount>",
+      "adding": "Adding…",
+      "addToCart": "Add to Cart — {price}",
+      "buyNowLabel": "Buy now",
+      "processing": "Processing…",
+      "buyNow": "Buy Now",
+      "contactSeller": "Contact the seller",
+      "assurance": {
+        "checkBeforePaying": "Check before you pay",
+        "returns": "48-hour returns",
+        "trackedDelivery": "Tracked delivery"
+      },
+      "cod": {
+        "title": "Cash on delivery available",
+        "text": "Terms depend on your order amount: cash payment on receipt for small baskets, secure staged payment for larger orders."
+      }
+    },
+    "info": {
+      "organic": "Organic",
+      "promo": "Sale",
+      "inStock": "In stock",
+      "outOfStock": "Out of stock",
+      "soldBy": "Sold by <vendor></vendor>",
+      "visitStore": "Visit the Store"
+    },
+    "pricing": {
+      "regular": "Regular price:",
+      "promo": "Sale price:",
+      "price": "Price:",
+      "save": "Save {amount}",
+      "endsIn": "Sale ends in"
+    },
+    "tabs": {
+      "description": "Description",
+      "specifications": "Specifications",
+      "noSpecifications": "No specifications available.",
+      "reviews": "Reviews ({count})",
+      "noReviews": "No reviews for this product yet. Be the first to leave one!",
+      "verifiedPurchase": "Verified purchase",
+      "loading": "Loading…",
+      "moreReviews": "See more reviews"
+    },
+    "gallery": {
+      "viewImage": "View image {index}",
+      "thumbAlt": "{name} - view {index}"
+    },
+    "notFound": {
+      "title": "Product not found",
+      "description": "This product does not exist or has been removed."
+    }
+  },
+  "stores": {
+    "meta": {
+      "title": "Our Stores",
+      "description": "Discover the verified stores on Feredia, across West Africa."
+    },
+    "breadcrumb": "Stores",
+    "store": {
+      "metaDescription": "Discover the {name} store on Feredia.",
+      "notFoundTitle": "Store not found",
+      "notFoundDescription": "The store you requested does not exist on Feredia."
+    },
+    "listing": {
+      "searchPlaceholder": "Search for a store...",
+      "topRated": "Top-rated stores",
+      "all": "All stores",
+      "emptyTitle": "No stores found",
+      "emptyText": "Try another search to find stores.",
+      "next": "Next stores"
+    },
+    "becomeSeller": {
+      "title": "Become a seller on Feredia",
+      "text": "Sell your products to thousands of customers in Burkina Faso",
+      "cta": "Create my store"
+    },
+    "hero": {
+      "title": "Our stores",
+      "text": "Discover the sellers on the Feredia marketplace.",
+      "coverAlt": "{name} cover",
+      "tagline": "Your trusted partner",
+      "productsLabel": "products",
+      "salesLabel": "sales",
+      "member": "Member",
+      "since": "since {date}"
+    },
+    "card": {
+      "featured": "Featured",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "sales": "{count, plural, one {# sale} other {# sales}}",
+      "visitStore": "Visit the store",
+      "memberSince": "Member since {date}",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "visit": "Visit"
+    },
+    "follow": {
+      "follow": "Follow the store",
+      "unfollow": "Unfollow",
+      "following": "Following",
+      "followers": "{count, plural, one {# follower} other {# followers}}"
+    },
+    "about": {
+      "title": "About {name}",
+      "online": "Find {name} online",
+      "website": "Website",
+      "reviewsTitle": "Customer reviews",
+      "allReviews": "See all reviews"
+    },
+    "page": {
+      "honeypot": "Full catalogue of the {name} store",
+      "productCount": "{count, plural, one {# product} other {# products}}",
+      "sortLabel": "Sort:",
+      "sort": {
+        "popular": "Popular",
+        "newest": "Newest",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "topRated": "Top rated"
+      },
+      "gridView": "Grid view",
+      "listView": "List view",
+      "all": "All",
+      "searchPlaceholder": "Search this store...",
+      "loading": "Loading…",
+      "loadMore": "Load more products",
+      "emptyTitle": "No products found",
+      "emptyText": "No products match your criteria in the \"<store></store>\" store. Try changing your filters."
+    }
+  },
+  "suppliers": {
+    "meta": {
+      "title": "Our Suppliers",
+      "description": "Discover the wholesalers and manufacturers on Feredia, across West Africa."
+    },
+    "breadcrumb": "Suppliers",
+    "listing": {
+      "searchPlaceholder": "Search for a supplier...",
+      "topRated": "Top-rated suppliers",
+      "all": "All suppliers",
+      "emptyTitle": "No suppliers found",
+      "emptyText": "Try another search to find suppliers.",
+      "next": "Next suppliers"
+    },
+    "becomeSupplier": {
+      "title": "Become a supplier on Feredia",
+      "text": "Offer your products wholesale to resellers through the Feredia Partenaires professional space.",
+      "cta": "Create my supplier account"
+    },
+    "hero": {
+      "title": "Our suppliers",
+      "text": "Verified wholesalers and manufacturers for your bulk purchases on Feredia."
+    },
+    "card": {
+      "view": "View supplier",
+      "viewShort": "View",
+      "wholesalerSince": "Wholesaler since {date}"
+    }
+  },
+  "listing": {
+    "sort": {
+      "relevance": "Relevance",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "rating": "Top rated",
+      "newest": "Newest",
+      "bestSelling": "Best sellers"
+    },
+    "subcategories": "Subcategories",
+    "price": "Price",
+    "minRating": "Minimum rating",
+    "andUp": "& up",
+    "inStockOnly": "In stock only",
+    "clearFilters": "Clear filters ({count})",
+    "seeAll": "See all",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "openFilters": "Open filters",
+    "filters": "Filters",
+    "closeFilters": "Close filters",
+    "countIn": "{count, plural, one {<strong>#</strong> product} other {<strong>#</strong> products}} <wide>in <name></name></wide>",
+    "sortBy": "Sort by:",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "activeFilters": "Active filters:",
+    "ratingChip": "{rating}{star} & up",
+    "inStock": "In stock",
+    "clearAll": "Clear all",
+    "seeProducts": "See products ({count})",
+    "onlyLeft": "{count, plural, one {Only # left} other {Only # left}}",
+    "emptyTitle": "No products found",
+    "emptyCategory": "No products match your criteria in the \"<name></name>\" category. Try changing your filters.",
+    "backHome": "Back to home"
+  },
+  "category": {
+    "meta": {
+      "notFoundTitle": "Category not found",
+      "notFoundDescription": "The category you requested does not exist.",
+      "pageSuffix": " — Page {page}",
+      "description": "Browse products in the {name} category on Feredia. {count} products available."
+    },
+    "breadcrumb": "Categories",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "subcategoryCount": "{count, plural, one {# subcategory} other {# subcategories}}"
+  },
+  "search": {
+    "meta": {
+      "title": "Search",
+      "titleFor": "Results for \"{query}\"",
+      "description": "Search thousands of products on Feredia. Fruit, vegetables, electronics, clothing and much more.",
+      "descriptionFor": "Find {query} among thousands of products on Feredia. Prices, reviews and fast delivery."
+    },
+    "breadcrumb": "Search",
+    "heading": "Discover products",
+    "headingFor": "Results for <query></query>",
+    "foundCount": "{count, plural, one {# product found} other {# products found}} on Feredia",
+    "categories": "Categories",
+    "honeypot": "Full Feredia product catalogue",
+    "suggestions": {
+      "freshFruit": "Fresh fruit",
+      "organicVegetables": "Organic vegetables",
+      "grocery": "Grocery",
+      "drinks": "Drinks",
+      "meatFish": "Meat & Fish",
+      "dairy": "Dairy products"
+    },
+    "count": "{count, plural, one {<strong>#</strong> result} other {<strong>#</strong> results}}",
+    "countFor": "{count, plural, one {<strong>#</strong> result} other {<strong>#</strong> results}} <wide>for \"<query></query>\"</wide>",
+    "seeResults": "See results ({count})",
+    "emptyTitle": "No results found",
+    "emptyFor": "We found nothing for \"<query></query>\". Try changing your filters or using different terms.",
+    "emptyText": "Try using search terms or changing your filters."
+  }
+}

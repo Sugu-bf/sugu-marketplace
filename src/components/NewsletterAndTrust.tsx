@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Truck, Award, ShieldCheck, Headphones, Loader2, CheckCircle } from "lucide-react";
 import { Container } from "@/components/ui";
 import { subscribeNewsletter } from "@/features/home";
@@ -19,6 +20,9 @@ const iconMap = {
 } as const;
 
 export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustProps) {
+  const t = useTranslations("home");
+  // Badge keys come from data (trust-badges.ts), hence the untyped call.
+  const tDynamic = t as unknown as (key: string, values?: Record<string, string>) => string;
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -30,7 +34,7 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setFeedback({ type: "error", message: "Veuillez entrer une adresse email valide." });
+      setFeedback({ type: "error", message: t("newsletter.invalidEmail") });
       return;
     }
 
@@ -42,24 +46,24 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
       if (result.success) {
         setFeedback({
           type: "success",
-          message: result.message || "Merci ! Vous êtes maintenant abonné.",
+          message: result.message || t("newsletter.success"),
         });
         setEmail("");
       } else {
         setFeedback({
           type: "error",
-          message: result.message || "Erreur lors de l'abonnement.",
+          message: result.message || t("newsletter.error"),
         });
       }
     } catch {
       setFeedback({
         type: "error",
-        message: "Erreur réseau. Veuillez réessayer.",
+        message: t("newsletter.networkError"),
       });
     } finally {
       setIsSubmitting(false);
     }
-  }, [email, isSubmitting]);
+  }, [email, isSubmitting, t]);
 
   return (
     <Container
@@ -79,7 +83,7 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
           {/* Left content */}
           <div className="flex-1 flex flex-col justify-center p-5 sm:p-8 md:p-10 lg:p-12">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground leading-snug mb-4 sm:mb-6">
-              Restez chez vous et recevez vos besoins quotidiens de notre boutique
+              {t("newsletter.title")}
             </h2>
 
             {/* Email form — stacked on mobile, row on sm+ */}
@@ -88,14 +92,14 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0 mb-3 max-w-md"
             >
               <label htmlFor="newsletter-email" className="sr-only">
-                Adresse email
+                {t("newsletter.emailLabel")}
               </label>
               <input
                 id="newsletter-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Entrez votre email"
+                placeholder={t("newsletter.emailPlaceholder")}
                 disabled={isSubmitting}
                 className="flex-1 rounded-full sm:rounded-l-full sm:rounded-r-none border-2 sm:border-r-0 border-border bg-white px-5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/40 transition-all duration-200 disabled:opacity-60"
               />
@@ -107,10 +111,10 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
                 {isSubmitting ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    Envoi...
+                    {t("newsletter.sending")}
                   </>
                 ) : (
-                  "S'abonner"
+                  t("newsletter.subscribe")
                 )}
               </button>
             </form>
@@ -128,7 +132,7 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
             )}
 
             <p className="text-[11px] text-muted-foreground">
-              J&apos;accepte que mes données soumises soient collectées et stockées.
+              {t("newsletter.consent")}
             </p>
           </div>
 
@@ -136,7 +140,7 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
           <div className="relative hidden sm:block w-full md:w-[320px] lg:w-[400px] h-[220px] md:h-auto flex-shrink-0 sm:rounded-b-2xl md:rounded-none md:rounded-r-2xl overflow-hidden isolate">
             <Image
               src="https://cdn.feredia.com/p/newsletter-feredia.webp"
-              alt="La boutique Feredia sur un téléphone entouré d’accessoires"
+              alt={t("newsletter.imageAlt")}
               fill
               className="object-contain object-center md:object-cover"
               sizes="(max-width: 768px) 100vw, 400px"
@@ -161,8 +165,8 @@ export default function NewsletterAndTrust({ trustBadges }: NewsletterAndTrustPr
                 <IconComp size={18} className="text-primary sm:[&]:w-5 sm:[&]:h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-foreground">{badge.title}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{badge.subtitle}</p>
+                <p className="text-sm font-bold text-foreground">{tDynamic(badge.title, badge.values)}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{tDynamic(badge.subtitle, badge.values)}</p>
               </div>
             </div>
           );

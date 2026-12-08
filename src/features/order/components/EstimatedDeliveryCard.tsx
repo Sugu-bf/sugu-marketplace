@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Calendar, Clock } from "lucide-react";
 
@@ -19,6 +20,7 @@ function EstimatedDeliveryCard({
   progress,
   className,
 }: EstimatedDeliveryCardProps) {
+  const t = useTranslations("orders.estimated");
   const clampedProgress = Math.max(0, Math.min(100, progress));
 
   return (
@@ -34,7 +36,7 @@ function EstimatedDeliveryCard({
           <Calendar size={14} className="text-primary" />
         </div>
         <p className="text-xs font-semibold text-primary uppercase tracking-wide">
-          Livraison estimée
+          {t("title")}
         </p>
       </div>
 
@@ -52,7 +54,7 @@ function EstimatedDeliveryCard({
       {/* Progress bar */}
       <div className="mt-4 space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Progression</span>
+          <span className="text-xs text-muted-foreground">{t("progress")}</span>
           <span className="text-xs font-bold text-primary">
             {clampedProgress}%
           </span>
@@ -65,7 +67,7 @@ function EstimatedDeliveryCard({
             aria-valuenow={clampedProgress}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Progression de la livraison"
+            aria-label={t("progressAria")}
           />
         </div>
       </div>

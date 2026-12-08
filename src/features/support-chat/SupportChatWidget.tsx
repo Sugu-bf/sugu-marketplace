@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/i18n/format";
 import { getAuthUser } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
 import { useEchoChannel } from "@/lib/messaging/hooks/useEchoChannel";
 import { attachmentUrl, safeHref, safeSrc, safeFilename } from "@/features/messaging/security";
 import { newClientMessageId, draftSignature } from "@/features/messaging/client-message-id";
+import type { MessagingTranslator } from "@/features/messaging/contact-policy";
 import { useSupportChatLauncher } from "./launcher";
 import {
   startChat,
@@ -26,11 +30,11 @@ const FALLBACK_POLL_MS = 30_000;
 /** An agent's « écrit… » fades when no new signal comes. */
 const TYPING_TIMEOUT_MS = 3_000;
 
-function errorMessage(err: unknown): string {
-  if (isSignedOut(err)) return "Connectez-vous pour écrire au support.";
+function errorMessage(err: unknown, t: MessagingTranslator): string {
+  if (isSignedOut(err)) return t("supportChat.signInToWrite");
   return err instanceof Error && err.message
     ? err.message
-    : "Une erreur est survenue. Réessayez.";
+    : t("supportChat.genericError");
 }
 
 function isSignedOut(err: unknown): boolean {
@@ -45,6 +49,7 @@ function loginHref(): string {
 
 // ── Chat Widget Hook ────────────────────────────
 function useSupportChat(isOpen: boolean) {
+  const t = useTranslations("messaging");
   const [conversation, setConversation] = useState<ChatConversation | null>(
     null
   );
@@ -144,9 +149,9 @@ function useSupportChat(isOpen: boolean) {
   }, []);
 
   const fail = useCallback((err: unknown) => {
-    setError(errorMessage(err));
+    setError(errorMessage(err, t));
     setSignedOut(isSignedOut(err));
-  }, []);
+  }, [t]);
 
   const clearError = useCallback(() => {
     setError(null);
@@ -283,6 +288,8 @@ function useSupportChat(isOpen: boolean) {
 
 // ── Main Chat Widget Component ──────────────────
 export default function SupportChatWidget() {
+  const t = useTranslations("messaging.supportChat");
+  const locale = useLocale();
   // Open from its own button, or from the page (openSupportChat()).
   const isOpen = useSupportChatLauncher((s) => s.isOpen);
   const toggleOpen = useSupportChatLauncher((s) => s.toggle);
@@ -355,10 +362,8 @@ export default function SupportChatWidget() {
     }
   };
 
-  const formatTime = (iso: string) => {
-    const d = new Date(iso);
-    return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-  };
+  const formatTime = (iso: string) =>
+    formatDate(iso, { locale }, { hour: "2-digit", minute: "2-digit" });
 
   const isActive =
     chat.conversation?.chat_status !== "ended";
@@ -369,7 +374,7 @@ export default function SupportChatWidget() {
       <button
         type="button"
         onClick={toggleOpen}
-        aria-label={isOpen ? "Fermer le chat support" : "Ouvrir le chat support"}
+        aria-label={isOpen ? t("closeWidget") : t("openWidget")}
         aria-expanded={isOpen}
         aria-controls="support-chat-window"
         className="fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110"
@@ -454,26 +459,28 @@ export default function SupportChatWidget() {
             </div>
             <div className="flex-1">
               <h3 id="support-chat-title" className="text-white font-semibold text-sm">
-                Chat Support
+                {t("title")}
               </h3>
               <p className="text-white/70 text-xs">
                 {chat.conversation
                   ? chat.conversation.chat_status === "waiting_agent"
-                    ? "En attente d'un agent..."
+                    ? t("status.waiting")
                     : chat.conversation.chat_status === "active"
-                    ? `Avec ${chat.conversation.assigned_agent?.name ?? "un agent"}`
-                    : "Chat terminé"
-                  : "Nous sommes là pour vous aider !"}
+                    ? (chat.conversation.assigned_agent?.name
+                      ? t("status.withAgent", { name: chat.conversation.assigned_agent.name })
+                      : t("status.withAnyAgent"))
+                    : t("status.ended")
+                  : t("status.idle")}
               </p>
             </div>
             {chat.conversation && isActive && (
               <button
                 onClick={() => {
-                  if (confirm("Terminer ce chat ?")) chat.end();
+                  if (confirm(t("endConfirm"))) chat.end();
                 }}
                 className="text-white/60 hover:text-white transition-colors"
-                title="Terminer le chat"
-                aria-label="Terminer le chat"
+                title={t("end")}
+                aria-label={t("end")}
               >
                 <svg
                   width="18"
@@ -517,19 +524,19 @@ export default function SupportChatWidget() {
                   </svg>
                 </div>
                 <h4 className="text-gray-900 font-semibold text-base mb-1">
-                  Besoin d&apos;aide ?
+                  {t("start.title")}
                 </h4>
                 <p className="text-gray-500 text-xs text-center mb-5 leading-relaxed">
-                  Notre équipe est prête à vous aider.
+                  {t("start.line1")}
                   <br />
-                  Décrivez votre problème pour commencer.
+                  {t("start.line2")}
                 </p>
                 <form onSubmit={handleStart} className="w-full space-y-3">
                   <input
                     type="text"
                     value={subjectValue}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Sujet (optionnel)"
+                    placeholder={t("start.subjectPlaceholder")}
                     className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
                   />
                   <button
@@ -541,16 +548,16 @@ export default function SupportChatWidget() {
                         "linear-gradient(135deg, #f97316 0%, #ef4444 100%)",
                     }}
                   >
-                    {chat.isLoading ? "Connexion..." : "Démarrer le chat"}
+                    {chat.isLoading ? t("connecting") : t("start.submit")}
                   </button>
                 </form>
                 {chat.error && (
                   <p className="text-red-500 text-xs mt-2">{chat.error}</p>
                 )}
                 {chat.signedOut && (
-                  <a href={loginHref()} className="text-xs font-medium text-orange-600 underline underline-offset-2 mt-1">
-                    Se connecter
-                  </a>
+                  <Link href={loginHref()} className="text-xs font-medium text-orange-600 underline underline-offset-2 mt-1">
+                    {t("signIn")}
+                  </Link>
                 )}
               </div>
             )}
@@ -569,7 +576,7 @@ export default function SupportChatWidget() {
                         <p
                           className={`text-[10px] text-gray-400 mb-0.5 ${msg.is_own ? "text-right" : "text-left"}`}
                         >
-                          {msg.is_own ? "Vous" : msg.sender_name} ·{" "}
+                          {msg.is_own ? t("you") : msg.sender_name} ·{" "}
                           {formatTime(msg.created_at)}
                         </p>
                         {/* Bubble */}
@@ -600,7 +607,7 @@ export default function SupportChatWidget() {
                             <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
                             <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-bounce" />
                           </div>
-                          Un agent va vous répondre...
+                          {t("agentWillReply")}
                         </div>
                       </div>
                     )}
@@ -622,7 +629,7 @@ export default function SupportChatWidget() {
                           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                           <polyline points="22 4 12 14.01 9 11.01" />
                         </svg>
-                        Chat terminé
+                        {t("status.ended")}
                       </div>
                     </div>
                   )}
@@ -630,7 +637,7 @@ export default function SupportChatWidget() {
                   {/* An agent is typing (live only) */}
                   {chat.typingName && (
                     <p className="text-[11px] text-gray-400 italic" aria-live="polite">
-                      {chat.typingName} écrit…
+                      {t("agentTyping", { name: chat.typingName })}
                     </p>
                   )}
 
@@ -649,14 +656,14 @@ export default function SupportChatWidget() {
                         value={messageInput}
                         onChange={(e) => setMessageInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Votre message..."
+                        placeholder={t("messagePlaceholder")}
                         rows={1}
                         className="flex-1 resize-none rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
                       />
                       <button
                         type="submit"
                         disabled={!messageInput.trim() || isSending}
-                        aria-label="Envoyer"
+                        aria-label={t("send")}
                         className="p-2.5 rounded-xl text-white transition-all disabled:opacity-40"
                         style={{
                           background:
@@ -684,9 +691,9 @@ export default function SupportChatWidget() {
                         {chat.signedOut && (
                           <>
                             {" "}
-                            <a href={loginHref()} className="font-medium underline underline-offset-2">
-                              Se connecter
-                            </a>
+                            <Link href={loginHref()} className="font-medium underline underline-offset-2">
+                              {t("signIn")}
+                            </Link>
                           </>
                         )}
                       </p>
@@ -703,7 +710,7 @@ export default function SupportChatWidget() {
                       onClick={chat.reset}
                       className="px-4 py-2 text-sm font-medium text-orange-600 hover:bg-orange-50 rounded-xl transition-colors"
                     >
-                      Démarrer un nouveau chat
+                      {t("newChat")}
                     </button>
                   </div>
                 )}

@@ -8,7 +8,8 @@
  */
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast, type Toast, type ToastType } from "./toast-store";
@@ -28,6 +29,7 @@ const COLOR_MAP: Record<ToastType, string> = {
 };
 
 function ToastItem({ toast }: { toast: Toast }) {
+  const t = useTranslations("common.toast");
   const { remove } = useToast();
   const [visible, setVisible] = useState(false);
 
@@ -68,7 +70,7 @@ function ToastItem({ toast }: { toast: Toast }) {
       <button
         onClick={handleDismiss}
         className="flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity"
-        aria-label="Fermer la notification"
+        aria-label={t("dismiss")}
       >
         <X size={14} />
       </button>
@@ -77,6 +79,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 }
 
 export function ToastContainer() {
+  const t = useTranslations("common.toast");
   const { toasts } = useToast();
 
   if (toasts.length === 0) return null;
@@ -84,7 +87,7 @@ export function ToastContainer() {
   return (
     <div
       className="fixed bottom-4 right-4 z-[9999] flex flex-col-reverse gap-2 pointer-events-auto"
-      aria-label="Notifications"
+      aria-label={t("region")}
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />

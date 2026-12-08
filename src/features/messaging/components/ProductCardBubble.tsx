@@ -2,8 +2,10 @@
 
 import { ExternalLink } from "lucide-react";
 import type { ProductCardMetadata } from "@/lib/messaging/types";
-import { formatPrice } from "@/lib/constants";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { safeSrc } from "../security";
+import { Price } from "@/features/currency/Price";
 
 interface ProductCardBubbleProps {
   metadata: ProductCardMetadata;
@@ -15,6 +17,7 @@ interface ProductCardBubbleProps {
  * Shows thumbnail, name, price, and link to product page.
  */
 export function ProductCardBubble({ metadata, isOwn }: ProductCardBubbleProps) {
+  const t = useTranslations("messaging.productCard");
   return (
     <div
       className={`
@@ -49,7 +52,7 @@ export function ProductCardBubble({ metadata, isOwn }: ProductCardBubbleProps) {
               isOwn ? "text-white" : "text-primary"
             }`}
           >
-            {formatPrice(metadata.price)}
+            <Price amountXof={metadata.price} mode="browse" />
           </span>
           {metadata.compare_price && metadata.compare_price > metadata.price && (
             <span
@@ -57,14 +60,14 @@ export function ProductCardBubble({ metadata, isOwn }: ProductCardBubbleProps) {
                 isOwn ? "text-white/60" : "text-muted-foreground"
               }`}
             >
-              {formatPrice(metadata.compare_price)}
+              <Price amountXof={metadata.compare_price} mode="browse" />
             </span>
           )}
         </div>
       </div>
 
       {/* External link */}
-      <a
+      <Link
         href={`/product/${metadata.product_slug}`}
         target="_blank"
         rel="noopener noreferrer"
@@ -76,11 +79,11 @@ export function ProductCardBubble({ metadata, isOwn }: ProductCardBubbleProps) {
               : "text-muted-foreground hover:text-primary hover:bg-primary-50"
           }
         `}
-        aria-label={`Voir ${metadata.product_name}`}
+        aria-label={t("view", { name: metadata.product_name })}
         onClick={(e) => e.stopPropagation()}
       >
         <ExternalLink size={16} />
-      </a>
+      </Link>
     </div>
   );
 }

@@ -1,1 +1,307 @@
-{}
+{
+  "rating": {
+    "label": "Note : {rating} sur {max}",
+    "reviewCount": "({count} avis)"
+  },
+  "quantity": {
+    "selector": "Sélecteur de quantité",
+    "decrease": "Diminuer la quantité",
+    "label": "Quantité",
+    "increase": "Augmenter la quantité"
+  },
+  "productCard": {
+    "outOfStock": "Ce produit est en rupture de stock.",
+    "added": "{name} ajouté au panier !",
+    "viewCart": "Voir le panier",
+    "addError": "Erreur lors de l'ajout au panier.",
+    "promo": "PROMO",
+    "addLabel": "Ajouter {name} au panier",
+    "sold": "{count, plural, one {# vendu} other {# vendus}}"
+  },
+  "vendorListing": {
+    "sortLabel": "Trier",
+    "sort": {
+      "popular": "Trier : populaires",
+      "newest": "Plus récents",
+      "topRated": "Mieux notés"
+    },
+    "pagination": "Pagination",
+    "backToStart": "Revenir au début"
+  },
+  "favorites": {
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "addError": "Impossible d'ajouter aux favoris",
+    "removeError": "Impossible de retirer des favoris",
+    "mergeTruncated": "Certains favoris n'ont pas pu être transférés (limite atteinte)"
+  },
+  "wishlist": {
+    "loading": "Chargement de la liste de souhaits",
+    "emptyTitle": "Votre liste de souhaits est vide",
+    "emptyText": "Ajoutez vos produits préférés en cliquant sur le cœur",
+    "discover": "Découvrir le catalogue",
+    "errorTitle": "Impossible de charger votre liste de souhaits",
+    "errorText": "Une erreur est survenue. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "signInPrompt": "Connectez-vous pour voir votre liste de souhaits",
+    "signIn": "Se connecter"
+  },
+  "product": {
+    "related": "Produits Similaires",
+    "bulk": {
+      "title": "Remises sur volume",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "savings": "Économie",
+      "range": "{min}-{max} unités",
+      "from": "{min}+ unités",
+      "bestPrice": "Meilleur prix"
+    },
+    "actions": {
+      "selectVariant": "Veuillez sélectionner une combinaison de variantes disponible.",
+      "added": "Ajouté au panier !",
+      "insufficientStock": "Stock insuffisant.",
+      "signInToAdd": "Veuillez vous connecter pour ajouter au panier.",
+      "rateLimited": "Trop de requêtes. Veuillez patienter.",
+      "unexpectedError": "Erreur inattendue. Réessayez plus tard.",
+      "reviewCart": "Votre panier contient d'autres articles : vérifiez-le avant de payer.",
+      "orderError": "Erreur lors de la commande.",
+      "variantUnavailable": "Cette combinaison de variantes n’est pas disponible. Modifiez votre sélection.",
+      "outOfStock": "Rupture de stock",
+      "belowMinimum": "Stock insuffisant pour le minimum de {min}",
+      "lowStock": "{count, plural, one {# restant en stock} other {# restants en stock}}",
+      "quantity": "Quantité :",
+      "minimumOrder": "Minimum de commande : {min}",
+      "tierShortcuts": "Quantités des paliers",
+      "fromQty": "Dès {qty}",
+      "total": "Total : <amount></amount>",
+      "adding": "Ajout en cours…",
+      "addToCart": "Ajouter au Panier — {price}",
+      "buyNowLabel": "Acheter maintenant",
+      "processing": "Traitement en cours…",
+      "buyNow": "Acheter Maintenant",
+      "contactSeller": "Contacter le vendeur",
+      "assurance": {
+        "checkBeforePaying": "Vérifiez avant de payer",
+        "returns": "Retour sous 48 h",
+        "trackedDelivery": "Livraison suivie"
+      },
+      "cod": {
+        "title": "Paiement à la livraison disponible",
+        "text": "Les modalités dépendent du montant de votre commande : règlement en espèces à la réception pour les petits paniers, paiement sécurisé en étapes pour les commandes plus importantes."
+      }
+    },
+    "info": {
+      "organic": "Bio",
+      "promo": "Promo",
+      "inStock": "En stock",
+      "outOfStock": "Rupture",
+      "soldBy": "Vendu par <vendor></vendor>",
+      "visitStore": "Visiter la Boutique"
+    },
+    "pricing": {
+      "regular": "Prix régulier :",
+      "promo": "Prix promo :",
+      "price": "Prix :",
+      "save": "Économisez {amount}",
+      "endsIn": "Promo expire dans"
+    },
+    "tabs": {
+      "description": "Description",
+      "specifications": "Caractéristiques",
+      "noSpecifications": "Aucune caractéristique disponible.",
+      "reviews": "Avis ({count})",
+      "noReviews": "Aucun avis pour ce produit. Soyez le premier à donner votre avis !",
+      "verifiedPurchase": "Achat vérifié",
+      "loading": "Chargement…",
+      "moreReviews": "Voir plus d'avis"
+    },
+    "gallery": {
+      "viewImage": "Voir image {index}",
+      "thumbAlt": "{name} - vue {index}"
+    },
+    "notFound": {
+      "title": "Produit introuvable",
+      "description": "Ce produit n'existe pas ou a été retiré."
+    }
+  },
+  "stores": {
+    "meta": {
+      "title": "Nos Boutiques",
+      "description": "Découvrez les boutiques vérifiées présentes sur Feredia, en Afrique de l'Ouest."
+    },
+    "breadcrumb": "Boutiques",
+    "store": {
+      "metaDescription": "Découvrez la boutique {name} sur Feredia.",
+      "notFoundTitle": "Boutique introuvable",
+      "notFoundDescription": "La boutique demandée n'existe pas sur Feredia."
+    },
+    "listing": {
+      "searchPlaceholder": "Rechercher une boutique...",
+      "topRated": "Boutiques les mieux notées",
+      "all": "Toutes les boutiques",
+      "emptyTitle": "Aucune boutique trouvée",
+      "emptyText": "Essayez une autre recherche pour trouver des boutiques.",
+      "next": "Boutiques suivantes"
+    },
+    "becomeSeller": {
+      "title": "Devenez vendeur sur Feredia",
+      "text": "Vendez vos produits à des milliers de clients au Burkina Faso",
+      "cta": "Créer ma boutique"
+    },
+    "hero": {
+      "title": "Nos boutiques",
+      "text": "Découvrez les vendeurs présents sur la marketplace Feredia.",
+      "coverAlt": "Couverture {name}",
+      "tagline": "Votre partenaire de confiance",
+      "productsLabel": "produits",
+      "salesLabel": "ventes",
+      "member": "Membre",
+      "since": "depuis {date}"
+    },
+    "card": {
+      "featured": "Vedette",
+      "products": "{count, plural, one {# produit} other {# produits}}",
+      "sales": "{count, plural, one {# vente} other {# ventes}}",
+      "visitStore": "Visiter la boutique",
+      "memberSince": "Membre depuis {date}",
+      "reviews": "{count} avis",
+      "visit": "Visiter"
+    },
+    "follow": {
+      "follow": "Suivre la boutique",
+      "unfollow": "Ne plus suivre",
+      "following": "Suivi",
+      "followers": "{count, plural, one {# suiveur} other {# suiveurs}}"
+    },
+    "about": {
+      "title": "À propos de {name}",
+      "online": "Retrouver {name} en ligne",
+      "website": "Site web",
+      "reviewsTitle": "Avis clients",
+      "allReviews": "Voir tous les avis"
+    },
+    "page": {
+      "honeypot": "Catalogue complet de la boutique {name}",
+      "productCount": "{count, plural, one {# produit} other {# produits}}",
+      "sortLabel": "Trier:",
+      "sort": {
+        "popular": "Populaires",
+        "newest": "Nouveautés",
+        "priceAsc": "Prix croissant",
+        "priceDesc": "Prix décroissant",
+        "topRated": "Meilleures notes"
+      },
+      "gridView": "Vue grille",
+      "listView": "Vue liste",
+      "all": "Tous",
+      "searchPlaceholder": "Rechercher dans la boutique...",
+      "loading": "Chargement…",
+      "loadMore": "Charger plus de produits",
+      "emptyTitle": "Aucun produit trouvé",
+      "emptyText": "Aucun produit ne correspond à vos critères dans la boutique \"<store></store>\". Essayez de modifier vos filtres."
+    }
+  },
+  "suppliers": {
+    "meta": {
+      "title": "Nos Fournisseurs",
+      "description": "Découvrez les grossistes et fabricants présents sur Feredia, en Afrique de l'Ouest."
+    },
+    "breadcrumb": "Fournisseurs",
+    "listing": {
+      "searchPlaceholder": "Rechercher un fournisseur...",
+      "topRated": "Fournisseurs les mieux notés",
+      "all": "Tous les fournisseurs",
+      "emptyTitle": "Aucun fournisseur trouvé",
+      "emptyText": "Essayez une autre recherche pour trouver des fournisseurs.",
+      "next": "Fournisseurs suivants"
+    },
+    "becomeSupplier": {
+      "title": "Devenez fournisseur sur Feredia",
+      "text": "Proposez vos produits en gros aux revendeurs via l'espace professionnel Feredia Partenaires.",
+      "cta": "Créer mon compte fournisseur"
+    },
+    "hero": {
+      "title": "Nos fournisseurs",
+      "text": "Grossistes et fabricants vérifiés pour vos achats en gros sur Feredia."
+    },
+    "card": {
+      "view": "Voir le fournisseur",
+      "viewShort": "Voir",
+      "wholesalerSince": "Grossiste depuis {date}"
+    }
+  },
+  "listing": {
+    "sort": {
+      "relevance": "Pertinence",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant",
+      "rating": "Meilleures notes",
+      "newest": "Nouveautés",
+      "bestSelling": "Meilleures ventes"
+    },
+    "subcategories": "Sous-catégories",
+    "price": "Prix",
+    "minRating": "Note minimale",
+    "andUp": "& plus",
+    "inStockOnly": "En stock uniquement",
+    "clearFilters": "Effacer les filtres ({count})",
+    "seeAll": "Tout voir",
+    "productCount": "{count, plural, one {# produit} other {# produits}}",
+    "openFilters": "Ouvrir les filtres",
+    "filters": "Filtres",
+    "closeFilters": "Fermer les filtres",
+    "countIn": "{count, plural, =0 {<strong>#</strong> produits} one {<strong>#</strong> produit} other {<strong>#</strong> produits}} <wide>dans <name></name></wide>",
+    "sortBy": "Trier par :",
+    "gridView": "Vue grille",
+    "listView": "Vue liste",
+    "activeFilters": "Filtres actifs :",
+    "ratingChip": "{rating}{star} & plus",
+    "inStock": "En stock",
+    "clearAll": "Tout effacer",
+    "seeProducts": "Voir les produits ({count})",
+    "onlyLeft": "{count, plural, one {Plus que # restant} other {Plus que # restants}}",
+    "emptyTitle": "Aucun produit trouvé",
+    "emptyCategory": "Aucun produit ne correspond à vos critères dans la catégorie \"<name></name>\". Essayez de modifier vos filtres.",
+    "backHome": "Retour à l'accueil"
+  },
+  "category": {
+    "meta": {
+      "notFoundTitle": "Catégorie introuvable",
+      "notFoundDescription": "La catégorie demandée n'existe pas.",
+      "pageSuffix": " — Page {page}",
+      "description": "Parcourez les produits de la catégorie {name} sur Feredia. {count} produits disponibles."
+    },
+    "breadcrumb": "Catégories",
+    "productCount": "{count, plural, =0 {0 produits} one {# produit} other {# produits}}",
+    "subcategoryCount": "{count, plural, =0 {0 sous-catégories} one {# sous-catégorie} other {# sous-catégories}}"
+  },
+  "search": {
+    "meta": {
+      "title": "Recherche",
+      "titleFor": "Résultats pour \"{query}\"",
+      "description": "Recherchez parmi des milliers de produits sur Feredia. Fruits, légumes, électronique, vêtements et plus encore.",
+      "descriptionFor": "Trouvez {query} parmi des milliers de produits sur Feredia. Prix, avis et livraison rapide."
+    },
+    "breadcrumb": "Recherche",
+    "heading": "Découvrir les produits",
+    "headingFor": "Résultats pour <query></query>",
+    "foundCount": "{count, plural, =0 {0 produits trouvés} one {# produit trouvé} other {# produits trouvés}} sur Feredia",
+    "categories": "Catégories",
+    "honeypot": "Catalogue complet des produits Feredia",
+    "suggestions": {
+      "freshFruit": "Fruits frais",
+      "organicVegetables": "Légumes bio",
+      "grocery": "Épicerie",
+      "drinks": "Boissons",
+      "meatFish": "Viande & Poisson",
+      "dairy": "Produits laitiers"
+    },
+    "count": "{count, plural, =0 {<strong>#</strong> résultats} one {<strong>#</strong> résultat} other {<strong>#</strong> résultats}}",
+    "countFor": "{count, plural, =0 {<strong>#</strong> résultats} one {<strong>#</strong> résultat} other {<strong>#</strong> résultats}} <wide>pour \"<query></query>\"</wide>",
+    "seeResults": "Voir les résultats ({count})",
+    "emptyTitle": "Aucun résultat trouvé",
+    "emptyFor": "Nous n'avons rien trouvé pour \"<query></query>\". Essayez de modifier vos filtres ou d'utiliser des termes différents.",
+    "emptyText": "Essayez d'utiliser des termes de recherche ou de modifier vos filtres."
+  }
+}

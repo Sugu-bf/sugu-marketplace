@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { MapPin, ArrowRight } from "lucide-react";
 import type { StoreListItem } from "../models/store";
 import { getCategoryIcon } from "../utils/categoryIcons";
@@ -13,6 +14,7 @@ interface StoreCardProps {
  * Server component — no interaction needed.
  */
 export default function StoreCard({ store, className }: StoreCardProps) {
+  const t = useTranslations("catalog.stores.card");
   return (
     <div
       className={`rounded-2xl border border-border-light bg-white p-4 sm:p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20 ${className ?? ""}`}
@@ -42,7 +44,7 @@ export default function StoreCard({ store, className }: StoreCardProps) {
 
           {store.memberSince && (
             <p className="text-[11px] text-muted-foreground mt-0.5">
-              Membre depuis {store.memberSince}
+              {t("memberSince", { date: store.memberSince })}
             </p>
           )}
 
@@ -70,14 +72,14 @@ export default function StoreCard({ store, className }: StoreCardProps) {
               {store.rating.toFixed(1)}
             </span>{" "}
             <span className="text-[11px] text-muted-foreground">
-              ({store.reviewCount} avis)
+              ({t("reviews", { count: store.reviewCount })})
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            {store.totalProducts.toLocaleString("fr-FR")} produits
+            {t("products", { count: store.totalProducts })}
           </p>
           <p className="text-xs text-muted-foreground">
-            {store.totalSales.toLocaleString("fr-FR")} ventes
+            {t("sales", { count: store.totalSales })}
           </p>
 
           {/* Visiter button */}
@@ -85,7 +87,7 @@ export default function StoreCard({ store, className }: StoreCardProps) {
             href={`/store/${store.slug}`}
             className="mt-1 rounded-full border border-primary text-primary px-3 py-1 text-xs font-semibold hover:bg-primary hover:text-white transition-colors inline-flex items-center gap-1"
           >
-            Visiter
+            {t("visit")}
             <ArrowRight size={12} />
           </Link>
         </div>

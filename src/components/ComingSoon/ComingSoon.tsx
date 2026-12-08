@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { formatNumber } from "@/i18n/format";
 import { Bell, ArrowLeft, User, Store, Shirt, Hash, MapPin, Locate, MessageCircle, Mail, Globe, Briefcase, BadgeCheck, ShieldCheck, Smartphone, CheckCircle2 } from "lucide-react";
 import s from "./ComingSoon.module.css";
 import { API_BASE_URL } from "@/lib/api/config";
@@ -24,6 +27,8 @@ const PROGRESS_DURATION = 2200;
  * (see @/lib/coming-soon).
  */
 export default function ComingSoon() {
+  const t = useTranslations("comingSoon");
+  const locale = useLocale();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -81,13 +86,13 @@ export default function ComingSoon() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Une erreur est survenue.");
+        throw new Error(data.message || t("genericError"));
       }
 
       trackPixel("CompleteRegistration");
       setIsSellerSubmitted(true);
     } catch (err: unknown) {
-      setSellerError(err instanceof Error ? err.message : "Une erreur est survenue.");
+      setSellerError(err instanceof Error ? err.message : t("genericError"));
     } finally {
       setIsSellerLoading(false);
     }
@@ -95,7 +100,7 @@ export default function ComingSoon() {
 
   const handleGetLocation = () => {
     if ("geolocation" in navigator) {
-      setSellerData(prev => ({...prev, useLocation: true, city: "Recherche en cours..."}));
+      setSellerData(prev => ({...prev, useLocation: true, city: t("seller.gps.searching")}));
       navigator.geolocation.getCurrentPosition(async (position) => {
         const { latitude, longitude } = position.coords;
         try {
@@ -106,14 +111,14 @@ export default function ComingSoon() {
           setSellerData(prev => ({
             ...prev,
             ...(detectedCountry && COUNTRY_CODES[detectedCountry] ? { country: detectedCountry } : {}),
-            city: data.address?.city || data.address?.town || data.address?.state || "Inconnue",
+            city: data.address?.city || data.address?.town || data.address?.state || t("seller.gps.unknown"),
             neighborhood: data.address?.suburb || data.address?.neighbourhood || ""
           }));
         } catch(e) {
-          setSellerData(prev => ({...prev, city: "Erreur GPS", neighborhood: ""}));
+          setSellerData(prev => ({...prev, city: t("seller.gps.error"), neighborhood: ""}));
         }
       }, () => {
-         setSellerData(prev => ({...prev, city: "GPS Refusé", useLocation: false}));
+         setSellerData(prev => ({...prev, city: t("seller.gps.denied"), useLocation: false}));
       });
     }
   };
@@ -140,14 +145,14 @@ export default function ComingSoon() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Une erreur est survenue.");
+        throw new Error(data.message || t("genericError"));
       }
 
       trackPixel("Lead");
 
       setIsSubmitted(true);
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "Une erreur est survenue.");
+      setFormError(err instanceof Error ? err.message : t("genericError"));
     } finally {
       setIsLoading(false);
     }
@@ -236,13 +241,13 @@ export default function ComingSoon() {
   }, [progress]);
 
   const milestones = [
-    { pct: 25, label: "Partenaires" },
-    { pct: 50, label: "Beta" },
-    { pct: 75, label: "Lancement" },
-    { pct: 100, label: "Go Live" },
+    { pct: 25, label: t("milestones.partners") },
+    { pct: 50, label: t("milestones.beta") },
+    { pct: 75, label: t("milestones.launch") },
+    { pct: 100, label: t("milestones.goLive") },
   ];
 
-  const shareText = "Je viens de rejoindre la liste d'attente VIP de Feredia, la prochaine grande marketplace en Afrique ! rejoignez l'aventure ici : https://feredia.com";
+  const shareText = t("shareText", { url: "https://feredia.com" });
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   return (
@@ -258,7 +263,7 @@ export default function ComingSoon() {
               onClick={() => document.getElementById('waitlist-form')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Bell size={16} />
-              Me notifier
+              {t("nav.notifyMe")}
             </button>
           </nav>
 
@@ -273,17 +278,18 @@ export default function ComingSoon() {
                 className={s.heroLogoImg} 
               />
             </div>
-            <p className={s.heroSub}>La plus grande marketplace africaine</p>
+            <p className={s.heroSub}>{t("hero.subtitle")}</p>
             <h1 className={s.heroHeadline}>
-              Quelque chose d&apos;
-              <span className={s.highlightBadge}>immense</span> arrive.
+              {t.rich("hero.headline", {
+                highlight: (chunks) => <span className={s.highlightBadge}>{chunks}</span>,
+              })}
             </h1>
 
             {/* ── PROGRESS BAR ── */}
             <div className={s.pbWrap}>
               <div className={s.pbTop}>
                 <span className={s.pbTopLabel}>
-                  Progression vers le lancement
+                  {t("progress.label")}
                 </span>
                 <span className={s.pbPct}>
                   {progress.toFixed(1)}
@@ -350,26 +356,26 @@ export default function ComingSoon() {
               <div className={s.stats}>
                 <div className={s.stat}>
                   <span className={s.statN}>
-                    {leadCount.toLocaleString("fr-FR")}
+                    {formatNumber(leadCount, { locale })}
                   </span>
-                  <span className={s.statL}>Sur la liste</span>
+                  <span className={s.statL}>{t("stats.onList")}</span>
                 </div>
                 <div className={s.statSep} />
                 <div className={s.stat}>
                   <span className={s.statN}>{dynamicStats.countries}</span>
-                  <span className={s.statL}>Pays</span>
+                  <span className={s.statL}>{t("stats.countries")}</span>
                 </div>
                 <div className={s.statSep} />
                 <div className={s.stat}>
                   <span className={s.statN}>
-                    {sellerCount.toLocaleString("fr-FR")}+
+                    {formatNumber(sellerCount, { locale })}+
                   </span>
-                  <span className={s.statL}>Vendeurs</span>
+                  <span className={s.statL}>{t("stats.sellers")}</span>
                 </div>
                 <div className={s.statSep} />
                 <div className={s.stat}>
                   <span className={s.statN}>--</span>
-                  <span className={s.statL}>Lancement</span>
+                  <span className={s.statL}>{t("stats.launch")}</span>
                 </div>
               </div>
             </div>
@@ -379,26 +385,26 @@ export default function ComingSoon() {
               {isSubmitted ? (
                 <div className={s.successBox}>
                   <div className={s.successIcon}>✓</div>
-                  <h3 className={s.successTitle}>Merci pour votre inscription !</h3>
+                  <h3 className={s.successTitle}>{t("waitlist.successTitle")}</h3>
                   <p className={s.successSub}>
-                    Vous êtes officiellement sur la liste VIP. Nous avons hâte de vous dévoiler Feredia très bientôt.
+                    {t("waitlist.successText")}
                   </p>
                   
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={s.whatsappShareBtn}>
                     <MessageCircle size={20} />
-                    Partager sur WhatsApp
+                    {t("waitlist.shareWhatsapp")}
                   </a>
                 </div>
               ) : (
                 <>
-                  <h3 className={s.extFormTitle}>Rejoignez la liste d&apos;attente VIP</h3>
+                  <h3 className={s.extFormTitle}>{t("waitlist.title")}</h3>
                   <form className={s.extForm} onSubmit={handleSubmit}>
                     {formError && <div className={s.formErrorMessage}>{formError}</div>}
                     <div className={s.extFormGroup}>
                       <input
                         type="text"
                         required
-                        placeholder="Nom complet *"
+                        placeholder={t("waitlist.namePlaceholder")}
                         className={s.extInput}
                         value={formData.name}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -407,7 +413,7 @@ export default function ComingSoon() {
                     <div className={s.extFormGroup}>
                       <input
                         type="email"
-                        placeholder="Adresse e-mail"
+                        placeholder={t("waitlist.emailPlaceholder")}
                         className={s.extInput}
                         value={formData.email}
                         onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -433,7 +439,7 @@ export default function ComingSoon() {
                       <input
                         type="tel"
                         required
-                        placeholder="Numéro de téléphone *"
+                        placeholder={t("waitlist.phonePlaceholder")}
                         className={s.extInput}
                         style={{ flex: 1 }}
                         value={formData.phone}
@@ -442,15 +448,15 @@ export default function ComingSoon() {
                     </div>
 
                     <div className={s.extFormGroup}>
-                      <label className={s.extLabel}>Qu&apos;est-ce qui vous manque le plus lors de vos achats en ligne ?</label>
+                      <label className={s.extLabel}>{t("waitlist.missingQuestion")}</label>
                       <div className={s.radioGroup}>
                         {[
-                          { val: "authentiques", label: "Trouver des produits authentiques" },
-                          { val: "qualité", label: "Avoir confiance en la qualité des produits" },
-                          { val: "livraison", label: "Une livraison rapide et fiable" },
-                          { val: "prix", label: "Des prix abordables et transparents" },
-                          { val: "client", label: "Un service client disponible et réactif" },
-                          { val: "paiement", label: "Pouvoir payer facilement (Mobile Money, carte, etc.)" }
+                          { val: "authentiques", label: t("waitlist.missing.authentic") },
+                          { val: "qualité", label: t("waitlist.missing.quality") },
+                          { val: "livraison", label: t("waitlist.missing.delivery") },
+                          { val: "prix", label: t("waitlist.missing.price") },
+                          { val: "client", label: t("waitlist.missing.support") },
+                          { val: "paiement", label: t("waitlist.missing.payment") }
                         ].map(opt => (
                           <label key={opt.val} className={s.radioLabel}>
                             <input
@@ -468,10 +474,10 @@ export default function ComingSoon() {
                     </div>
 
                     <div className={s.extFormGroup}>
-                      <label className={s.extLabel}>Quelles sont vos attentes concernant Feredia ?</label>
+                      <label className={s.extLabel}>{t("waitlist.expectationsQuestion")}</label>
                       <div className={s.extTextareaWrap}>
                         <textarea
-                          placeholder="Partagez vos attentes ici..."
+                          placeholder={t("waitlist.expectationsPlaceholder")}
                           className={s.extTextarea}
                           maxLength={300}
                           value={formData.expectations}
@@ -487,7 +493,7 @@ export default function ComingSoon() {
                       ) : (
                         <>
                           <Bell size={18} />
-                          Me notifier en premier
+                          {t("waitlist.submit")}
                         </>
                       )}
                     </button>
@@ -515,7 +521,7 @@ export default function ComingSoon() {
                 <div className={`${s.av} ${s.avMore}`}>+</div>
               </div>
               <span>
-                Rejoignez la liste d&apos;attente
+                {t("social.join")}
               </span>
             </div>
           </section>
@@ -524,24 +530,24 @@ export default function ComingSoon() {
         {/* Why Sugu? (USP) */}
         <section className={s.uspSec}>
           <div className={s.uspContainer}>
-            <h2 className={s.uspTitle}>Pourquoi choisir Feredia ?</h2>
-            <p className={s.uspSub}>L&apos;excellence du e-commerce enfin disponible chez vous.</p>
+            <h2 className={s.uspTitle}>{t("usp.title")}</h2>
+            <p className={s.uspSub}>{t("usp.subtitle")}</p>
             
             <div className={s.uspGrid}>
               <div className={s.uspItem}>
                 <div className={s.uspIconWrap}><BadgeCheck size={32} /></div>
-                <h4>100% Authentique</h4>
-                <p>Chaque vendeur est vérifié manuellement pour garantir des produits originaux.</p>
+                <h4>{t("usp.authentic.title")}</h4>
+                <p>{t("usp.authentic.text")}</p>
               </div>
               <div className={s.uspItem}>
                 <div className={s.uspIconWrap}><ShieldCheck size={32} /></div>
-                <h4>Paiement Sécurisé</h4>
-                <p>Payez en toute confiance via Mobile Money ou à la livraison.</p>
+                <h4>{t("usp.payment.title")}</h4>
+                <p>{t("usp.payment.text")}</p>
               </div>
               <div className={s.uspItem}>
                 <div className={s.uspIconWrap}><Smartphone size={32} /></div>
-                <h4>Interface Intuitive</h4>
-                <p>Une expérience d&apos;achat fluide, pensée pour les réseaux mobiles africains.</p>
+                <h4>{t("usp.interface.title")}</h4>
+                <p>{t("usp.interface.text")}</p>
               </div>
             </div>
           </div>
@@ -551,17 +557,17 @@ export default function ComingSoon() {
         <section className={s.peekSec}>
           <div className={s.peekContainer}>
             <div className={s.peekContent}>
-              <span className={s.peekBadge}>Avant-première</span>
-              <h2 className={s.peekTitle}>Une expérience shopping révolutionnaire.</h2>
+              <span className={s.peekBadge}>{t("peek.badge")}</span>
+              <h2 className={s.peekTitle}>{t("peek.title")}</h2>
               <p className={s.peekDesc}>
-                Feredia n&apos;est pas juste un site de plus. C&apos;est votre nouveau compagnon shopping quotidien, intelligent, rapide et élégant.
+                {t("peek.text")}
               </p>
               <ul className={s.peekList}>
                 <li style={{display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', fontSize: '15px', color: '#555'}}>
-                   <CheckCircle2 size={18} className="text-orange-500" /> Mode, Électronique, Déco et plus
+                   <CheckCircle2 size={18} className="text-orange-500" /> {t("peek.categories")}
                 </li>
                 <li style={{display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', fontSize: '15px', color: '#555'}}>
-                   <CheckCircle2 size={18} className="text-orange-500" /> Offres exclusives réservées aux membres VIP
+                   <CheckCircle2 size={18} className="text-orange-500" /> {t("peek.vipOffers")}
                 </li>
               </ul>
             </div>
@@ -569,7 +575,7 @@ export default function ComingSoon() {
                <div className={s.peekImgWrapper}>
                  <Image 
                     src="/feredia-apercu-mobile.webp"
-                    alt="Aperçu de la marketplace Feredia sur mobile"
+                    alt={t("peek.imageAlt")}
                     width={1024}
                     height={1024}
                     className={s.peekImg}
@@ -585,26 +591,26 @@ export default function ComingSoon() {
             <div className={s.card}>
               {/* <span className={s.cardIco}>🌍</span> */}
               <h3 className={s.cardTtl}>
-                Vendeurs d&apos;exception
+                {t("cards.sellers.title")}
               </h3>
               <p className={s.cardDsc}>
-                Une sélection rigoureuse des meilleurs commerçants et artisans pour une qualité garantie.
+                {t("cards.sellers.text")}
               </p>
             </div>
             <div className={`${s.card} ${s.cardFeat}`}>
               {/* <span className={s.cardIco}>🛍️</span> */}
-              <h3 className={s.cardTtl}>Une sélection riche et variée</h3>
+              <h3 className={s.cardTtl}>{t("cards.selection.title")}</h3>
               <p className={s.cardDsc}>
-                Le meilleur de la mode, de la beauté, de l&apos;électronique et bien plus, à portée de main.
+                {t("cards.selection.text")}
               </p>
             </div>
             <div className={s.card}>
               {/* <span className={s.cardIco}>🚀</span> */}
               <h3 className={s.cardTtl}>
-                Livraison fiable et sécurisée
+                {t("cards.delivery.title")}
               </h3>
               <p className={s.cardDsc}>
-                Une logistique locale optimisée pour vous servir avec soin et rapidité dans toutes nos zones couvertes.
+                {t("cards.delivery.text")}
               </p>
             </div>
           </div>
@@ -614,7 +620,7 @@ export default function ComingSoon() {
           <div className={s.fLogoWrapper}>
             <Image
               src="/icon.svg"
-              alt="Feredia Logo"
+              alt={t("footer.logoAlt")}
               width={50}
               height={34}
               className={s.fLogoImg}
@@ -623,25 +629,25 @@ export default function ComingSoon() {
           </div>
           <ul className={s.fLinks}>
             <li>
-              <a href="/acheter">Acheter sur Feredia</a>
+              <Link href="/acheter">{t("footer.buy")}</Link>
             </li>
             <li>
-              <a href="/politique-de-confidentialite">Confidentialité</a>
+              <Link href="/politique-de-confidentialite">{t("footer.privacy")}</Link>
             </li>
             <li>
-              <a href="/help">Contact</a>
+              <Link href="/help">{t("footer.contact")}</Link>
             </li>
             <li>
               {/* A real link, not a link that cancels itself: /vendeurs is the
                   page that explains selling on Sugu and carries the CTA. */}
-              <a href="/vendeurs">Vendre sur Feredia</a>
+              <Link href="/vendeurs">{t("footer.sell")}</Link>
             </li>
             <li>
               <button
                 onClick={() => setIsSellerModalOpen(true)}
                 className={s.fLinkBtn}
               >
-                Être contacté
+                {t("footer.beContacted")}
               </button>
             </li>
             <li>
@@ -649,7 +655,7 @@ export default function ComingSoon() {
             </li>
           </ul>
           <span className={s.fCopy}>
-            © 2026 Feredia Tous droits réservés
+            {t("footer.copyright", { year: 2026 })}
           </span>
         </footer>
       </div>
@@ -662,7 +668,7 @@ export default function ComingSoon() {
           rel="noopener noreferrer"
           className={s.whatsappFloat}
         >
-          <span className={s.whatsappBadge}>Canal VIP</span>
+          <span className={s.whatsappBadge}>{t("whatsappChannel")}</span>
           <MessageCircle size={32} />
         </a>
       )}
@@ -683,11 +689,11 @@ export default function ComingSoon() {
                 type="button"
                 className={s.modalBackBtn}
                 onClick={() => setIsSellerModalOpen(false)}
-                aria-label="Fermer"
+                aria-label={t("seller.close")}
               >
                 <ArrowLeft size={24} aria-hidden="true" />
               </button>
-              <h2 id="seller-modal-title" className={s.modalTitle}>Portail B2B : Grossistes</h2>
+              <h2 id="seller-modal-title" className={s.modalTitle}>{t("seller.title")}</h2>
               <div style={{width: 24}}></div> {/* spacer for centering */}
             </div>
 
@@ -696,7 +702,7 @@ export default function ComingSoon() {
                <div className={s.modalHeroIllustration}>
                  <Image 
                    src="https://cdn.sugu.pro/p/seller-hero.png" 
-                   alt="Vendeur sur Feredia"
+                   alt={t("seller.imageAlt")}
                    width={180} 
                    height={180} 
                    className={s.modalHeroImg}
@@ -710,9 +716,9 @@ export default function ComingSoon() {
             {isSellerSubmitted ? (
                <div className={s.successBox} style={{ margin: "40px 10px" }}>
                  <div className={s.successIcon}>✓</div>
-                 <h3 className={s.successTitle}>Demande envoyée !</h3>
+                 <h3 className={s.successTitle}>{t("seller.successTitle")}</h3>
                  <p className={s.successSub}>
-                   Merci de votre intérêt. Notre équipe d&apos;intégration va vous contacter très prochainement sur WhatsApp.
+                   {t("seller.successText")}
                  </p>
                </div>
             ) : (
@@ -720,77 +726,77 @@ export default function ComingSoon() {
               {sellerError && <div className={s.formErrorMessage}>{sellerError}</div>}
               <div className={s.sInputWrap}>
                 <User className={s.sInputIcon} size={20} />
-                <input type="text" placeholder="Nom complet" className={s.sInput} value={sellerData.fullName} onChange={e => setSellerData({...sellerData, fullName: e.target.value})} required />
+                <input type="text" placeholder={t("seller.fullName")} className={s.sInput} value={sellerData.fullName} onChange={e => setSellerData({...sellerData, fullName: e.target.value})} required />
               </div>
               
               <div className={s.sInputWrap}>
                 <Store className={s.sInputIcon} size={20} />
-                <input type="text" placeholder="Nom de la boutique / Entreprise" className={s.sInput} value={sellerData.storeName} onChange={e => setSellerData({...sellerData, storeName: e.target.value})} required />
+                <input type="text" placeholder={t("seller.storeName")} className={s.sInput} value={sellerData.storeName} onChange={e => setSellerData({...sellerData, storeName: e.target.value})} required />
               </div>
 
               <div className={s.sInputWrap}>
                 <Briefcase className={s.sInputIcon} size={20} />
                 <select className={s.sInput} style={{ cursor: "pointer" }} value={sellerData.companyProfile} onChange={e => setSellerData({...sellerData, companyProfile: e.target.value})} required>
-                  <option value="" disabled hidden>Profil d&apos;entreprise (Obligatoire)</option>
-                  <option value="fabricant">Fabricant / Usine locale</option>
-                  <option value="importateur">Grand Importateur direct</option>
-                  <option value="grossiste">Grossiste principal</option>
-                  <option value="revendeur">Revendeur indépendant</option>
+                  <option value="" disabled hidden>{t("seller.profile.placeholder")}</option>
+                  <option value="fabricant">{t("seller.profile.manufacturer")}</option>
+                  <option value="importateur">{t("seller.profile.importer")}</option>
+                  <option value="grossiste">{t("seller.profile.wholesaler")}</option>
+                  <option value="revendeur">{t("seller.profile.reseller")}</option>
                 </select>
               </div>
 
               <div className={s.sInputWrap}>
                 <Shirt className={s.sInputIcon} size={20} />
                 <select className={s.sInput} style={{ cursor: "pointer" }} value={sellerData.salesChannel} onChange={e => setSellerData({...sellerData, salesChannel: e.target.value})} required>
-                  <option value="" disabled hidden>Comment vendez-vous actuellement ?</option>
-                  <option value="physique">Boutique physique</option>
-                  <option value="whatsapp">WhatsApp / Réseaux sociaux</option>
-                  <option value="marche">Marché hebdomadaire</option>
-                  <option value="plateforme">Autre plateforme en ligne</option>
-                  <option value="aucun">Je ne vends pas encore en ligne</option>
+                  <option value="" disabled hidden>{t("seller.channel.placeholder")}</option>
+                  <option value="physique">{t("seller.channel.store")}</option>
+                  <option value="whatsapp">{t("seller.channel.social")}</option>
+                  <option value="marche">{t("seller.channel.market")}</option>
+                  <option value="plateforme">{t("seller.channel.platform")}</option>
+                  <option value="aucun">{t("seller.channel.none")}</option>
                 </select>
               </div>
 
               <div className={s.sInputWrap}>
                 <Hash className={s.sInputIcon} size={20} />
                 <select className={s.sInput} style={{ cursor: "pointer" }} value={sellerData.productCount} onChange={e => setSellerData({...sellerData, productCount: e.target.value})} required>
-                  <option value="" disabled hidden>Capacité Logistique / Volume</option>
-                  <option value="palette">Palette / Petit entrepôt</option>
-                  <option value="camion">Stock massif / Semi-remorque</option>
-                  <option value="conteneur">Importation par Conteneurs entiers</option>
+                  <option value="" disabled hidden>{t("seller.volume.placeholder")}</option>
+                  <option value="palette">{t("seller.volume.pallet")}</option>
+                  <option value="camion">{t("seller.volume.truck")}</option>
+                  <option value="conteneur">{t("seller.volume.container")}</option>
                 </select>
               </div>
 
               <div className={s.sInputWrap}>
                 <Globe className={s.sInputIcon} size={20} />
                 <select className={s.sInput} style={{ cursor: "pointer" }} value={sellerData.country} onChange={e => setSellerData({...sellerData, country: e.target.value})} required>
-                  <option value="" disabled hidden>Pays</option>
-                  <option value="BF">Burkina Faso 🇧🇫</option>
-                  <option value="CI">Côte d&apos;Ivoire 🇨🇮</option>
-                  <option value="SN">Sénégal 🇸🇳</option>
-                  <option value="ML">Mali 🇲🇱</option>
-                  <option value="TG">Togo 🇹🇬</option>
-                  <option value="BJ">Bénin 🇧🇯</option>
-                  <option value="NE">Niger 🇳🇪</option>
-                  <option value="GW">Guinée-Bissau 🇬🇼</option>
+                  <option value="" disabled hidden>{t("seller.country.placeholder")}</option>
+                  <option value="BF">{t("seller.country.BF")} 🇧🇫</option>
+                  <option value="CI">{t("seller.country.CI")} 🇨🇮</option>
+                  <option value="SN">{t("seller.country.SN")} 🇸🇳</option>
+                  <option value="ML">{t("seller.country.ML")} 🇲🇱</option>
+                  <option value="TG">{t("seller.country.TG")} 🇹🇬</option>
+                  <option value="BJ">{t("seller.country.BJ")} 🇧🇯</option>
+                  <option value="NE">{t("seller.country.NE")} 🇳🇪</option>
+                  <option value="GW">{t("seller.country.GW")} 🇬🇼</option>
                 </select>
               </div>
 
               <div className={s.sBtnGpsWrap}>
                 <button type="button" className={s.sBtnGps} onClick={handleGetLocation}>
                   <Locate size={16} /> 
-                  {sellerData.useLocation ? "Localisation trouvée ✓" : "Utiliser mon GPS (Automatique)"}
+                  {sellerData.useLocation ? t("seller.gps.found") : t("seller.gps.use")}
                 </button>
               </div>
 
               <div className={s.sInputWrap}>
                 <MapPin className={s.sInputIcon} size={20} />
-                <input type="text" placeholder="Ville" className={s.sInput} value={sellerData.city} onChange={e => setSellerData({...sellerData, city: e.target.value})} required />
+                <input type="text" placeholder={t("seller.city")} className={s.sInput} value={sellerData.city} onChange={e => setSellerData({...sellerData, city: e.target.value})} required />
               </div>
 
               <div className={s.sInputWrap}>
                 <Locate className={s.sInputIcon} size={20} />
-                <input type="text" placeholder="Quartier" className={s.sInput} value={sellerData.neighborhood} onChange={e => setSellerData({...sellerData, neighborhood: e.target.value})} />
+                <input type="text" placeholder={t("seller.neighborhood")} className={s.sInput} value={sellerData.neighborhood} onChange={e => setSellerData({...sellerData, neighborhood: e.target.value})} />
               </div>
 
               <div className={s.sInputWrap}>
@@ -798,17 +804,17 @@ export default function ComingSoon() {
                 {sellerData.country && COUNTRY_CODES[sellerData.country] && (
                    <span className={s.sPhonePrefix}>{COUNTRY_CODES[sellerData.country]}</span>
                 )}
-                <input type="tel" placeholder="Téléphone (WhatsApp)" className={s.sInput} value={sellerData.phone} onChange={e => setSellerData({...sellerData, phone: e.target.value})} required />
+                <input type="tel" placeholder={t("seller.phone")} className={s.sInput} value={sellerData.phone} onChange={e => setSellerData({...sellerData, phone: e.target.value})} required />
               </div>
 
               <div className={s.sInputWrap}>
                 <Mail className={s.sInputIcon} size={20} />
-                <input type="email" placeholder="E-mail (facultatif)" className={s.sInput} value={sellerData.email} onChange={e => setSellerData({...sellerData, email: e.target.value})} />
+                <input type="email" placeholder={t("seller.email")} className={s.sInput} value={sellerData.email} onChange={e => setSellerData({...sellerData, email: e.target.value})} />
               </div>
 
               <div className={`${s.sInputWrap} ${s.sInputWrapTextarea}`}>
                 <textarea 
-                  placeholder="Décrivez votre activité en quelques mots (facultatif)"
+                  placeholder={t("seller.description")}
                   className={`${s.sInput} ${s.sTextarea}`}
                   value={sellerData.description}
                   onChange={e => setSellerData({...sellerData, description: e.target.value})}
@@ -820,18 +826,18 @@ export default function ComingSoon() {
               <div className={s.sCheckGroup}>
                 <label className={s.sCheckLabel}>
                   <input type="checkbox" className={s.sCheck} checked={sellerData.hasPhotos} onChange={e => setSellerData({...sellerData, hasPhotos: e.target.checked})} />
-                  <span>J&apos;ai déjà des photos de mes produits</span>
+                  <span>{t("seller.hasPhotos")}</span>
                 </label>
                 <label className={s.sCheckLabel}>
                   <input type="checkbox" className={s.sCheck} checked={sellerData.hasRCCM} onChange={e => setSellerData({...sellerData, hasRCCM: e.target.checked})} />
-                  <span>Je possède un Registre de Commerce (RCCM) et un NIF valides</span>
+                  <span>{t("seller.hasRccm")}</span>
                 </label>
               </div>
 
-              <p className={s.sFooterNote}>Vous serez contacté pour une qualification de compte.</p>
+              <p className={s.sFooterNote}>{t("seller.footerNote")}</p>
 
               <button type="submit" className={s.sSubmitBtn} disabled={isSellerLoading}>
-                {isSellerLoading ? <div className={s.loader} /> : "Demander mon accès B2B"}
+                {isSellerLoading ? <div className={s.loader} /> : t("seller.submit")}
               </button>
             </form>
             )}

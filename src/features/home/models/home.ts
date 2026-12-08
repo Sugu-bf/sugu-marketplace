@@ -64,8 +64,12 @@ export const BrandSchema = z.object({
 
 export const TrustBadgeSchema = z.object({
   iconName: z.enum(["truck", "award", "shield-check", "headphones"]),
+  /** Key of the "home" namespace (translated at render). */
   title: z.string(),
+  /** Key of the "home" namespace (translated at render). */
   subtitle: z.string(),
+  /** ICU values of the title and subtitle. */
+  values: z.record(z.string(), z.string()).optional(),
 });
 
 // ─── Deals of the Day sidebar card ──────────────────────────
@@ -74,7 +78,8 @@ export const DailyDealCardSchema = z.object({
   category: z.string(),
   title: z.string(),
   subtitle: z.string(),
-  expiry: z.string(),
+  /** End of the offer (ISO 8601), formatted at render; null = limited offer. */
+  endsAt: z.string().nullable(),
   image: z.string(),
   href: z.string().optional(),
   ctaLabel: z.string().optional(),

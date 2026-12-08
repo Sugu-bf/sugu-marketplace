@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { FaqItem } from "@/features/faq";
 
 // ─── FaqAccordion ────────────────────────────────────────────
@@ -72,7 +73,8 @@ interface FaqSearchProps {
   placeholder?: string;
 }
 
-function FaqSearch({ value, onChange, placeholder = "Rechercher dans la FAQ..." }: FaqSearchProps) {
+function FaqSearch({ value, onChange, placeholder }: FaqSearchProps) {
+  const t = useTranslations("content.faq");
   return (
     <div className="relative">
       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -80,7 +82,7 @@ function FaqSearch({ value, onChange, placeholder = "Rechercher dans la FAQ..." 
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("searchPlaceholder")}
         className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border-light bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
       />
     </div>

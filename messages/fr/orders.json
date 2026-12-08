@@ -1,1 +1,288 @@
-{}
+{
+  "meta": {
+    "title": "Suivre ma commande",
+    "description": "Suivez l'état de votre commande en temps réel sur Feredia. Livraison rapide et suivi détaillé."
+  },
+  "trackPage": {
+    "breadcrumb": "Suivi de commande",
+    "signIn": "Se connecter",
+    "backHome": "Retour à l'accueil",
+    "myOrders": "Mes commandes",
+    "trustSecurePayment": "Paiement sécurisé",
+    "trustRealtime": "Suivi en temps réel",
+    "trustFreshness": "Fraîcheur garantie",
+    "errors": {
+      "missingTitle": "Commande introuvable",
+      "missingMessage": "Aucun numéro de commande n'a été fourni. Vérifiez le lien ou consultez vos commandes.",
+      "invalidTitle": "Lien invalide",
+      "invalidMessage": "Le lien de suivi semble invalide. Vérifiez que vous avez copié l'URL complète.",
+      "notFoundTitle": "Commande introuvable",
+      "notFoundMessage": "Cette commande n'existe pas ou le lien a expiré.",
+      "deniedTitle": "Accès refusé",
+      "deniedMessage": "Vous devez vous connecter pour accéder à cette commande.",
+      "rateLimitedTitle": "Trop de requêtes",
+      "rateLimitedMessage": "Veuillez patienter quelques instants avant de réessayer.",
+      "loadTitle": "Erreur de chargement",
+      "loadMessage": "Impossible de charger les informations de suivi. Veuillez réessayer."
+    }
+  },
+  "live": {
+    "title": "Suivi de commande",
+    "order": "Commande <ref>#{number}</ref>",
+    "polling": "Suivi en direct",
+    "pollError": "Impossible de mettre à jour le suivi. Veuillez rafraîchir la page."
+  },
+  "statusMessage": {
+    "cancelled": "Votre commande a été annulée",
+    "returned": "Votre commande a été retournée",
+    "failed": "Votre commande n'a pas abouti",
+    "deliveryFailed": "La livraison n'a pas pu aboutir — votre colis n'a pas été remis",
+    "parcelReturning": "Votre colis est retourné au vendeur",
+    "parcelReturned": "Votre colis a été retourné au vendeur",
+    "paymentFailed": "Le paiement n'a pas abouti",
+    "paymentPending": "Paiement en attente",
+    "codAwaitingVendor": "En attente de confirmation du vendeur",
+    "codCourierPending": "L'agence va assigner un livreur",
+    "codAwaitingAgency": "En attente de l'agence de livraison",
+    "codAwaitingDeliveryPayment": "Payez la livraison pour déclencher le déplacement",
+    "codAwaitingPickup": "Le coursier récupère vos produits",
+    "codAwaitingInspection": "Vérifiez les produits à la réception",
+    "codAwaitingProductPayment": "Payez les produits pour recevoir votre code",
+    "codAwaitingCode": "Communiquez le code au coursier",
+    "codCompleted": "Livraison terminée — Bonne réception !",
+    "shipping": "Votre livreur est en route",
+    "delivered": "Votre commande a été livrée",
+    "preparing": "Votre commande est en préparation",
+    "confirmed": "Votre commande est confirmée"
+  },
+  "map": {
+    "ariaLabel": "Carte de suivi de livraison"
+  },
+  "timeline": {
+    "title": "Historique",
+    "ariaLabel": "Historique de la commande"
+  },
+  "mapper": {
+    "pending": "En attente",
+    "toConfirm": "À confirmer",
+    "date": "{day} {month} {time}",
+    "months": {
+      "jan": "Jan",
+      "feb": "Fév",
+      "mar": "Mar",
+      "apr": "Avr",
+      "may": "Mai",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aoû",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Déc"
+    },
+    "steps": {
+      "confirmed": "Confirmée",
+      "preparing": "En préparation",
+      "shipping": "En livraison",
+      "delivered": "Livrée"
+    },
+    "events": {
+      "placed": "En attente",
+      "vendorConfirmed": "Confirmée",
+      "preparing": "En préparation",
+      "deliveryFeePaid": "Paiement liv. (COD Mixte)",
+      "inTransit": "Expédiée",
+      "awaitingInspection": "Vérification produits",
+      "productFeePaid": "Paiement des produits",
+      "delivered": "Livrée",
+      "deliveryFailed": "Échec livraison",
+      "canceled": "Annulée",
+      "returned": "Retournée"
+    }
+  },
+  "delivery": {
+    "title": "Détails de livraison",
+    "shipmentOf": "Livraison {index} sur {total}",
+    "method": "Méthode",
+    "estimated": "Livraison estimée",
+    "address": "Adresse",
+    "agency": "Agence",
+    "driver": "Livreur",
+    "call": "Appeler"
+  },
+  "estimated": {
+    "title": "Livraison estimée",
+    "progress": "Progression",
+    "progressAria": "Progression de la livraison"
+  },
+  "deliveryCode": {
+    "title": "Code de confirmation de livraison",
+    "loading": "Chargement de votre code…",
+    "signIn": "Connectez-vous avec le compte qui a passé la commande pour lire votre code.",
+    "signInLink": "Se connecter",
+    "notYours": "Ce code n'est lisible que par le compte qui a passé la commande.",
+    "unverified": "L'état de votre code ne peut pas être vérifié pour le moment : il reste masqué tant que la vérification n'a pas réussi. Vérifiez votre connexion, puis réessayez.",
+    "retrying": "Nouvel essai…",
+    "retry": "Réessayer",
+    "shipmentOf": "Livraison {index} sur {total}",
+    "yourCode": "Votre code : {code}",
+    "keepSecret": "Ne le donnez à personne d'autre, et jamais avant d'avoir le colis en main."
+  },
+  "summary": {
+    "title": "Résumé de la commande",
+    "subtotal": "Sous-total",
+    "delivery": "Livraison",
+    "products": "Produits",
+    "product": "Produit",
+    "discount": "Réduction",
+    "total": "Total",
+    "paid": "Payé",
+    "unpaid": "Non payé",
+    "paidAria": "payé",
+    "needHelp": "Besoin d'aide ?",
+    "contactSupport": "Contacter le support",
+    "connecting": "Connexion...",
+    "contactCourier": "Contacter le livreur",
+    "contactStore": "Contacter {name}",
+    "contactSeller": "Contacter le vendeur",
+    "supportSubject": "Commande #{number}",
+    "codSteps": {
+      "awaitingVendor": {
+        "label": "En attente du vendeur",
+        "description": "Le vendeur vérifie la disponibilité de vos produits."
+      },
+      "awaitingNegotiation": {
+        "label": "En attente de l'agence de livraison",
+        "description": "L'agence de livraison examine votre commande."
+      },
+      "awaitingDeliveryPayment": {
+        "label": "Paiement livraison requis",
+        "description": "Payez les frais de livraison pour que le coursier se déplace."
+      },
+      "awaitingPickup": {
+        "label": "Collecte en cours",
+        "description": "Le coursier est en route pour récupérer vos produits."
+      },
+      "awaitingInspection": {
+        "label": "Inspection des produits",
+        "description": "Vérifiez les produits à la réception avant de payer."
+      },
+      "awaitingProductPayment": {
+        "label": "Paiement produit requis",
+        "description": "Payez les produits pour recevoir votre code de livraison."
+      },
+      "awaitingCode": {
+        "label": "Code de livraison",
+        "description": "Communiquez au coursier le code affiché sur cette page pour finaliser."
+      },
+      "completed": {
+        "label": "Livraison terminée",
+        "description": "Tous les paiements confirmés. Bonne réception !"
+      },
+      "courierPending": {
+        "label": "Attribution d'un livreur",
+        "description": "L'agence va assigner un livreur à votre commande."
+      },
+      "inProgress": "Commande en cours"
+    },
+    "errors": {
+      "paymentStart": "Le paiement n'a pas pu être lancé. Réessayez dans un instant ou contactez le support.",
+      "inspection": "Votre confirmation n'a pas pu être enregistrée. Réessayez dans un instant ou contactez le support.",
+      "network": "Erreur réseau. Veuillez réessayer.",
+      "notPayable": "Cette commande ne peut plus être payée en ligne : elle est déjà payée, annulée ou en cours de vérification.",
+      "tooMany": "Trop de tentatives. Veuillez patienter un moment."
+    },
+    "pay": {
+      "redirecting": "Redirection...",
+      "payOrder": "Payer la commande — {amount}",
+      "optional": "Optionnel — vous pouvez aussi régler en espèces à la livraison.",
+      "retryPayment": "Relancer le paiement — {amount}",
+      "awaitingAgency": "En attente de l'acceptation de l'agence de livraison. Le paiement sera disponible une fois confirmé.",
+      "inspectionDone": "Réception confirmée. Préparation du paiement des produits…",
+      "confirming": "Confirmation…",
+      "received": "J'ai bien reçu mes produits",
+      "problem": "Un problème avec ma commande ? Contactez le support",
+      "payDelivery": "Payer les frais de livraison — {amount}",
+      "payProducts": "Payer les produits — {amount}"
+    },
+    "banner": {
+      "allPaid": "Tout payé via Mobile Money",
+      "partialDelivery": "Paiement partiel — livraison payée",
+      "partialProduct": "Paiement partiel — produit payé",
+      "cod": "Paiement à la livraison (COD)",
+      "cashPaid": "Réglé en espèces à la livraison",
+      "cashPending": "Paiement à la livraison — vous réglerez en espèces à la réception",
+      "paidVia": "Payé via {method}",
+      "pending": "Paiement en attente",
+      "failed": "Paiement échoué",
+      "refunded": "Commande remboursée",
+      "hold": "Paiement en cours de vérification"
+    }
+  },
+  "afterSale": {
+    "errors": {
+      "network": "Erreur réseau. Veuillez réessayer.",
+      "cancel": "Votre commande n'a pas pu être annulée. Réessayez dans un instant ou contactez le support.",
+      "return": "Votre demande de retour n'a pas pu être envoyée. Réessayez dans un instant ou contactez le support.",
+      "tooMany": "Trop de tentatives. Veuillez patienter un moment.",
+      "pickItem": "Choisissez au moins un article à retourner.",
+      "describeProblem": "Décrivez le problème rencontré."
+    },
+    "reasons": {
+      "damaged": "Produit endommagé",
+      "wrongItem": "Article différent de la commande",
+      "notAsDescribed": "Non conforme à la description",
+      "missingParts": "Article incomplet",
+      "other": "Autre motif"
+    },
+    "cancelOrder": "Annuler la commande",
+    "requestReturn": "Demander un retour",
+    "cancelled": "Votre commande a été annulée.",
+    "returnSent": "Votre demande de retour a été envoyée. Nous revenons vers vous rapidement.",
+    "cancelDialog": {
+      "body": "Votre commande sera annulée et ne pourra pas être reprise. Si vous l'avez déjà payée en ligne, le remboursement est engagé automatiquement.",
+      "reasonLabel": "Motif (facultatif)",
+      "reasonPlaceholder": "Dites-nous pourquoi vous annulez",
+      "keep": "Garder ma commande",
+      "cancelling": "Annulation…",
+      "confirm": "Confirmer l'annulation"
+    },
+    "returnDialog": {
+      "itemsLegend": "Articles à retourner",
+      "reasonLabel": "Motif",
+      "describeLabel": "Décrivez le problème",
+      "describePlaceholder": "Ce qui ne va pas avec le ou les articles",
+      "close": "Fermer",
+      "sending": "Envoi…",
+      "send": "Envoyer la demande"
+    }
+  },
+  "invoice": {
+    "metaTitle": "Facture {number} — Feredia",
+    "metaNotFoundTitle": "Facture introuvable — Feredia",
+    "metaDescription": "Voir votre facture {number} de {amount}.",
+    "metaNotFoundDescription": "Cette facture n'est plus disponible.",
+    "title": "Facture {number}",
+    "issuedOn": "Émise le {date}",
+    "download": "Télécharger PDF",
+    "from": "De",
+    "billedTo": "Facturé à",
+    "customerFallback": "Client",
+    "item": "Article",
+    "qty": "Qté",
+    "unitPrice": "Prix unit.",
+    "total": "Total",
+    "sku": "SKU: {sku}",
+    "subtotal": "Sous-total",
+    "shipping": "Livraison",
+    "discount": "Remise",
+    "taxes": "Taxes",
+    "paid": "Payé",
+    "balanceDue": "Reste à payer",
+    "generatedBy": "Facture générée automatiquement par <brand>Feredia</brand>",
+    "contact": "Pour toute question, contactez le vendeur directement ou notre support à <mail>support@mysugu.com</mail>",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "address": "Adresse"
+  }
+}

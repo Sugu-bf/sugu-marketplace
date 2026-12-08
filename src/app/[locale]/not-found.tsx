@@ -1,14 +1,22 @@
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/locales";
 import { createMetadata } from "@/lib/metadata";
 import { Container } from "@/components/ui";
 
-export const metadata = createMetadata({
-  title: "Page non trouvée",
-  description: "La page que vous recherchez n'existe pas ou a été déplacée.",
-  noIndex: true,
-});
+export async function generateMetadata() {
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations({ locale, namespace: "errors.notFound" });
+  return createMetadata({
+    title: t("meta.title"),
+    description: t("meta.description"),
+    noIndex: true,
+    locale,
+  });
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("errors.notFound");
   return (
     <Container
       as="main"
@@ -20,11 +28,10 @@ export default function NotFound() {
       </h1>
 
       <h2 className="mt-4 text-2xl font-bold text-foreground sm:text-3xl">
-        Oups ! Page introuvable
+        {t("title")}
       </h2>
       <p className="mt-3 max-w-md text-muted-foreground">
-        La page que vous recherchez n&apos;existe pas, a été déplacée ou est
-        temporairement indisponible.
+        {t("description")}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -32,13 +39,13 @@ export default function NotFound() {
           href="/"
           className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-primary-dark active:scale-95"
         >
-          Retour à l&apos;accueil
+          {t("home")}
         </Link>
         <Link
           href="/search"
           className="inline-flex items-center justify-center rounded-full border-2 border-border px-6 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/40 hover:text-primary"
         >
-          Rechercher un produit
+          {t("search")}
         </Link>
       </div>
     </Container>

@@ -2,8 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api";
 import { Button, Badge, buttonVariants } from "@/components/ui";
@@ -26,7 +26,7 @@ import {
 import { useStartCourierConversation } from "@/features/messaging/hooks";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
 import { openSupportChat } from "@/features/support-chat/launcher";
-import { formatPrice } from "@/lib/constants";
+import { Price, useMoney } from "@/features/currency/Price";
 import { canPrepayCodClassic, canRetryOnlinePayment } from "@/features/order";
 import { safePaymentRedirectUrl } from "@/features/payment/utils/payment-redirect";
 import { retryOrderPayment } from "@/features/payment/api/payment.api";
@@ -38,89 +38,68 @@ import type { OrderStore } from "../models/order";
 
 // ─── COD Mixte step labels ────────────────────────────────────
 
-const COD_MIXTE_STEP_LABELS: Record<string, { label: string; description: string; icon: typeof Clock }> = {
-  awaiting_vendor: {
-    label: "En attente du vendeur",
-    description: "Le vendeur vérifie la disponibilité de vos produits.",
-    icon: Package,
-  },
+type CodStepKey =
+  | "awaitingVendor"
+  | "awaitingNegotiation"
+  | "awaitingDeliveryPayment"
+  | "awaitingPickup"
+  | "awaitingInspection"
+  | "awaitingProductPayment"
+  | "awaitingCode"
+  | "completed"
+  | "courierPending";
+
+/** `key`: a step of `orders.summary.codSteps` (label + description). */
+const COD_MIXTE_STEP_LABELS: Record<string, { key: CodStepKey; icon: typeof Clock }> = {
+  awaiting_vendor: { key: "awaitingVendor", icon: Package },
   // The agency has not accepted the delivery yet (agencyAccepted false);
   // once it has, see COD_MIXTE_COURIER_PENDING.
-  awaiting_negotiation: {
-    label: "En attente de l'agence de livraison",
-    description: "L'agence de livraison examine votre commande.",
-    icon: Truck,
-  },
-  awaiting_delivery_payment: {
-    label: "Paiement livraison requis",
-    description: "Payez les frais de livraison pour que le coursier se déplace.",
-    icon: CreditCard,
-  },
-  awaiting_pickup: {
-    label: "Collecte en cours",
-    description: "Le coursier est en route pour récupérer vos produits.",
-    icon: Truck,
-  },
-  awaiting_inspection: {
-    label: "Inspection des produits",
-    description: "Vérifiez les produits à la réception avant de payer.",
-    icon: ShieldCheck,
-  },
-  awaiting_product_payment: {
-    label: "Paiement produit requis",
-    description: "Payez les produits pour recevoir votre code de livraison.",
-    icon: CreditCard,
-  },
-  awaiting_code: {
-    label: "Code de livraison",
-    description: "Communiquez au coursier le code affiché sur cette page pour finaliser.",
-    icon: ShieldCheck,
-  },
-  completed: {
-    label: "Livraison terminée",
-    description: "Tous les paiements confirmés. Bonne réception !",
-    icon: CheckCircle2,
-  },
+  awaiting_negotiation: { key: "awaitingNegotiation", icon: Truck },
+  awaiting_delivery_payment: { key: "awaitingDeliveryPayment", icon: CreditCard },
+  awaiting_pickup: { key: "awaitingPickup", icon: Truck },
+  awaiting_inspection: { key: "awaitingInspection", icon: ShieldCheck },
+  awaiting_product_payment: { key: "awaitingProductPayment", icon: CreditCard },
+  awaiting_code: { key: "awaitingCode", icon: ShieldCheck },
+  completed: { key: "completed", icon: CheckCircle2 },
 };
 
 /**
  * awaiting_negotiation once the agency accepted the delivery: what is left is
  * to assign a courier, nothing is negotiated with the buyer.
  */
-const COD_MIXTE_COURIER_PENDING = {
-  label: "Attribution d'un livreur",
-  description: "L'agence va assigner un livreur à votre commande.",
-  icon: Truck,
-};
+const COD_MIXTE_COURIER_PENDING = { key: "courierPending" as const, icon: Truck };
+
+type SummaryT = ReturnType<typeof useTranslations<"orders.summary">>;
 
 /** The label of a COD Mixte step, as the buyer reads it. */
-function codMixteStepInfo(codMixte: Pick<NonNullable<TrackedOrder["codMixte"]>, "currentStep" | "agencyAccepted">) {
-  if (codMixte.currentStep === "awaiting_negotiation" && codMixte.agencyAccepted) {
-    return COD_MIXTE_COURIER_PENDING;
+function codMixteStepInfo(
+  codMixte: Pick<NonNullable<TrackedOrder["codMixte"]>, "currentStep" | "agencyAccepted">,
+  t: SummaryT,
+): { label: string; description: string; icon: typeof Clock } {
+  const step =
+    codMixte.currentStep === "awaiting_negotiation" && codMixte.agencyAccepted
+      ? COD_MIXTE_COURIER_PENDING
+      : COD_MIXTE_STEP_LABELS[codMixte.currentStep];
+  if (!step) {
+    return { label: t("codSteps.inProgress"), description: "", icon: Clock };
   }
-  return COD_MIXTE_STEP_LABELS[codMixte.currentStep] ?? {
-    label: "Commande en cours",
-    description: "",
-    icon: Clock,
+  return {
+    label: t(`codSteps.${step.key}.label`),
+    description: t(`codSteps.${step.key}.description`),
+    icon: step.icon,
   };
 }
 
 // ─── Errors of the order actions ──────────────────────────────
-
-const PAYMENT_START_ERROR =
-  "Le paiement n'a pas pu être lancé. Réessayez dans un instant ou contactez le support.";
-const INSPECTION_ERROR =
-  "Votre confirmation n'a pas pu être enregistrée. Réessayez dans un instant ou contactez le support.";
-const NETWORK_ERROR = "Erreur réseau. Veuillez réessayer.";
 
 /**
  * What the buyer is told when an action on the order fails: the connection,
  * or a message of the page. Never the backend's, which can name an internal
  * step of the order.
  */
-function orderActionError(err: unknown, message: string): string {
+function orderActionError(err: unknown, message: string, t: SummaryT): string {
   if (isApiError(err) && (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT")) {
-    return NETWORK_ERROR;
+    return t("errors.network");
   }
   return message;
 }
@@ -184,6 +163,7 @@ function TrackingOrderSummary({
   onOrderChanged,
   className,
 }: TrackingOrderSummaryProps) {
+  const t = useTranslations("orders.summary");
   const isCodMixte = codMixte?.isCodMixte ?? false;
   // C2-paiement — COD classic can be prepaid online (cumulative). OPTION only:
   // the cash-at-delivery path stays available while not yet prepaid.
@@ -197,7 +177,7 @@ function TrackingOrderSummary({
   // tracking page), about this order. A page without it: the chat page.
   const contactSupport = () => {
     const opened = openSupportChat({
-      subject: orderNumber ? `Commande #${orderNumber}` : undefined,
+      subject: orderNumber ? t("supportSubject", { number: orderNumber }) : undefined,
       orderId,
     });
     if (!opened) router.push("/support-chat");
@@ -226,7 +206,7 @@ function TrackingOrderSummary({
       <div className="p-5 sm:p-6 space-y-5">
         {/* Title */}
         <h2 className="text-lg font-bold text-foreground">
-          Résumé de la commande
+          {t("title")}
         </h2>
 
         {/* ═══ COD Mixte Flow Status Card ═══ */}
@@ -260,13 +240,13 @@ function TrackingOrderSummary({
                 </p>
                 {item.quantity > 1 && (
                   <p className="text-xs text-muted-foreground">
-                    {item.quantity} × {formatPrice(item.price)}
+                    {item.quantity} × <Price amountXof={item.price} mode="pay" />
                   </p>
                 )}
               </div>
               {/* The line total: the sum of the lines is the subtotal below. */}
               <span className="flex-shrink-0 text-sm font-bold text-foreground">
-                {formatPrice(item.total)}
+                <Price amountXof={item.total} mode="pay" />
               </span>
             </div>
           ))}
@@ -277,44 +257,44 @@ function TrackingOrderSummary({
 
         {/* Pricing — with split for COD Mixte */}
         <div className="space-y-2.5 text-sm">
-          <SummaryRow label="Sous-total" value={formatPrice(subtotal)} />
+          <SummaryRow label={t("subtotal")} value={<Price amountXof={subtotal} mode="pay" />} />
 
           {isCodMixte && codMixte ? (
             <>
               {/* Delivery Fee with payment badge */}
               <SummaryRow
-                label="Livraison"
-                value={formatPrice(codMixte.deliveryFeeAmount)}
+                label={t("delivery")}
+                value={<Price amountXof={codMixte.deliveryFeeAmount} mode="pay" />}
                 badge={shippingLabel}
                 statusBadge={
                   codMixte.deliveryFeePaid
-                    ? { label: "Payé", variant: "success" as const }
-                    : { label: "Non payé", variant: "warning" as const }
+                    ? { label: t("paid"), variant: "success" as const }
+                    : { label: t("unpaid"), variant: "warning" as const }
                 }
               />
               {/* Product Fee with payment badge */}
               <SummaryRow
-                label="Produits"
-                value={formatPrice(codMixte.productFeeAmount)}
+                label={t("products")}
+                value={<Price amountXof={codMixte.productFeeAmount} mode="pay" />}
                 statusBadge={
                   codMixte.productFeePaid
-                    ? { label: "Payé", variant: "success" as const }
-                    : { label: "Non payé", variant: "warning" as const }
+                    ? { label: t("paid"), variant: "success" as const }
+                    : { label: t("unpaid"), variant: "warning" as const }
                 }
               />
             </>
           ) : (
             <SummaryRow
-              label="Livraison"
-              value={formatPrice(shippingCost)}
+              label={t("delivery")}
+              value={<Price amountXof={shippingCost} mode="pay" />}
               badge={shippingLabel}
             />
           )}
 
           {discount > 0 && (
             <SummaryRow
-              label="Réduction"
-              value={`-${formatPrice(discount)}`}
+              label={t("discount")}
+              value={<Price amountXof={discount} mode="pay" sign="-" />}
               valueClassName="text-success"
             />
           )}
@@ -325,9 +305,9 @@ function TrackingOrderSummary({
 
         {/* Total */}
         <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">Total</span>
+          <span className="text-base font-bold text-foreground">{t("total")}</span>
           <span className="text-xl font-bold text-primary sm:text-2xl">
-            {formatPrice(total)}
+            <Price amountXof={total} mode="pay" />
           </span>
         </div>
 
@@ -367,7 +347,7 @@ function TrackingOrderSummary({
             this page (SupportChatWidget, rendered by the tracking page) */}
         <div className="grid grid-cols-2 gap-2">
           <Link href="/help" className={cn(buttonVariants({ variant: "outline", size: "md" }), "text-xs")}>
-            Besoin d&apos;aide ?
+            {t("needHelp")}
           </Link>
           <Button
             type="button"
@@ -377,7 +357,7 @@ function TrackingOrderSummary({
             onClick={contactSupport}
           >
             <Headphones size={14} />
-            Contacter le support
+            {t("contactSupport")}
           </Button>
         </div>
 
@@ -398,7 +378,7 @@ function TrackingOrderSummary({
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-xs font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-60"
           >
             <MessageCircle size={14} />
-            {startCourierConv.isPending ? "Connexion..." : "Contacter le livreur"}
+            {startCourierConv.isPending ? t("connecting") : t("contactCourier")}
           </button>
         )}
 
@@ -409,7 +389,7 @@ function TrackingOrderSummary({
             storeId={store.id}
             orderId={orderId}
             loginRedirect={`/track-order?id=${orderId}`}
-            label={stores.length > 1 ? `Contacter ${store.name}` : "Contacter le vendeur"}
+            label={stores.length > 1 ? t("contactStore", { name: store.name }) : t("contactSeller")}
             className="w-full justify-center rounded-xl px-4 py-2.5 text-xs font-semibold"
           />
         ))}
@@ -421,7 +401,8 @@ function TrackingOrderSummary({
 // ─── COD Mixte Status Card ──────────────────────────────────────
 
 function CodMixteStatusCard({ codMixte }: { codMixte: NonNullable<TrackedOrder["codMixte"]> }) {
-  const stepInfo = codMixteStepInfo(codMixte);
+  const t = useTranslations("orders.summary");
+  const stepInfo = codMixteStepInfo(codMixte, t);
 
   const StepIcon = stepInfo.icon;
   const isActionRequired =
@@ -483,11 +464,11 @@ function CodMixteStatusCard({ codMixte }: { codMixte: NonNullable<TrackedOrder["
       {/* Split progress bar */}
       <div className="mt-3 flex gap-1">
         <ProgressSegment
-          label="Livraison"
+          label={t("delivery")}
           filled={codMixte.deliveryFeePaid}
         />
         <ProgressSegment
-          label="Produit"
+          label={t("product")}
           filled={codMixte.productFeePaid}
         />
       </div>
@@ -496,6 +477,7 @@ function CodMixteStatusCard({ codMixte }: { codMixte: NonNullable<TrackedOrder["
 }
 
 function ProgressSegment({ label, filled }: { label: string; filled: boolean }) {
+  const t = useTranslations("orders.summary");
   return (
     <div className="flex-1">
       <div
@@ -506,7 +488,7 @@ function ProgressSegment({ label, filled }: { label: string; filled: boolean }) 
       />
       <p className="text-[10px] text-muted-foreground mt-1 flex items-center justify-center gap-0.5">
         {label}
-        {filled && <Check size={10} strokeWidth={3} className="text-green-600" aria-label="payé" />}
+        {filled && <Check size={10} strokeWidth={3} className="text-green-600" aria-label={t("paidAria")} />}
       </p>
     </div>
   );
@@ -521,6 +503,8 @@ function CodClassicPayAction({
   orderId: string;
   total: number;
 }) {
+  const t = useTranslations("orders.summary");
+  const money = useMoney();
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -535,11 +519,11 @@ function CodClassicPayAction({
       if (paymentUrl) {
         window.location.href = paymentUrl;
       } else {
-        setError(PAYMENT_START_ERROR);
+        setError(t("errors.paymentStart"));
         setLoading(false);
       }
     } catch (err) {
-      setError(orderActionError(err, PAYMENT_START_ERROR));
+      setError(orderActionError(err, t("errors.paymentStart"), t));
       setLoading(false);
     }
   };
@@ -561,10 +545,10 @@ function CodClassicPayAction({
         ) : (
           <CreditCard size={16} />
         )}
-        {loading ? "Redirection..." : `Payer la commande — ${formatPrice(total)}`}
+        {loading ? t("pay.redirecting") : t("pay.payOrder", { amount: money.text(total, "pay") })}
       </button>
       <p className="text-center text-[11px] text-muted-foreground">
-        Optionnel — vous pouvez aussi régler en espèces à la livraison.
+        {t("pay.optional")}
       </p>
     </div>
   );
@@ -572,18 +556,18 @@ function CodClassicPayAction({
 
 // ─── Online payment that did not go through ─────────────────────
 
-function retryPaymentError(err: unknown): string {
+function retryPaymentError(err: unknown, t: SummaryT): string {
   if (isApiError(err)) {
-    if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") return NETWORK_ERROR;
-    if (err.status === 409) {
-      return "Cette commande ne peut plus être payée en ligne : elle est déjà payée, annulée ou en cours de vérification.";
-    }
-    if (err.status === 429) return "Trop de tentatives. Veuillez patienter un moment.";
+    if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") return t("errors.network");
+    if (err.status === 409) return t("errors.notPayable");
+    if (err.status === 429) return t("errors.tooMany");
   }
-  return PAYMENT_START_ERROR;
+  return t("errors.paymentStart");
 }
 
 function OnlinePaymentRetryAction({ orderId, total }: { orderId: string; total: number }) {
+  const t = useTranslations("orders.summary");
+  const money = useMoney();
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -599,9 +583,9 @@ function OnlinePaymentRetryAction({ orderId, total }: { orderId: string; total: 
         window.location.href = paymentUrl;
         return;
       }
-      setError(PAYMENT_START_ERROR);
+      setError(t("errors.paymentStart"));
     } catch (err) {
-      setError(retryPaymentError(err));
+      setError(retryPaymentError(err, t));
     }
     setLoading(false);
   };
@@ -624,7 +608,7 @@ function OnlinePaymentRetryAction({ orderId, total }: { orderId: string; total: 
         ) : (
           <RefreshCw size={16} />
         )}
-        {loading ? "Redirection..." : `Relancer le paiement — ${formatPrice(total)}`}
+        {loading ? t("pay.redirecting") : t("pay.retryPayment", { amount: money.text(total, "pay") })}
       </button>
     </div>
   );
@@ -642,6 +626,8 @@ function CodMixtePaymentActions({
   /** Opens the live support chat about this order. */
   onContactSupport: () => void;
 }) {
+  const t = useTranslations("orders.summary");
+  const money = useMoney();
   const [loading, setLoading] = React.useState<"delivery" | "product" | "inspection" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [inspectionDone, setInspectionDone] = React.useState(false);
@@ -676,7 +662,7 @@ function CodMixtePaymentActions({
       // awaiting_product_payment within the next cycle, revealing the pay button.
       setInspectionDone(true);
     } catch (err) {
-      setError(orderActionError(err, INSPECTION_ERROR));
+      setError(orderActionError(err, t("errors.inspection"), t));
     } finally {
       setLoading(null);
     }
@@ -691,11 +677,11 @@ function CodMixtePaymentActions({
       if (paymentUrl) {
         window.location.href = paymentUrl;
       } else {
-        setError(PAYMENT_START_ERROR);
+        setError(t("errors.paymentStart"));
         setLoading(null);
       }
     } catch (err) {
-      setError(orderActionError(err, PAYMENT_START_ERROR));
+      setError(orderActionError(err, t("errors.paymentStart"), t));
       setLoading(null);
     }
   };
@@ -714,7 +700,7 @@ function CodMixtePaymentActions({
         !agencyAccepted && (
           <div className="flex items-start gap-2 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-700">
             <Clock size={16} className="flex-shrink-0 mt-0.5" />
-            <span>En attente de l&apos;acceptation de l&apos;agence de livraison. Le paiement sera disponible une fois confirmé.</span>
+            <span>{t("pay.awaitingAgency")}</span>
           </div>
         )}
 
@@ -723,7 +709,7 @@ function CodMixtePaymentActions({
           {inspectionDone ? (
             <div className="flex items-center gap-2 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
               <CheckCircle2 size={16} />
-              Réception confirmée. Préparation du paiement des produits…
+              {t("pay.inspectionDone")}
             </div>
           ) : (
             <>
@@ -737,14 +723,14 @@ function CodMixtePaymentActions({
                 ) : (
                   <CheckCircle2 size={16} />
                 )}
-                {loading === "inspection" ? "Confirmation…" : "J'ai bien reçu mes produits"}
+                {loading === "inspection" ? t("pay.confirming") : t("pay.received")}
               </button>
               <button
                 type="button"
                 onClick={onContactSupport}
                 className="block w-full text-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
               >
-                Un problème avec ma commande ? Contactez le support
+                {t("pay.problem")}
               </button>
             </>
           )}
@@ -762,7 +748,9 @@ function CodMixtePaymentActions({
           ) : (
             <CreditCard size={16} />
           )}
-          {loading === "delivery" ? "Redirection..." : `Payer les frais de livraison — ${formatPrice(codMixte.deliveryFeeAmount)}`}
+          {loading === "delivery"
+            ? t("pay.redirecting")
+            : t("pay.payDelivery", { amount: money.text(codMixte.deliveryFeeAmount, "pay") })}
           {loading !== "delivery" && <ArrowRight size={14} />}
         </button>
       )}
@@ -778,7 +766,9 @@ function CodMixtePaymentActions({
           ) : (
             <CreditCard size={16} />
           )}
-          {loading === "product" ? "Redirection..." : `Payer les produits — ${formatPrice(codMixte.productFeeAmount)}`}
+          {loading === "product"
+            ? t("pay.redirecting")
+            : t("pay.payProducts", { amount: money.text(codMixte.productFeeAmount, "pay") })}
           {loading !== "product" && <ArrowRight size={14} />}
         </button>
       )}
@@ -799,6 +789,7 @@ function PaymentStatusBanner({
   codMixte: TrackedOrder["codMixte"];
   status?: TrackedOrder["status"];
 }) {
+  const t = useTranslations("orders.summary.banner");
   const isCodMixte = codMixte?.isCodMixte ?? false;
 
   // For COD Mixte — show detailed split status
@@ -811,7 +802,7 @@ function PaymentStatusBanner({
         <div className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2.5">
           <CheckCircle2 size={18} className="text-green-600 flex-shrink-0" />
           <span className="text-sm font-medium text-green-700">
-            Tout payé via Mobile Money
+            {t("allPaid")}
           </span>
         </div>
       );
@@ -822,7 +813,7 @@ function PaymentStatusBanner({
         <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5">
           <Clock size={18} className="text-amber-600 flex-shrink-0" />
           <span className="text-sm font-medium text-amber-700">
-            Paiement partiel — {codMixte.deliveryFeePaid ? "livraison payée" : "produit payé"}
+            {codMixte.deliveryFeePaid ? t("partialDelivery") : t("partialProduct")}
           </span>
         </div>
       );
@@ -832,7 +823,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-2.5">
         <AlertCircle size={18} className="text-orange-600 flex-shrink-0" />
         <span className="text-sm font-medium text-orange-700">
-          Paiement à la livraison (COD)
+          {t("cod")}
         </span>
       </div>
     );
@@ -846,7 +837,7 @@ function PaymentStatusBanner({
         <div className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2.5">
           <Banknote size={18} className="text-green-600 flex-shrink-0" />
           <span className="text-sm font-medium text-green-700">
-            Réglé en espèces à la livraison
+            {t("cashPaid")}
           </span>
         </div>
       );
@@ -859,7 +850,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5">
         <Banknote size={18} className="text-amber-700 flex-shrink-0" />
         <span className="text-sm font-medium text-amber-800">
-          Paiement à la livraison — vous réglerez en espèces à la réception
+          {t("cashPending")}
         </span>
       </div>
     );
@@ -871,7 +862,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2.5">
         <CheckCircle2 size={18} className="text-success flex-shrink-0" />
         <span className="text-sm font-medium text-green-700">
-          Payé via {paymentMethod}
+          {t("paidVia", { method: paymentMethod })}
         </span>
       </div>
     );
@@ -882,7 +873,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5">
         <Clock size={18} className="text-amber-600 flex-shrink-0" />
         <span className="text-sm font-medium text-amber-700">
-          Paiement en attente
+          {t("pending")}
         </span>
       </div>
     );
@@ -893,7 +884,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2.5">
         <AlertCircle size={18} className="text-red-600 flex-shrink-0" />
         <span className="text-sm font-medium text-red-700">
-          Paiement échoué
+          {t("failed")}
         </span>
       </div>
     );
@@ -904,7 +895,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5">
         <Undo2 size={18} className="text-muted-foreground flex-shrink-0" />
         <span className="text-sm font-medium text-foreground">
-          Commande remboursée
+          {t("refunded")}
         </span>
       </div>
     );
@@ -916,7 +907,7 @@ function PaymentStatusBanner({
       <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5">
         <Clock size={18} className="text-amber-600 flex-shrink-0" />
         <span className="text-sm font-medium text-amber-700">
-          Paiement en cours de vérification
+          {t("hold")}
         </span>
       </div>
     );
@@ -935,7 +926,7 @@ function SummaryRow({
   statusBadge,
 }: {
   label: string;
-  value: string;
+  value: React.ReactNode;
   valueClassName?: string;
   badge?: string | null;
   statusBadge?: { label: string; variant: "success" | "warning" } | null;

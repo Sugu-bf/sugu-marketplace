@@ -16,7 +16,7 @@ function routeExists(href: string): boolean {
 describe("store page breadcrumb", () => {
   it("links only to routes that exist", () => {
     const source = fs.readFileSync(path.join(mainDir, "store/[slug]/page.tsx"), "utf8");
-    const hrefs = [...source.matchAll(/label: "[^"]+", href: "(\/[^"]*)"/g)].map((m) => m[1]);
+    const hrefs = [...source.matchAll(/label: [^,]+, href: "(\/[^"]*)"/g)].map((m) => m[1]);
 
     expect(hrefs).toContain("/stores");
     for (const href of hrefs) {

@@ -1,1 +1,10 @@
-{}
+{
+  "banner": {
+    "title": "Audience measurement",
+    "text": "With your consent, Feredia uses the Meta pixel to measure how well its ads perform. Nothing is measured if you decline, and you can change your mind at any time from the page footer.",
+    "learnMore": "Learn more",
+    "refuse": "Decline",
+    "accept": "Accept"
+  },
+  "manage": "Manage audience measurement"
+}

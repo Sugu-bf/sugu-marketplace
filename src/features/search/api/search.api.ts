@@ -19,7 +19,7 @@ import type { QueryParams } from "@/lib/api";
 import { SearchResponseSchema, type SearchResponseData } from "./search.schemas";
 import type { SearchQueryState, SearchProductItem, FilterCategoryFacet } from "./search.types";
 import { buildBackendParams, SEARCH_PER_PAGE } from "../utils/buildBackendParams";
-import { DEFAULT_PRICE_RANGES } from "@/lib/constants";
+import { DEFAULT_PRICE_RANGES, priceRanges } from "@/lib/constants";
 import type { PriceRange } from "../models/search";
 
 // ─── Constants ───────────────────────────────────────────────
@@ -159,6 +159,6 @@ export async function fetchSearchResults(
  * These are static and defined in lib/constants.
  * If the backend ever returns faceted price ranges, swap this function.
  */
-export function getStaticPriceRanges(): PriceRange[] {
-  return [...DEFAULT_PRICE_RANGES];
+export function getStaticPriceRanges(locale?: string): PriceRange[] {
+  return locale ? priceRanges(locale) : [...DEFAULT_PRICE_RANGES];
 }

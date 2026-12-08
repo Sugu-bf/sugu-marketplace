@@ -1,1 +1,46 @@
-{}
+{
+  "meta": {
+    "title": "Mon Panier",
+    "description": "Consultez et gérez votre panier d'achat sur Feredia. Livraison rapide et paiement sécurisé."
+  },
+  "title": "Mon Panier",
+  "unexpectedError": "Une erreur inattendue est survenue.",
+  "empty": {
+    "title": "Votre panier est vide",
+    "text": "Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats sur Feredia.",
+    "textShort": "Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats.",
+    "cta": "Découvrir nos produits"
+  },
+  "retry": "Réessayer",
+  "dismissError": "Fermer l'erreur",
+  "counts": "{items, plural, one {# article} other {# articles}} · {units, plural, one {# unité} other {# unités}}",
+  "itemCount": "{count, plural, one {# article} other {# articles}}",
+  "clearing": "Suppression...",
+  "clear": "Vider le panier",
+  "continueShopping": "Continuer mes achats",
+  "suggestions": "Vous aimerez aussi",
+  "item": {
+    "unavailable": "Indisponible",
+    "priceUpdated": "Prix mis à jour",
+    "remove": "Supprimer {name} du panier"
+  },
+  "summary": {
+    "title": "Résumé de la commande",
+    "subtotal": "Sous-total ({count, plural, one {# article} other {# articles}})",
+    "discount": "Réduction",
+    "shipping": "Livraison",
+    "free": "Gratuite",
+    "total": "Total",
+    "removeCoupon": "Supprimer le code promo",
+    "couponPlaceholder": "Code promo",
+    "apply": "Appliquer",
+    "processing": "Traitement...",
+    "checkout": "Passer la commande",
+    "payMobileMoney": "Payer avec Mobile Money",
+    "assurance": {
+      "securePayment": "Paiement sécurisé",
+      "trackedDelivery": "Livraison suivie",
+      "returns": "Retour sous 48 h"
+    }
+  }
+}

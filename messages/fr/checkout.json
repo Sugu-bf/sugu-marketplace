@@ -1,1 +1,186 @@
-{}
+{
+  "meta": {
+    "title": "Paiement",
+    "description": "Finalisez votre commande sur Feredia. Livraison rapide et paiement sécurisé."
+  },
+  "steps": {
+    "cart": "Panier",
+    "address": "Adresse",
+    "shipping": "Livraison",
+    "payment": "Paiement"
+  },
+  "page": {
+    "title": "Paiement",
+    "breadcrumbGroupBuy": "Achat groupé",
+    "missingSession": {
+      "title": "Session manquante",
+      "message": "Aucune session de paiement trouvée. Veuillez d'abord ajouter des articles à votre panier."
+    },
+    "invalidSession": {
+      "title": "Session invalide",
+      "message": "La session de paiement est invalide ou a expiré."
+    }
+  },
+  "error": {
+    "retry": "Réessayer",
+    "backToCart": "Retour au panier"
+  },
+  "errors": {
+    "unexpected": "Une erreur inattendue est survenue. Veuillez réessayer.",
+    "conflict": "Le stock ou les prix ont changé. Veuillez rafraîchir la page.",
+    "validation": "Veuillez corriger les erreurs du formulaire.",
+    "unauthorized": "Votre session a expiré. Veuillez vous reconnecter.",
+    "network": "Problème de connexion. Vérifiez votre réseau et réessayez.",
+    "rateLimited": "Trop de tentatives. Veuillez patienter un moment.",
+    "server": "Erreur serveur. Veuillez réessayer plus tard."
+  },
+  "paymentInitFailed": {
+    "title": "Le paiement n'a pas pu être lancé",
+    "lead": "Votre commande <strong>n° {number}</strong> est enregistrée mais n'est pas payée. Aucun montant n'a été débité.",
+    "outOfStock": "Un ou plusieurs articles de cette commande ne sont plus en stock : son paiement ne peut plus être lancé.",
+    "notPayable": "Cette commande ne peut plus être payée en ligne : elle est déjà payée, annulée ou en cours de vérification.",
+    "notFound": "Cette commande est introuvable.",
+    "initFailed": "Le paiement n'a toujours pas pu être lancé. Veuillez réessayer dans un instant.",
+    "redirecting": "Redirection…",
+    "retry": "Réessayer le paiement",
+    "viewOrder": "Voir la commande",
+    "myOrders": "Mes commandes"
+  },
+  "addressLabels": {
+    "home": "Domicile",
+    "office": "Bureau",
+    "family": "Famille",
+    "other": "Autre",
+    "delivery": "Livraison"
+  },
+  "addressPreview": {
+    "title": "Adresse de livraison",
+    "gpsSaved": "Position GPS enregistrée",
+    "edit": "Modifier"
+  },
+  "addressModal": {
+    "titleSelect": "Adresse de livraison",
+    "titleCreate": "Nouvelle adresse",
+    "loading": "Chargement de vos adresses…",
+    "default": "Par défaut",
+    "addNew": "Ajouter une nouvelle adresse",
+    "backToAddresses": "Retour aux adresses",
+    "labelType": "Type d'adresse",
+    "geoUnsupported": "La géolocalisation n'est pas disponible sur cet appareil.",
+    "geoUnavailable": "Position indisponible. Vérifiez que la localisation est autorisée.",
+    "errors": {
+      "fullNameRequired": "Le nom complet est requis.",
+      "phoneRequired": "Le téléphone est requis.",
+      "cityRequired": "La ville est requise.",
+      "zoneRequired": "Le quartier est requis.",
+      "saveFailed": "Impossible d'enregistrer l'adresse. Veuillez réessayer."
+    },
+    "fields": {
+      "fullName": "Nom complet *",
+      "fullNamePlaceholder": "Ex: Mamadou Diallo",
+      "phone": "Téléphone *",
+      "phonePlaceholder": "Ex: +226 70 00 00 00",
+      "phoneHint": "Le livreur vous appellera sur ce numéro.",
+      "city": "Ville *",
+      "cityPlaceholder": "Ex: Ouagadougou",
+      "zone": "Quartier / Secteur *",
+      "zonePlaceholder": "Ex: Tanghin, Secteur 15",
+      "street": "Rue, porte ou repère (optionnel)",
+      "streetPlaceholder": "Ex: Rue 12.34, porte 567 — derrière la pharmacie",
+      "complement": "Complément (optionnel)",
+      "complementPlaceholder": "Ex: 2e étage, portail vert"
+    },
+    "gps": {
+      "title": "Position GPS (optionnel)",
+      "saved": "Position enregistrée : {lat}, {lng}",
+      "hint": "Aide le livreur à vous retrouver plus vite.",
+      "locating": "Localisation…",
+      "ok": "Position OK",
+      "use": "Utiliser ma position"
+    },
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer l'adresse"
+  },
+  "agency": {
+    "title": "Agence de livraison",
+    "choosePrompt": "Choisissez une agence pour voir les options de livraison",
+    "choose": "Choisir",
+    "edit": "Modifier",
+    "modalTitle": "Choisir une agence de livraison",
+    "reviews": "({count} avis)"
+  },
+  "shippingMethod": {
+    "free": "Gratuit"
+  },
+  "summary": {
+    "title": "Résumé de la commande",
+    "subtotal": "Sous-total",
+    "shipping": "Livraison",
+    "shippingFree": "Gratuite",
+    "discount": "Réduction",
+    "codFee": "Frais de paiement à la livraison",
+    "total": "Total",
+    "groupPriceApplied": "Prix de groupe appliqué. Les codes promo ne s'ajoutent pas à un achat groupé.",
+    "removeCoupon": "Supprimer le code promo",
+    "couponPlaceholder": "Code promo",
+    "apply": "Appliquer",
+    "couponNotApplied": "Coupon non appliqué : {reason}",
+    "couponNotEligible": "Ce coupon ne s'applique pas à cette commande.",
+    "couponInvalid": "Code promo invalide",
+    "couponApplyError": "Erreur lors de l'application du coupon",
+    "couponRemoveError": "Erreur lors de la suppression du coupon",
+    "paymentMethod": "Moyen de paiement",
+    "cod": "Paiement à la livraison",
+    "codUnavailableGroup": "Indisponible : pour confirmer le prix du groupe, votre part se paie en ligne.",
+    "codDescription": "Payez en espèces lors de la réception",
+    "mobile": "Paiement mobile",
+    "processing": "Traitement en cours...",
+    "placeOrder": "Procéder au paiement",
+    "securePayment": "Paiement sécurisé",
+    "freshness": "Fraîcheur garantie",
+    "realtimeTracking": "Suivi en temps réel"
+  },
+  "orchestrator": {
+    "rateFallback": {
+      "name": "Standard",
+      "description": "Livraison",
+      "estimatedDays": "2-5 jours"
+    },
+    "addressNotSaved": "Adresse utilisée pour cette commande, mais non enregistrée dans votre carnet.",
+    "couponUnverified": "Le coupon n'a pas pu être vérifié. Réessayez.",
+    "couponNotEligible": "Ce coupon ne s'applique pas à cette commande.",
+    "validation": {
+      "addressRequired": "Veuillez ajouter une adresse de livraison.",
+      "agencyRequired": "Veuillez choisir une agence de livraison.",
+      "methodRequired": "Veuillez choisir une méthode de livraison."
+    },
+    "priceChanged": "Le total de votre commande a changé : {total}. Vérifiez-le, puis confirmez à nouveau.",
+    "priceChangedReload": "Le total de votre commande a changé. Rechargez la page pour voir le nouveau montant.",
+    "stockChanged": "Le stock ou les prix ont changé. Veuillez vérifier votre commande.",
+    "warnings": {
+      "title": "Attention — modifications détectées :",
+      "stockLimited": "Stock limité : seulement {count, plural, one {# unité disponible} other {# unités disponibles}}",
+      "priceChanged": "Le prix a changé pour certains articles"
+    },
+    "address": {
+      "title": "Adresse de livraison",
+      "loading": "Chargement de vos adresses…",
+      "required": "Adresse de livraison requise",
+      "loadingHint": "Nous récupérons vos adresses enregistrées.",
+      "requiredHint": "Veuillez ajouter une adresse de livraison pour continuer votre commande.",
+      "add": "Ajouter une adresse"
+    },
+    "zone": {
+      "title": "Zone de livraison",
+      "hint": "Indiquez la zone de votre adresse : les tarifs proposés sont ceux de cette zone.",
+      "placeholder": "Choisir une zone",
+      "noAgency": "Aucune agence ne livre encore la zone de cette adresse. Choisissez une autre adresse."
+    },
+    "agencyTitle": "Agence de livraison",
+    "methods": {
+      "title": "Méthode de livraison",
+      "availableFor": "Options disponibles pour <strong>{agency}</strong>"
+    }
+  }
+}

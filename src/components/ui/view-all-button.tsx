@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface ViewAllButtonProps {
@@ -17,15 +18,16 @@ interface ViewAllButtonProps {
  * Renders as a link or button depending on presence of href/onClick.
  */
 function ViewAllButton({
-  label = "Voir tout",
+  label,
   count,
   href = "/search",
   onClick,
   className,
 }: ViewAllButtonProps) {
+  const t = useTranslations("common");
   const content = (
     <>
-      {label}
+      {label ?? t("viewAll")}
       {count !== undefined && ` (+${count})`}
       <ArrowRight
         size={14}

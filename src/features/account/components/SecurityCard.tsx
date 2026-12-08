@@ -6,12 +6,40 @@ import { Lock, Shield, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button, Badge, Input, Modal } from "@/components/ui";
 import { changePassword } from "@/features/account";
 import type { SecurityInfo } from "@/features/account";
-import { useRouter } from "next/navigation";
-import { passwordPolicyError } from "@/features/auth/models/password-policy";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { PASSWORD_MIN_LENGTH } from "@/features/auth/models/password-policy";
 
 interface SecurityCardProps {
   security: SecurityInfo;
   className?: string;
+}
+
+type PasswordAge =
+  | { key: "never" | "today" | "yesterday" }
+  | { key: "days" | "months" | "years"; count: number };
+
+/** How long ago the password was changed (translated by the card). */
+function passwordAge(isoDate: string | null, now: number = Date.now()): PasswordAge {
+  if (!isoDate) return { key: "never" };
+  const diffDays = Math.floor((now - new Date(isoDate).getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays < 1) return { key: "today" };
+  if (diffDays === 1) return { key: "yesterday" };
+  if (diffDays < 30) return { key: "days", count: diffDays };
+  const diffMonths = Math.floor(diffDays / 30);
+  if (diffMonths < 12) return { key: "months", count: diffMonths };
+  return { key: "years", count: Math.floor(diffMonths / 12) };
+}
+
+/**
+ * The password policy of the backend (same rules as
+ * `passwordPolicyError` in features/auth), as keys of this card.
+ */
+function passwordPolicyKey(password: string): "tooShort" | "needsLetter" | "needsDigit" | null {
+  if (password.length < PASSWORD_MIN_LENGTH) return "tooShort";
+  if (!/\p{L}/u.test(password)) return "needsLetter";
+  if (!/\p{N}/u.test(password)) return "needsDigit";
+  return null;
 }
 
 /**
@@ -19,6 +47,8 @@ interface SecurityCardProps {
  * Client component — handles password change via real API.
  */
 function SecurityCard({ security, className }: SecurityCardProps) {
+  const t = useTranslations("account.security");
+  const tc = useTranslations("account.common");
   const router = useRouter();
 
   // ── Password change modal state ──
@@ -46,16 +76,16 @@ function SecurityCard({ security, className }: SecurityCardProps) {
     setPasswordError(null);
 
     if (!currentPassword) {
-      setPasswordError("Le mot de passe actuel est requis.");
+      setPasswordError(t("errors.currentRequired"));
       return;
     }
-    const policyError = passwordPolicyError(newPassword);
+    const policyError = passwordPolicyKey(newPassword);
     if (policyError) {
-      setPasswordError(policyError);
+      setPasswordError(t(`errors.${policyError}`, { min: PASSWORD_MIN_LENGTH }));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("Les mots de passe ne correspondent pas.");
+      setPasswordError(t("errors.mismatch"));
       return;
     }
 
@@ -74,12 +104,15 @@ function SecurityCard({ security, className }: SecurityCardProps) {
       }, 1500);
     } catch (err) {
       setPasswordError(
-        (err as Error)?.message ?? "Erreur lors du changement de mot de passe."
+        (err as Error)?.message ?? t("errors.changeFailed")
       );
     } finally {
       setChangingPassword(false);
     }
   };
+
+  const age = passwordAge(security.passwordUpdatedAt);
+  const lastChanged = "count" in age ? t(`passwordAge.${age.key}`, { count: age.count }) : t(`passwordAge.${age.key}`);
 
   return (
     <>
@@ -94,7 +127,7 @@ function SecurityCard({ security, className }: SecurityCardProps) {
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-50">
             <Lock size={14} className="text-primary" />
           </div>
-          <h2 className="text-base font-bold text-foreground">Sécurité</h2>
+          <h2 className="text-base font-bold text-foreground">{t("title")}</h2>
         </div>
 
         <div className="space-y-4">
@@ -107,18 +140,18 @@ function SecurityCard({ security, className }: SecurityCardProps) {
               />
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  Mot de passe
+                  {t("password")}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {security.hasPassword
-                    ? `Dernière modification ${security.passwordLastChanged}`
-                    : "Aucun : vous vous connectez avec un code SMS ou avec Google."}
+                    ? t("lastChanged", { when: lastChanged })
+                    : t("noPassword")}
                 </p>
               </div>
             </div>
             {security.hasPassword && (
               <Button variant="primary" size="sm" onClick={openPasswordModal}>
-                Modifier
+                {tc("edit")}
               </Button>
             )}
           </div>
@@ -132,16 +165,16 @@ function SecurityCard({ security, className }: SecurityCardProps) {
               />
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  Authentification à deux facteurs
+                  {t("twoFactor")}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
                   {security.twoFactorEnabled ? (
                     <Badge variant="success" size="xs" pill>
-                      Activée
+                      {t("enabled")}
                     </Badge>
                   ) : (
                     <Badge variant="danger" size="xs" pill>
-                      Non activée
+                      {t("disabled")}
                     </Badge>
                   )}
                 </div>
@@ -151,9 +184,9 @@ function SecurityCard({ security, className }: SecurityCardProps) {
               variant={security.twoFactorEnabled ? "outline" : "primary"}
               size="sm"
               disabled
-              title="Disponible prochainement"
+              title={t("comingSoon")}
             >
-              {security.twoFactorEnabled ? "Désactiver" : "Activer"}
+              {security.twoFactorEnabled ? t("disable") : t("enable")}
             </Button>
           </div>
         </div>
@@ -163,7 +196,7 @@ function SecurityCard({ security, className }: SecurityCardProps) {
       <Modal
         open={showPasswordModal}
         onClose={() => setShowPasswordModal(false)}
-        title="Changer le mot de passe"
+        title={t("changeTitle")}
         size="md"
       >
         {passwordSuccess ? (
@@ -172,7 +205,7 @@ function SecurityCard({ security, className }: SecurityCardProps) {
               <Lock size={24} />
             </div>
             <p className="text-sm font-semibold text-foreground">
-              Mot de passe modifié avec succès !
+              {t("changed")}
             </p>
           </div>
         ) : (
@@ -180,18 +213,18 @@ function SecurityCard({ security, className }: SecurityCardProps) {
             {/* Current Password */}
             <div className="relative">
               <Input
-                label="Mot de passe actuel"
+                label={t("currentPassword")}
                 type={showCurrentPw ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Votre mot de passe actuel"
+                placeholder={t("currentPasswordPlaceholder")}
                 disabled={changingPassword}
               />
               <button
                 type="button"
                 onClick={() => setShowCurrentPw(!showCurrentPw)}
                 className="absolute right-3 top-[34px] text-muted-foreground hover:text-foreground transition-colors"
-                aria-label={showCurrentPw ? "Masquer" : "Afficher"}
+                aria-label={showCurrentPw ? tc("hide") : tc("show")}
               >
                 {showCurrentPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -200,19 +233,19 @@ function SecurityCard({ security, className }: SecurityCardProps) {
             {/* New Password */}
             <div className="relative">
               <Input
-                label="Nouveau mot de passe"
+                label={t("newPassword")}
                 type={showNewPw ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Au moins 8 caractères"
-                hint="Minimum 8 caractères"
+                placeholder={t("newPasswordPlaceholder")}
+                hint={t("newPasswordHint")}
                 disabled={changingPassword}
               />
               <button
                 type="button"
                 onClick={() => setShowNewPw(!showNewPw)}
                 className="absolute right-3 top-[34px] text-muted-foreground hover:text-foreground transition-colors"
-                aria-label={showNewPw ? "Masquer" : "Afficher"}
+                aria-label={showNewPw ? tc("hide") : tc("show")}
               >
                 {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -220,15 +253,15 @@ function SecurityCard({ security, className }: SecurityCardProps) {
 
             {/* Confirm Password */}
             <Input
-              label="Confirmer le mot de passe"
+              label={t("confirmPassword")}
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirmez le nouveau mot de passe"
+              placeholder={t("confirmPasswordPlaceholder")}
               disabled={changingPassword}
               error={
                 confirmPassword && newPassword !== confirmPassword
-                  ? "Les mots de passe ne correspondent pas"
+                  ? t("mismatchInline")
                   : undefined
               }
             />
@@ -246,7 +279,7 @@ function SecurityCard({ security, className }: SecurityCardProps) {
                 onClick={() => setShowPasswordModal(false)}
                 disabled={changingPassword}
               >
-                Annuler
+                {tc("cancel")}
               </Button>
               <Button
                 variant="primary"
@@ -261,10 +294,10 @@ function SecurityCard({ security, className }: SecurityCardProps) {
               >
                 {changingPassword ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" /> Changement...
+                    <Loader2 size={14} className="animate-spin" /> {t("changing")}
                   </>
                 ) : (
-                  "Changer le mot de passe"
+                  t("submit")
                 )}
               </Button>
             </div>

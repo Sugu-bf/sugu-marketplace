@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/i18n/format";
 import { Tabs } from "@/components/ui";
 import { CheckCircle, Star } from "lucide-react";
 import type { Product } from "@/features/product";
@@ -22,6 +24,8 @@ interface ProductTabsProps {
  * Description and Specifications are rendered from product data.
  */
 function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps) {
+  const t = useTranslations("catalog.product.tabs");
+  const locale = useLocale();
   const [reviews, setReviews] = useState<ApiReview[]>([]);
   const [reviewMeta, setReviewMeta] = useState<{ total: number; has_more: boolean; next_cursor: string | number | null }>({
     total: 0, has_more: false, next_cursor: null,
@@ -59,15 +63,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
 
   const formatReviewDate = (dateStr?: string | null) => {
     if (!dateStr) return "";
-    try {
-      return new Intl.DateTimeFormat("fr-FR", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }).format(new Date(dateStr));
-    } catch {
-      return dateStr;
-    }
+    return formatDate(dateStr, { locale }, { day: "numeric", month: "short", year: "numeric" }) || dateStr;
   };
 
   const reviewCountLabel = reviewsLoaded ? reviewMeta.total : product.reviewCount;
@@ -78,7 +74,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
   const tabs = [
     {
       id: "description",
-      label: "Description",
+      label: t("description"),
       content: (
         <div
           className="prose prose-sm max-w-none text-muted-foreground leading-relaxed [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-2xl [&_img]:my-4 [&_img]:shadow-sm [&_img]:border [&_img]:border-border/80 [&_img]:bg-white [&_img]:p-2 [&_img]:object-contain [&_a]:text-primary [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:align-top [&_td]:border [&_td]:border-border [&_td]:px-2.5 [&_td]:py-1.5 [&_td]:align-top"
@@ -88,7 +84,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
     },
     {
       id: "specifications",
-      label: "Caractéristiques",
+      label: t("specifications"),
       content: product.specifications ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
           {Object.entries(product.specifications).map(([key, value]) => (
@@ -102,12 +98,12 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Aucune caractéristique disponible.</p>
+        <p className="text-sm text-muted-foreground">{t("noSpecifications")}</p>
       ),
     },
     {
       id: "reviews",
-      label: `Avis (${reviewCountLabel})`,
+      label: t("reviews", { count: reviewCountLabel }),
       content: (
         <div className="space-y-4">
           {isLoadingReviews && reviews.length === 0 && (
@@ -130,7 +126,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
 
           {!isLoadingReviews && reviews.length === 0 && reviewsLoaded && (
             <p className="text-sm text-muted-foreground py-4">
-              Aucun avis pour ce produit. Soyez le premier à donner votre avis !
+              {t("noReviews")}
             </p>
           )}
 
@@ -149,7 +145,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
                       {review.author}
                       {review.is_verified_purchase && (
                         <span className="ml-1.5 text-[10px] font-medium text-green-600 inline-flex items-center gap-0.5">
-                          <CheckCircle size={10} /> Achat vérifié
+                          <CheckCircle size={10} /> {t("verifiedPurchase")}
                         </span>
                       )}
                     </p>
@@ -181,7 +177,7 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
               disabled={isLoadingReviews}
               className="w-full py-2 text-sm font-medium text-primary hover:text-primary-dark disabled:opacity-50"
             >
-              {isLoadingReviews ? "Chargement…" : "Voir plus d'avis"}
+              {isLoadingReviews ? t("loading") : t("moreReviews")}
             </button>
           )}
         </div>

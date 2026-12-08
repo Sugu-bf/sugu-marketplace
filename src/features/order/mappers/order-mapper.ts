@@ -1,5 +1,21 @@
 import type { OrderTrackingApiData, TrackedOrder, BackendOrderStatus, OrderStatus, CanonicalTimelineStep, TrackingStep, OrderStore, TrackedShipment } from "../models/order";
 import { OrderStoreSchema, TrackingShipmentApiSchema } from "../models/order";
+import { createTranslator } from "next-intl";
+import frOrders from "../../../../messages/fr/orders.json";
+
+/**
+ * What the mapper writes for the buyer (step labels, history dates), in the
+ * language of the page: `useTranslations("orders.mapper")` on the client,
+ * `getTranslations({ locale, namespace: "orders.mapper" })` on the server.
+ * Absent, French — the reference language.
+ */
+export interface OrderMapperText {
+  t(key: string, values?: Record<string, string | number>): string;
+}
+
+const FRENCH_TEXT: OrderMapperText = {
+  t: createTranslator({ locale: "fr", messages: { orders: frOrders }, namespace: "orders.mapper" }) as OrderMapperText["t"],
+};
 
 /**
  * The stores of the order the buyer can write to: only entries with a store
@@ -66,10 +82,11 @@ function mapBackendStatusToUI(status: BackendOrderStatus): OrderStatus {
   return mapping[status] ?? "confirmed";
 }
 
-const SHORT_MONTHS = [
-  "Jan", "Fév", "Mar", "Avr", "Mai", "Jun",
-  "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc",
-];
+/** The month keys of `orders.mapper.months`, January first. */
+const MONTH_KEYS = [
+  "jan", "feb", "mar", "apr", "may", "jun",
+  "jul", "aug", "sep", "oct", "nov", "dec",
+] as const;
 
 /**
  * The parts of a date in Ouagadougou time, whatever the time zone of the
@@ -86,34 +103,37 @@ const DATE_PARTS = new Intl.DateTimeFormat("en-GB", {
 });
 
 /**
- * Format an ISO timestamp into a short French display date.
- * e.g. "2026-02-21T09:00:00Z" → "21 Fév 09:00"
+ * Format an ISO timestamp into a short display date in the page language.
+ * e.g. "2026-02-21T09:00:00Z" → "21 Fév 09:00" (fr), "21 Feb 09:00" (en)
  */
-function formatTimelineDate(isoDate: string): string {
+function formatTimelineDate(isoDate: string, text: OrderMapperText): string {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
   const parts = Object.fromEntries(DATE_PARTS.formatToParts(d).map((p) => [p.type, p.value]));
-  return `${Number(parts.day)} ${SHORT_MONTHS[Number(parts.month) - 1]} ${parts.hour}:${parts.minute}`;
+  return text.t("date", {
+    day: Number(parts.day),
+    month: text.t(`months.${MONTH_KEYS[Number(parts.month) - 1]}`),
+    time: `${parts.hour}:${parts.minute}`,
+  });
 }
 
 /**
- * D3b — buyer-facing labels for the detailed timeline. The canonical projection
- * carries its own (internal) labels; here we preserve the EXACT labels the buyer
- * already sees. New milestones the buyer did not see before (awaiting_inspection)
- * use a clear French label.
+ * D3b — buyer-facing labels for the detailed timeline (keys of
+ * `orders.mapper.events`). The canonical projection carries its own (internal)
+ * labels; here we preserve the EXACT labels the buyer already sees.
  */
 const CLIENT_TIMELINE_LABEL: Record<string, string> = {
-  placed: "En attente",
-  vendor_confirmed: "Confirmée",
-  preparing: "En préparation",
-  delivery_fee_paid: "Paiement liv. (COD Mixte)",
-  in_transit: "Expédiée",
-  awaiting_inspection: "Vérification produits",
-  product_fee_paid: "Paiement des produits",
-  delivered: "Livrée",
-  delivery_failed: "Échec livraison",
-  canceled: "Annulée",
-  returned: "Retournée",
+  placed: "placed",
+  vendor_confirmed: "vendorConfirmed",
+  preparing: "preparing",
+  delivery_fee_paid: "deliveryFeePaid",
+  in_transit: "inTransit",
+  awaiting_inspection: "awaitingInspection",
+  product_fee_paid: "productFeePaid",
+  delivered: "delivered",
+  delivery_failed: "deliveryFailed",
+  canceled: "canceled",
+  returned: "returned",
 };
 
 /**
@@ -145,14 +165,15 @@ const STATUS_STEP_FLOOR: Record<BackendOrderStatus, number> = {
  */
 function deriveStepperFromCanonical(
   steps: CanonicalTimelineStep[],
-  statusCode?: BackendOrderStatus,
+  statusCode: BackendOrderStatus | undefined,
+  text: OrderMapperText,
 ): TrackingStep[] {
   const byKey = new Map(steps.map((s) => [s.key, s] as const));
   const defs = [
-    { id: "confirmed", label: "Confirmée", key: "vendor_confirmed" },
-    { id: "preparing", label: "En préparation", key: "preparing" },
-    { id: "shipping", label: "En livraison", key: "in_transit" },
-    { id: "delivered", label: "Livrée", key: "delivered" },
+    { id: "confirmed", key: "vendor_confirmed" },
+    { id: "preparing", key: "preparing" },
+    { id: "shipping", key: "in_transit" },
+    { id: "delivered", key: "delivered" },
   ];
   const floor = statusCode ? STATUS_STEP_FLOOR[statusCode] ?? -1 : -1;
 
@@ -170,10 +191,10 @@ function deriveStepperFromCanonical(
       i < lastReached ? "completed" : i === lastReached ? "current" : "upcoming";
     return {
       id: d.id,
-      label: d.label,
+      label: text.t(`steps.${d.id}`),
       status,
       date: ts,
-      dateLabel: ts ? formatTimelineDate(ts) : null,
+      dateLabel: ts ? formatTimelineDate(ts, text) : null,
     };
   });
 }
@@ -213,7 +234,7 @@ function deriveDeliveryIssue(
  * Transform the raw API response into the TrackedOrder shape expected by UI components.
  * Zero UI changes required — the UI still receives the same flat props.
  */
-export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
+export function mapApiToTrackedOrder(api: OrderTrackingApiData, text: OrderMapperText = FRENCH_TEXT): TrackedOrder {
   // D3b — the buyer sees global jalons only. The backend (buildForRole 'client')
   // now drops per-boutique steps at the source, so NO frontend filter is needed
   // — the front no longer filters what it no longer receives.
@@ -245,15 +266,15 @@ export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
     // D3b — both representations now derive from the single canonical projection.
     // api.statusSteps / api.timeline (legacy) are no longer read.
     // Stepper: exactly 4 steps, derived from canonical (internal keys never leak).
-    trackingSteps: deriveStepperFromCanonical(canonicalGlobal, api.statusCode),
+    trackingSteps: deriveStepperFromCanonical(canonicalGlobal, api.statusCode, text),
 
     // Detailed "Historique": reached milestones + COD jalons, newest first
     // (preserves the prior buyer ordering). Buyer labels preserved.
     timeline: [...historySteps].reverse().map((s) => ({
       id: `${s.key}-${s.store_id ?? ""}-${s.timestamp ?? "pending"}`,
-      date: s.timestamp ? formatTimelineDate(s.timestamp) : "En attente",
+      date: s.timestamp ? formatTimelineDate(s.timestamp, text) : text.t("pending"),
       description:
-        (CLIENT_TIMELINE_LABEL[s.key] ?? s.label) +
+        (CLIENT_TIMELINE_LABEL[s.key] ? text.t(`events.${CLIENT_TIMELINE_LABEL[s.key]}`) : s.label) +
         (s.description ? ` — ${s.description}` : ""),
       isLatest: s.status === "current",
     })),
@@ -271,7 +292,7 @@ export function mapApiToTrackedOrder(api: OrderTrackingApiData): TrackedOrder {
       : null,
 
     // ETA
-    estimatedDate: api.eta.date ?? "À confirmer",
+    estimatedDate: api.eta.date ?? text.t("toConfirm"),
     estimatedTimeRange: api.eta.timeRange,
     deliveryProgress: api.eta.progress,
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { hasAuthSession } from "@/features/auth/services/auth-service";
 import { useToast } from "@/features/toast/toast-store";
 import { useFavoritesStore } from "../store/favorites-store";
@@ -25,6 +26,8 @@ export const FAVORITES_MERGE_FLAG_KEY = "sugu_favorites_merge_attempted_v1";
  * the store/localStorage, so display keeps working even if the transfer failed.
  */
 export function useMergeFavoritesOnLogin(): void {
+  const t = useTranslations("catalog.favorites");
+  const truncatedMessage = t("mergeTruncated");
   const queryClient = useQueryClient();
   const localFlagRef = useRef(false);
 
@@ -50,7 +53,7 @@ export function useMergeFavoritesOnLogin(): void {
         if (result.truncated) {
           useToast
             .getState()
-            .info("Certains favoris n'ont pas pu être transférés (limite atteinte)");
+            .info(truncatedMessage);
         }
         if (result.skippedCount > 0) {
           console.info(`Bulk-merge skipped ${result.skippedCount} items`);
@@ -60,5 +63,5 @@ export function useMergeFavoritesOnLogin(): void {
         console.error("Bulk-merge favorites failed", err);
       }
     })();
-  }, [queryClient]);
+  }, [queryClient, truncatedMessage]);
 }

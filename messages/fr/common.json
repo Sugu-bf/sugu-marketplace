@@ -3,5 +3,71 @@
     "label": "Langue",
     "switchTo": "Passer en {language}",
     "current": "Langue actuelle : {language}"
+  },
+  "learnMore": "En savoir plus",
+  "viewAll": "Voir tout",
+  "productCount": "{count, plural, one {# produit} other {# produits}}",
+  "itemCount": "{count, plural, one {# article} other {# articles}}",
+  "priceRange": {
+    "under": "Moins de {amount} {currency}",
+    "over": "Plus de {amount} {currency}",
+    "between": "{min} – {max} {currency}"
+  },
+  "close": "Fermer",
+  "countdown": {
+    "label": "Compte à rebours",
+    "daysShort": "J",
+    "hoursShort": "H",
+    "minutesShort": "M",
+    "secondsShort": "S",
+    "expired": "Promo expirée",
+    "days": "j",
+    "hours": "h",
+    "minutes": "m",
+    "seconds": "s"
+  },
+  "breadcrumb": {
+    "label": "Fil d'Ariane",
+    "home": "Accueil"
+  },
+  "categoryTile": {
+    "fromPrice": "À partir de <price></price>",
+    "viewProducts": "Voir les produits"
+  },
+  "otp": {
+    "label": "Code de vérification"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {page}"
+  },
+  "scroll": {
+    "left": "Défiler vers la gauche",
+    "right": "Défiler vers la droite"
+  },
+  "stepper": {
+    "label": "Étapes du processus"
+  },
+  "toast": {
+    "dismiss": "Fermer la notification",
+    "region": "Notifications"
+  },
+  "addressLabels": {
+    "home": "Domicile",
+    "office": "Bureau",
+    "family": "Famille",
+    "other": "Autre"
+  },
+  "countries": {
+    "BF": "Burkina Faso",
+    "BJ": "Bénin",
+    "CI": "Côte d'Ivoire",
+    "GW": "Guinée-Bissau",
+    "ML": "Mali",
+    "NE": "Niger",
+    "SN": "Sénégal",
+    "TG": "Togo"
   }
 }

@@ -1,4 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { getAuthUser } from "@/lib/api/auth";
 import { ConversationPageClient } from "./ConversationPageClient";
 
@@ -25,7 +27,7 @@ export default async function ConversationPage({
 
   const user = await getAuthUser();
   if (!user) {
-    redirect(`/login?redirect=/messages/${conversationId}`);
+    return redirect({ href: `/login?redirect=/messages/${conversationId}`, locale: await getLocale() });
   }
 
   return (

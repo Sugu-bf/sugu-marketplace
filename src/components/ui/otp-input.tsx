@@ -8,6 +8,7 @@ import {
   type ClipboardEvent,
   type ChangeEvent,
 } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface OtpInputProps {
@@ -40,6 +41,7 @@ function OtpInput({
   className,
   id = "otp",
 }: OtpInputProps) {
+  const t = useTranslations("common.otp");
   const [values, setValues] = useState<string[]>(Array(length).fill(""));
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -131,7 +133,7 @@ function OtpInput({
     <div
       className={cn("flex items-center gap-3 sm:gap-4", className)}
       role="group"
-      aria-label="Code de vérification"
+      aria-label={t("label")}
     >
       {Array.from({ length }).map((_, i) => (
         <input

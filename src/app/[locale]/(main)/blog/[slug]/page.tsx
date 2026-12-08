@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
+import { localizedPath } from "@/lib/metadata";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -60,27 +64,25 @@ async function fetchPost(slug: string): Promise<BlogPostData | null> {
   return data.post;
 }
 
-function formatLongDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+function formatLongDate(iso: string, locale: Locale) {
+  return formatDate(iso, { locale }, { day: "numeric", month: "long", year: "numeric" });
 }
 
 // ─── Dynamic Metadata ────────────────────────────────────
 
-type MetadataProps = { params: Promise<{ slug: string }> };
+type MetadataProps = { params: Promise<{ slug: string; locale: Locale }> };
 
 export async function generateMetadata({
   params,
 }: MetadataProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const post = await fetchPost(slug);
 
   if (!post) {
-    return { title: "Article introuvable" };
+    const t = await getTranslations({ locale, namespace: "content.blog" });
+    return { title: t("notFound") };
   }
+  const postUrl = `${SITE_URL}${localizedPath(`/blog/${post.slug}`, locale)}`;
 
   const title = post.seo.title || post.title;
   const description =
@@ -92,11 +94,11 @@ export async function generateMetadata({
     robots: post.seo.noindex ? { index: false, follow: false } : undefined,
     alternates: post.seo.canonical_url
       ? { canonical: post.seo.canonical_url }
-      : { canonical: `${SITE_URL}/blog/${post.slug}` },
+      : { canonical: postUrl },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/blog/${post.slug}`,
+      url: postUrl,
       type: "article",
       publishedTime: post.published_at,
       modifiedTime: post.updated_at,
@@ -126,10 +128,11 @@ export async function generateMetadata({
 
 // ─── Page Component ──────────────────────────────────────
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string; locale: Locale }> };
 
 export default async function BlogPostPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: "content.blog" });
   const post = await fetchPost(slug);
 
   if (!post) {
@@ -141,7 +144,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <Container className="py-3">
         <Breadcrumb
           items={[
-            { label: "Blog", href: "/blog" },
+            { label: t("breadcrumb"), href: "/blog" },
             { label: post.title },
           ]}
         />
@@ -182,12 +185,12 @@ export default async function BlogPostPage({ params }: PageProps) {
                   <span className="font-medium">{post.author.name}</span>
                 )}
                 <time dateTime={post.published_at}>
-                  {formatLongDate(post.published_at)}
+                  {formatLongDate(post.published_at, locale)}
                 </time>
                 {post.reading_time != null && (
                   <span className="inline-flex items-center gap-1">
                     <Clock size={14} />
-                    {post.reading_time} min de lecture
+                    {t("readingTimeLong", { minutes: post.reading_time })}
                   </span>
                 )}
               </div>
@@ -223,12 +226,12 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </span>
                 )}
                 <time dateTime={post.published_at}>
-                  {formatLongDate(post.published_at)}
+                  {formatLongDate(post.published_at, locale)}
                 </time>
                 {post.reading_time != null && (
                   <span className="inline-flex items-center gap-1">
                     <Clock size={14} />
-                    {post.reading_time} min de lecture
+                    {t("readingTimeLong", { minutes: post.reading_time })}
                   </span>
                 )}
               </div>
@@ -252,7 +255,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="mt-10 border-t border-border-light pt-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Tags
+                  {t("tags")}
                 </span>
                 {post.tags.map((tag) => (
                   <Link
@@ -269,15 +272,14 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           <div className="mt-10 flex flex-col gap-3 border-t border-border-light pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
-              Dernière mise à jour :{" "}
-              {formatLongDate(post.updated_at || post.published_at)}
+              {t("lastUpdated", { date: formatLongDate(post.updated_at || post.published_at, locale) })}
             </p>
             <Link
               href="/blog"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
             >
               <ArrowLeft size={16} />
-              Retour au blog
+              {t("backToBlog")}
             </Link>
           </div>
         </div>
@@ -297,7 +299,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               ? { "@type": "Person", name: post.author.name }
               : undefined,
             image: post.cover?.url || post.seo.og_image_url,
-            url: `${SITE_URL}/blog/${post.slug}`,
+            url: `${SITE_URL}${localizedPath(`/blog/${post.slug}`, locale)}`,
             publisher: publisherJsonLd(),
           }),
         }}

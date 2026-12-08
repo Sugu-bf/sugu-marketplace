@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { queryTrackedOrderRaw, mapApiToTrackedOrder } from "@/features/order";
 import type { TrackedOrder } from "@/features/order";
 
@@ -64,6 +65,8 @@ export function useOrderPolling(
   orderId: string,
   initialData: TrackedOrder
 ) {
+  const t = useTranslations("orders");
+  const mapperT = useTranslations("orders.mapper");
   const [order, setOrder] = useState<TrackedOrder>(initialData);
   const [isPolling, setIsPolling] = useState(() => {
     const status = initialData.status === "cancelled" ? "canceled" : initialData.status;
@@ -102,7 +105,7 @@ export function useOrderPolling(
 
     try {
       const rawData = await queryTrackedOrderRaw(orderId);
-      const mapped = mapApiToTrackedOrder(rawData);
+      const mapped = mapApiToTrackedOrder(rawData, { t: mapperT });
 
       if (!isMountedRef.current) return;
 
@@ -133,7 +136,7 @@ export function useOrderPolling(
       errorCountRef.current++;
       if (errorCountRef.current >= 5) {
         setIsPolling(false);
-        setError("Impossible de mettre à jour le suivi. Veuillez rafraîchir la page.");
+        setError(t("live.pollError"));
         return;
       }
     }
@@ -146,7 +149,7 @@ export function useOrderPolling(
         pollRef.current();
       }, getInterval());
     }
-  }, [orderId, getInterval]);
+  }, [orderId, getInterval, t, mapperT]);
 
   // Maintain ref to latest poll function
   useEffect(() => {

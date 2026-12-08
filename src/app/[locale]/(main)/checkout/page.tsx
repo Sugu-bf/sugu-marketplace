@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/locales";
 import { createMetadata } from "@/lib/metadata";
 import { Container, Breadcrumb, Stepper } from "@/components/ui";
 import type { StepperStep } from "@/components/ui";
@@ -14,21 +16,26 @@ export const dynamic = "force-dynamic";
 
 // ─── SEO Metadata ────────────────────────────────────────────
 
-export const metadata = createMetadata({
-  title: "Paiement",
-  description: "Finalisez votre commande sur Feredia. Livraison rapide et paiement sécurisé.",
-  path: "/checkout",
-  noIndex: true,
-});
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "checkout" });
+  return createMetadata({
+    title: t("meta.title"),
+    description: t("meta.description"),
+    path: "/checkout",
+    noIndex: true,
+    locale,
+  });
+}
 
 // ─── Stepper config ──────────────────────────────────────────
 
-const CHECKOUT_STEPS: StepperStep[] = [
-  { id: "cart", label: "Panier" },
-  { id: "address", label: "Adresse" },
-  { id: "shipping", label: "Livraison" },
-  { id: "payment", label: "Paiement" },
-];
+const CHECKOUT_STEPS = [
+  { id: "cart", labelKey: "steps.cart" },
+  { id: "address", labelKey: "steps.address" },
+  { id: "shipping", labelKey: "steps.shipping" },
+  { id: "payment", labelKey: "steps.payment" },
+] as const;
 
 // ─── Derive step progress from session state ─────────────────
 
@@ -69,10 +76,12 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   // ── AUTH GATE: Guests cannot checkout ──
   // They must create an account or login first.
   const auth = await getAuthState();
+  const locale = await getLocale();
+  const t = await getTranslations("checkout");
 
   if (auth.status === "unauthenticated") {
     // Redirect to login with return URL
-    redirect("/login?redirect=/checkout");
+    redirect({ href: "/login?redirect=/checkout", locale });
   }
   if (auth.status === "unavailable") {
     return <ServiceUnavailable retryHref="/checkout" />;
@@ -87,17 +96,17 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   if (!params.session) {
     const opened = await openSession(cartToken);
     if (opened) {
-      redirect(`/checkout?session=${opened}${paymentQuery}`);
+      redirect({ href: `/checkout?session=${opened}${paymentQuery}`, locale });
     }
 
     return (
       <main className="pb-12">
         <Container className="pt-8">
           <CheckoutError
-            title="Session manquante"
-            message="Aucune session de paiement trouvée. Veuillez d'abord ajouter des articles à votre panier."
+            title={t("page.missingSession.title")}
+            message={t("page.missingSession.message")}
             linkHref="/cart"
-            linkLabel="Retour au panier"
+            linkLabel={t("error.backToCart")}
           />
         </Container>
       </main>
@@ -109,7 +118,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
 
   // A session already placed leads to its order, never to a second checkout.
   if (result.session?.order) {
-    redirect(`/track-order?order=${result.session.order.id}`);
+    redirect({ href: `/track-order?order=${result.session.order.id}`, locale });
   }
 
   // A member's part of a group buy has no cart: when its session has expired,
@@ -117,7 +126,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   // the cart instead would quietly switch to other goods.
   const groupBuyCode = result.session?.group_buy_code ?? null;
   if (groupBuyCode && result.session?.is_active === false) {
-    redirect(`/groupe/${encodeURIComponent(groupBuyCode)}?expired=1`);
+    redirect({ href: `/groupe/${encodeURIComponent(groupBuyCode)}?expired=1`, locale });
   }
 
   // Expired, or opened before signing in: a new session is opened on the cart
@@ -125,7 +134,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   if ((result.error || !result.session || result.session.is_active === false) && !params.renewed) {
     const opened = await openSession(cartToken);
     if (opened && opened !== sessionId) {
-      redirect(`/checkout?session=${opened}${paymentQuery}&renewed=1`);
+      redirect({ href: `/checkout?session=${opened}${paymentQuery}&renewed=1`, locale });
     }
   }
 
@@ -135,10 +144,10 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
       <main className="pb-12">
         <Container className="pt-8">
           <CheckoutError
-            title="Session invalide"
-            message="La session de paiement est invalide ou a expiré."
+            title={t("page.invalidSession.title")}
+            message={t("page.invalidSession.message")}
             linkHref="/cart"
-            linkLabel="Retour au panier"
+            linkLabel={t("error.backToCart")}
           />
         </Container>
       </main>
@@ -149,10 +158,12 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
 
   const breadcrumbItems = [
     groupBuyCode
-      ? { label: "Achat groupé", href: `/groupe/${encodeURIComponent(groupBuyCode)}` }
-      : { label: "Panier", href: "/cart" },
-    { label: "Paiement" },
+      ? { label: t("page.breadcrumbGroupBuy"), href: `/groupe/${encodeURIComponent(groupBuyCode)}` }
+      : { label: t("steps.cart"), href: "/cart" },
+    { label: t("page.title") },
   ];
+
+  const steps: StepperStep[] = CHECKOUT_STEPS.map((step) => ({ id: step.id, label: t(step.labelKey) }));
 
   return (
     <main className="pb-12">
@@ -164,14 +175,14 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
       {/* Page Header */}
       <Container className="pb-4">
         <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-          Paiement
+          {t("page.title")}
         </h1>
       </Container>
 
       {/* Checkout Stepper */}
       <Container className="pb-8">
         <Stepper
-          steps={CHECKOUT_STEPS}
+          steps={steps}
           currentStepId={currentStepId}
           completedStepIds={completedStepIds}
         />

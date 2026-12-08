@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   AlertTriangle,
   ArrowRight,
@@ -38,23 +38,25 @@ import {
 } from "../api/group-buy.api";
 import { useGroupBuyLive } from "../hooks/use-group-buy-live";
 import {
-  STATUS_LABELS,
   closingTierAt,
-  formatCentimes,
   formatDay,
   initialsOf,
   isBulkReservation,
   loginHref,
   nextStepLabel,
-  plural,
+  pluralCategory,
   productHref,
   refusalOf,
+  statusKey,
+  centimesToXof,
 } from "../lib/group-buy-format";
+import { useMoney } from "@/features/currency/Price";
 import { GroupBuyCountdown } from "./GroupBuyCountdown";
 import { GroupBuyDeadline } from "./GroupBuyDeadline";
 import { GroupBuyProgress } from "./GroupBuyProgress";
 import { GroupBuyThumb } from "./GroupBuyCard";
 import { ShareGroupBuy } from "./ShareGroupBuy";
+import { Price } from "@/features/currency/Price";
 
 interface GroupBuyPageClientProps {
   initial: GroupBuyDetailResponse;
@@ -84,6 +86,9 @@ const STATUS_BADGE: Record<GroupBuyDetail["status"], "success" | "secondary" | "
  * and a share button that is never more than a thumb away.
  */
 export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched, sessionExpired }: GroupBuyPageClientProps) {
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
+  const money = useMoney();
   const { group, offset, apply, refresh } = useGroupBuyLive(initial);
   const router = useRouter();
   const toast = useToast();
@@ -92,7 +97,7 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   const mine = group.my_membership;
-  const name = group.product?.name ?? "Produit";
+  const name = group.product?.name ?? t("productFallback");
   const productLink = productHref(group);
   const discounted = group.current_unit_price < group.base_unit_price;
 
@@ -107,7 +112,7 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
     try {
       await action();
     } catch (err) {
-      const refusal = refusalOf(err);
+      const refusal = refusalOf(err, t("errors.generic"));
       if (refusal.status === 401) {
         goToLogin();
         return;
@@ -125,20 +130,20 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
     run("join", async () => {
       const response = await joinGroupBuy(group.code, qty, refCode);
       apply(response);
-      toast.success("Vous faites partie du groupe. Partagez-le pour faire baisser le prix.");
+      toast.success(t("page.joined"));
     });
 
   const updateQty = (qty: number) =>
     run("update", async () => {
       apply(await changeGroupBuyQuantity(group.code, qty));
-      toast.success("Quantité mise à jour.");
+      toast.success(t("page.qtyUpdated"));
     });
 
   const leave = () =>
     run("leave", async () => {
       apply(await leaveGroupBuy(group.code));
       setConfirmLeave(false);
-      toast.info("Vous avez quitté le groupe.");
+      toast.info(t("page.left"));
     });
 
   const order = () =>
@@ -164,10 +169,10 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary" size="sm" pill>
-                <Users size={12} aria-hidden="true" /> Achat groupé
+                <Users size={12} aria-hidden="true" /> {t("label")}
               </Badge>
               <Badge variant={STATUS_BADGE[group.status]} size="sm" pill>
-                {STATUS_LABELS[group.status]}
+                {t(statusKey(group.status))}
               </Badge>
             </div>
             <h1 id="gb-product" className="mt-2 text-lg font-bold leading-snug text-foreground sm:text-2xl">
@@ -185,11 +190,11 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
               {group.city ? ` · ${group.city}` : ""}
             </p>
             {group.initiator_name && (
-              <p className="mt-1 text-sm text-foreground/70">Lancé par {group.initiator_name}</p>
+              <p className="mt-1 text-sm text-foreground/70">{t("page.launchedBy", { name: group.initiator_name })}</p>
             )}
             {productLink && (
               <Link href={productLink} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                Voir la fiche produit <ArrowRight size={14} aria-hidden="true" />
+                {t("page.seeProduct")} <ArrowRight size={14} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -198,15 +203,15 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
       </section>
 
       {/* ── Live card + actions ── */}
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Où en est le groupe">
+      <aside className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label={t("page.asideLabel")}>
         {sessionExpired && (
           <Notice tone="info" icon={<Info size={16} />}>
-            Votre session de paiement a expiré. Cliquez de nouveau sur « Commander ma part » pour reprendre.
+            {t("page.sessionExpired")}
           </Notice>
         )}
         {justLaunched && group.status === "open" && (
           <Notice tone="success" icon={<PartyPopper size={16} />}>
-            Votre groupe est lancé. Partagez-le maintenant : chaque personne qui rejoint fait baisser le prix.
+            {t("page.justLaunched")}
           </Notice>
         )}
 
@@ -214,20 +219,20 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-foreground/60">
               {group.status === "open"
-                ? "Prix du groupe maintenant"
+                ? t("page.priceNow")
                 : group.status === "confirming"
-                  ? "Prix provisoire du groupe"
-                  : "Prix du groupe"}
+                  ? t("page.priceProvisional")
+                  : t("page.price")}
             </p>
             {group.status === "open" && (
-              <GroupBuyCountdown target={group.closes_at} offset={offset} prefix="Ferme dans" className="text-sm" />
+              <GroupBuyCountdown target={group.closes_at} offset={offset} prefix={t("countdown.closesIn")} className="text-sm" />
             )}
             {group.status === "confirming" && (
               <GroupBuyCountdown
                 target={group.confirm_deadline_at ?? null}
                 offset={offset}
-                prefix="Prix confirmé dans"
-                expiredLabel="Confirmation en cours"
+                prefix={t("countdown.priceConfirmedIn")}
+                expiredLabel={t("countdown.confirmationInProgress")}
                 className="text-sm"
               />
             )}
@@ -235,9 +240,9 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
               <GroupBuyCountdown
                 target={group.order_deadline_at}
                 offset={offset}
-                prefix="Encore"
-                suffix="pour commander"
-                expiredLabel="Commandes closes"
+                prefix={t("countdown.still")}
+                suffix={t("countdown.toOrder")}
+                expiredLabel={t("countdown.ordersClosed")}
                 className="text-sm"
               />
             )}
@@ -245,14 +250,14 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
 
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-3xl font-extrabold text-primary" aria-live="polite">
-              {formatCentimes(group.current_unit_price)}
+              <Price amountXof={centimesToXof(group.current_unit_price)} mode="browse" />
             </span>
-            <span className="text-sm text-foreground/60">l’unité</span>
+            <span className="text-sm text-foreground/60">{t("perUnit")}</span>
             {discounted && (
               <>
-                <span className="text-sm text-foreground/50 line-through">{formatCentimes(group.base_unit_price)}</span>
+                <span className="text-sm text-foreground/50 line-through"><Price amountXof={centimesToXof(group.base_unit_price)} mode="browse" single /></span>
                 <Badge variant="success" size="sm" pill>
-                  -{Math.round(group.saving_percent)} %
+                  {t("saving", { percent: Math.round(group.saving_percent) })}
                 </Badge>
               </>
             )}
@@ -262,27 +267,29 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
 
           <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700">
             <TrendingDown size={16} aria-hidden="true" />
-            {nextStepLabel(group)}
+            {nextStepLabel(group, t, locale, (c) => money.text(centimesToXof(c)))}
           </p>
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <Stat label={plural(group.members_count, "membre", "membres")} value={group.members_count} />
-            <Stat label={plural(group.reserved_qty, "réservé", "réservés")} value={group.reserved_qty} />
+            <Stat label={t(`page.statMembers.${pluralCategory(group.members_count, locale)}`)} value={group.members_count} />
+            <Stat label={t(`page.statReserved.${pluralCategory(group.reserved_qty, locale)}`)} value={group.reserved_qty} />
             {group.status === "open" ? (
               <Stat
-                label={plural(group.remaining_qty, "unité encore possible", "unités encore possibles")}
+                label={t(`page.statRemaining.${pluralCategory(group.remaining_qty, locale)}`)}
                 value={group.remaining_qty}
               />
             ) : (
-              <Stat label={plural(group.ordered_count ?? 0, "a commandé", "ont commandé")} value={group.ordered_count ?? 0} />
+              <Stat
+                label={t(`page.statOrdered.${pluralCategory(group.ordered_count ?? 0, locale)}`)}
+                value={group.ordered_count ?? 0}
+              />
             )}
           </div>
 
           {group.status === "locked" && (group.ordered_count ?? 0) > 0 && group.members_count > 0 && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
               <CheckCircle2 size={16} aria-hidden="true" />
-              {group.ordered_count} {plural(group.ordered_count ?? 0, "membre", "membres")} sur {group.members_count}{" "}
-              {plural(group.ordered_count ?? 0, "a", "ont")} déjà commandé
+              {t("page.orderedOf", { ordered: group.ordered_count ?? 0, total: group.members_count })}
             </p>
           )}
 
@@ -309,9 +316,9 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
 
         {group.status === "open" && (
           <div className="rounded-2xl border border-border-light bg-white p-4 shadow-sm sm:p-5">
-            <p className="text-sm font-bold text-foreground">Invitez vos proches</p>
+            <p className="text-sm font-bold text-foreground">{t("page.inviteTitle")}</p>
             <p className="mb-3 mt-0.5 text-xs text-foreground/70">
-              Plus le groupe grandit, plus le prix baisse pour tout le monde, vous compris.
+              {t("page.inviteText")}
             </p>
             <ShareGroupBuy group={group} shareRef={group.share_ref ?? null} />
           </div>
@@ -325,32 +332,29 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
             <Truck size={18} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
             <div>
               <p className="font-semibold text-foreground">
-                {group.delivery_mode === "grouped" ? "Un seul colis pour le groupe" : "Chacun reçoit sa part"}
+                {group.delivery_mode === "grouped" ? t("page.deliveryGrouped") : t("page.deliverySplit")}
               </p>
               <p className="text-xs text-foreground/70">
-                {group.delivery_mode === "grouped"
-                  ? "L’initiateur commande et reçoit tout, puis remet sa part à chacun. Chaque membre le règle directement."
-                  : "Chaque membre commande sa part et se fait livrer à son adresse, au prix du groupe."}
+                {group.delivery_mode === "grouped" ? t("page.deliveryGroupedText") : t("page.deliverySplitText")}
               </p>
             </div>
           </div>
           <div className="flex items-start gap-2.5 rounded-xl border border-border-light bg-white p-3 text-sm shadow-sm">
             <BadgeCheck size={18} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-foreground">Rien à payer pour rejoindre</p>
+              <p className="font-semibold text-foreground">{t("page.freeJoinTitle")}</p>
               <p className="text-xs text-foreground/70">
-                Vous payez votre part seulement après la clôture, au prix atteint, à la livraison ou par mobile money. Les
-                grosses réservations paient en ligne en premier.
+                {t("page.freeJoinText")}
               </p>
             </div>
           </div>
         </div>
         <section className="rounded-2xl border border-border-light bg-white p-4 shadow-sm sm:p-6" aria-labelledby="gb-members">
           <h2 id="gb-members" className="text-base font-bold text-foreground">
-            Membres du groupe ({group.members_count})
+            {t("page.membersTitle", { count: group.members_count })}
           </h2>
           {group.members.length === 0 ? (
-            <p className="mt-2 text-sm text-foreground/70">Personne pour l’instant. Soyez le premier.</p>
+            <p className="mt-2 text-sm text-foreground/70">{t("page.noMembers")}</p>
           ) : (
             <ul className="mt-3 divide-y divide-border-light">
               {group.members.map((member, index) => (
@@ -367,13 +371,13 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">{member.name}</p>
                     <p className="text-xs text-foreground/60">
-                      {member.qty} unité{member.qty > 1 ? "s" : ""}
+                      {t("units", { count: member.qty })}
                     </p>
                   </div>
-                  {member.is_initiator && <Badge variant="secondary" size="xs" pill>Initiateur</Badge>}
+                  {member.is_initiator && <Badge variant="secondary" size="xs" pill>{t("initiator")}</Badge>}
                   {member.has_ordered && (
                     <Badge variant="success" size="xs" pill>
-                      <CheckCircle2 size={10} aria-hidden="true" /> A commandé
+                      <CheckCircle2 size={10} aria-hidden="true" /> {t("page.hasOrdered")}
                     </Badge>
                   )}
                 </li>
@@ -382,39 +386,38 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
           )}
           {group.members_hidden > 0 && (
             <p className="mt-2 text-xs text-foreground/60">
-              et {group.members_hidden} autre{group.members_hidden > 1 ? "s" : ""} membre{group.members_hidden > 1 ? "s" : ""}
+              {t("page.othersHidden", { count: group.members_hidden })}
             </p>
           )}
         </section>
 
         <section className="rounded-2xl border border-border-light bg-white p-4 shadow-sm sm:p-6" aria-labelledby="gb-how">
-          <h2 id="gb-how" className="text-base font-bold text-foreground">Comment ça marche</h2>
+          <h2 id="gb-how" className="text-base font-bold text-foreground">{t("page.howTitle")}</h2>
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
-            <HowStep icon={<Users size={18} />} title="Rejoignez gratuitement">
-              Réservez votre quantité. Rien à payer, vous pouvez la changer ou partir tant que le groupe est ouvert.
+            <HowStep icon={<Users size={18} />} title={t("page.how.joinTitle")}>
+              {t("page.how.joinText")}
             </HowStep>
-            <HowStep icon={<TrendingDown size={18} />} title="Le prix baisse">
-              À chaque palier atteint, le prix baisse pour tous les membres. Partagez pour y arriver plus vite.
+            <HowStep icon={<TrendingDown size={18} />} title={t("page.how.dropTitle")}>
+              {t("page.how.dropText")}
             </HowStep>
-            <HowStep icon={<ShoppingBag size={18} />} title="Commandez votre part">
-              À la clôture, le prix atteint est bloqué. Vous commandez votre part à ce prix, jamais plus cher que le prix normal.
+            <HowStep icon={<ShoppingBag size={18} />} title={t("page.how.orderTitle")}>
+              {t("page.how.orderText")}
             </HowStep>
           </ol>
         </section>
       </div>
 
-      <Modal open={confirmLeave} onClose={() => setConfirmLeave(false)} title="Quitter le groupe ?" size="sm">
+      <Modal open={confirmLeave} onClose={() => setConfirmLeave(false)} title={t("page.leaveTitle")} size="sm">
         <p className="text-sm text-foreground/80">
-          Votre place est libérée et le groupe perd vos {mine?.qty ?? 0} unité{(mine?.qty ?? 0) > 1 ? "s" : ""}. Vous pourrez le
-          rejoindre de nouveau tant qu’il reste ouvert.
+          {t("page.leaveText", { count: mine?.qty ?? 0 })}
         </p>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setConfirmLeave(false)} disabled={busy === "leave"}>
-            Rester dans le groupe
+            {t("page.stay")}
           </Button>
           <Button variant="danger" onClick={leave} disabled={busy === "leave"}>
             {busy === "leave" && <Loader2 size={16} className="animate-spin" />}
-            Quitter
+            {t("page.leave")}
           </Button>
         </div>
       </Modal>
@@ -439,6 +442,8 @@ interface ActionPanelProps {
 }
 
 function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdateQty, onAskLeave, onOrder, onRelaunch }: ActionPanelProps) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const mine = group.my_membership;
 
   // ── Open: join, or manage the place ──
@@ -451,9 +456,9 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
         <div className="space-y-2">
           <Button variant="primary" size="lg" fullWidth pill onClick={onLogin}>
             <LogIn size={18} aria-hidden="true" />
-            Se connecter pour rejoindre
+            {t("page.loginToJoin")}
           </Button>
-          <p className="text-center text-xs text-foreground/60">Gratuit, sans paiement maintenant.</p>
+          <p className="text-center text-xs text-foreground/60">{t("page.freeNow")}</p>
         </div>
       );
     }
@@ -466,10 +471,10 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
     return (
       <Notice tone="muted" icon={<Info size={16} />}>
         {mine?.status === "removed"
-          ? "Vous avez été retiré de ce groupe."
+          ? t("page.removed")
           : group.remaining_qty === 0
-            ? "Le groupe est complet. Lancez-en un autre depuis la fiche produit."
-            : "Ce groupe n’accepte pas votre adhésion."}
+            ? t("page.full")
+            : t("page.notAccepted")}
       </Notice>
     );
   }
@@ -485,8 +490,8 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
       return (
         <Notice tone="warning" icon={<Clock size={16} />}>
           {group.delivery_mode === "grouped" && !mine.is_initiator
-            ? "L’initiateur paie pour tout le groupe en ligne. Votre part reste à lui régler directement."
-            : "Le délai pour payer votre part est passé. Le groupe termine la confirmation du prix."}
+            ? t("page.initiatorPays")
+            : t("page.payWindowPassed")}
         </Notice>
       );
     }
@@ -494,12 +499,10 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
       return (
         <div className="space-y-2">
           <Notice tone="info" icon={<Clock size={16} />}>
-            Les grosses réservations confirment le prix jusqu’à <GroupBuyDeadline at={deadline} offset={offset} /> ; vous pourrez
-            commander juste après.
+            {t.rich("confirmingWait", { deadline: () => <GroupBuyDeadline at={deadline} offset={offset} /> })}
           </Notice>
           <p className="text-xs text-foreground/60">
-            Prix provisoire : {formatCentimes(group.current_unit_price)} l’unité. Il peut encore changer si une grosse réservation
-            n’est pas payée. Vous recevrez un message dès que vous pourrez commander.
+            {t("page.provisionalNote", { price: money.text(centimesToXof(group.current_unit_price)) })}
           </p>
         </div>
       );
@@ -507,12 +510,7 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
     return (
       <ClosedCta
         group={group}
-        text={
-          <>
-            Le groupe est fermé aux nouveaux membres. Les grosses réservations confirment le prix jusqu’à{" "}
-            <GroupBuyDeadline at={deadline} offset={offset} />.
-          </>
-        }
+        text={t.rich("page.closedConfirming", { deadline: () => <GroupBuyDeadline at={deadline} offset={offset} /> })}
       />
     );
   }
@@ -525,22 +523,23 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
       return (
         <div className="space-y-3">
           <Notice tone="success" icon={<CheckCircle2 size={16} />}>
-            Prix bloqué à {formatCentimes(group.current_unit_price)} l’unité.{" "}
+            {t("page.lockedAt", { price: money.text(centimesToXof(group.current_unit_price)) })}{" "}
             {grouped
-              ? `Commandez pour tout le groupe : ${mine.order_qty} unités, un seul colis.`
-              : `Commandez votre part : ${mine.qty} unité${mine.qty > 1 ? "s" : ""}.`}
+              ? t("page.orderForGroupQty", { qty: mine.order_qty ?? 0 })
+              : t("page.orderYourShare", { qty: mine.qty })}
           </Notice>
           <Button variant="primary" size="lg" fullWidth pill onClick={onOrder} disabled={busy !== null}>
             {busy === "order" ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} aria-hidden="true" />}
-            {grouped ? "Commander pour le groupe" : "Commander ma part"}
-            {!grouped && ` · ${formatCentimes(mine.my_share_amount)}`}
+            {grouped
+              ? t("actions.orderForGroup")
+              : t("actions.orderMyShareWithAmount", { amount: money.text(centimesToXof(mine.my_share_amount), "pay") })}
           </Button>
           <p className="text-center text-xs text-foreground/60">
-            Paiement à la livraison ou par mobile money, comme une commande normale. Livraison en plus.
+            {t("page.paymentNote")}
           </p>
           <p className="flex items-start gap-1.5 text-xs text-amber-800">
             <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
-            <span>Le prix a été obtenu avec votre place : sans commande avant la fin du délai, cela compte comme un abandon.</span>
+            <span>{t("page.abandonWarning")}</span>
           </p>
         </div>
       );
@@ -548,15 +547,14 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
     if (mine?.status === "reserved" && group.delivery_mode === "grouped") {
       return (
         <Notice tone="info" icon={<Truck size={16} />}>
-          L’initiateur commande pour tout le groupe et vous remet votre part. Vous lui réglez directement{" "}
-          {formatCentimes(mine.my_share_amount)}.
+          {t("page.initiatorOrders", { amount: money.text(centimesToXof(mine.my_share_amount), "pay") })}
         </Notice>
       );
     }
     return (
       <div className="space-y-3">
         {mine?.status === "expired" && mine.must_confirm && <UnconfirmedNotice />}
-        <ClosedCta group={group} text="Le groupe est fermé aux nouveaux membres." />
+        <ClosedCta group={group} text={t("page.closedToNew")} />
       </div>
     );
   }
@@ -567,13 +565,13 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
   const text =
     group.status === "failed"
       ? mine?.status === "ordered"
-        ? "Le palier n’a pas été atteint avec les autres membres. Votre commande reste valable au prix que vous avez payé."
+        ? t("page.failedOrdered")
         : (group.ordered_count ?? 0) > 0
-          ? "Le groupe n’a pas atteint le palier à temps. Vous n’avez rien payé."
-          : "Le groupe n’a pas atteint le premier palier à temps. Personne n’a rien payé."
+          ? t("page.failedSomeOrdered")
+          : t("page.failedNone")
       : group.status === "cancelled"
-        ? "Ce groupe a été annulé. Aucune commande déjà passée n’est touchée."
-        : "Ce groupe est terminé.";
+        ? t("page.cancelled")
+        : t("page.finished");
 
   return (
     <div className="space-y-3">
@@ -583,14 +581,14 @@ function ActionPanel({ group, isSignedIn, busy, offset, onLogin, onJoin, onUpdat
           only a finished one means the member let the window pass. */}
       {mine?.status === "expired" && group.status === "finished" && !unconfirmed && (
         <Notice tone="warning" icon={<AlertTriangle size={16} />}>
-          Vous n’avez pas commandé votre part à temps.
+          {t("page.notOrderedInTime")}
         </Notice>
       )}
       <Notice tone="muted" icon={<Info size={16} />}>{text}</Notice>
       {canRelaunch && group.status !== "cancelled" ? (
         <Button variant="primary" size="lg" fullWidth pill onClick={onRelaunch} disabled={busy !== null}>
           {busy === "relaunch" ? <Loader2 size={18} className="animate-spin" /> : <RefreshCw size={18} aria-hidden="true" />}
-          Relancer le groupe
+          {t("page.relaunch")}
         </Button>
       ) : (
         <ClosedCta group={group} />
@@ -617,32 +615,33 @@ function paysFirstWith(group: GroupBuyDetail, qty: number, current = 0): boolean
 }
 
 function TrustHint({ group, max }: { group: GroupBuyDetail; max: number }) {
+  const t = useTranslations("groupBuy");
   const standing = group.my_standing;
   if (!standing || standing.max_amount === null) return null;
   return (
     <p className="flex items-start gap-1.5 text-xs text-foreground/70">
       <Gauge size={14} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
       <span>
-        Votre niveau {standing.level_label} : jusqu’à {max} {plural(max, "unité", "unités")} ici. Chaque commande livrée augmente
-        ce plafond.
+        {t("trustHint", { level: standing.level_label, max })}
       </span>
     </p>
   );
 }
 
 function PaysFirstHint({ group }: { group: GroupBuyDetail }) {
+  const t = useTranslations("groupBuy");
   const hours = group.confirm_rules?.window_hours;
   return (
     <Notice tone="warning" icon={<Wallet size={16} />}>
-      {group.my_standing?.prepay_required
-        ? "Votre compte paie d’avance : à la clôture, vous paierez votre part en ligne en premier."
-        : "Avec cette quantité, vous paierez votre part en ligne en premier à la clôture."}
-      {hours ? ` Vous aurez ${hours} h pour payer, sinon la place est libérée.` : ""}
+      {group.my_standing?.prepay_required ? t("paysFirst.prepay") : t("paysFirst.bulk")}
+      {hours ? ` ${t("paysFirst.window", { hours })}` : ""}
     </Notice>
   );
 }
 
 function JoinPanel({ group, busy, onJoin }: { group: GroupBuyDetail; busy: Busy; onJoin: (qty: number) => void }) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const max = Math.max(1, maxQtyFor(group));
   const [qty, setQty] = useState(1);
   const safeQty = Math.min(qty, max);
@@ -652,16 +651,19 @@ function JoinPanel({ group, busy, onJoin }: { group: GroupBuyDetail; busy: Busy;
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-foreground">Votre quantité</span>
+        <span className="text-sm font-semibold text-foreground">{t("yourQty")}</span>
         <QuantitySelector value={safeQty} onChange={setQty} min={1} max={max} size="md" />
       </div>
       <TrustHint group={group} max={max} />
       <p className="rounded-lg bg-primary-50 px-3 py-2 text-sm text-primary-900">
-        Votre part estimée : <span className="font-bold">{formatCentimes(unitAfter * safeQty)}</span>
+        {t.rich("page.estimatedShare", {
+          amount: money.text(centimesToXof(unitAfter * safeQty)),
+          b: (chunks) => <span className="font-bold">{chunks}</span>,
+        })}
         <span className="block text-xs text-primary-700">
           {unitAfter < group.current_unit_price
-            ? `Avec vous, le prix passe à ${formatCentimes(unitAfter)} pour tout le groupe.`
-            : "Le prix baisse encore si le groupe grandit."}
+            ? t("page.priceWithYou", { price: money.text(centimesToXof(unitAfter)) })
+            : t("page.priceDropsMore")}
         </span>
       </p>
       {paysFirstWith(group, safeQty) && <PaysFirstHint group={group} />}
@@ -675,10 +677,10 @@ function JoinPanel({ group, busy, onJoin }: { group: GroupBuyDetail; busy: Busy;
         className="shadow-lg shadow-primary/20"
       >
         {busy === "join" ? <Loader2 size={18} className="animate-spin" /> : <Users size={18} aria-hidden="true" />}
-        Rejoindre le groupe
+        {t("page.joinButton")}
       </Button>
       <p className="text-center text-xs text-foreground/60">
-        Rien à payer maintenant. Si le prix est obtenu et que vous ne commandez pas, cela compte comme un abandon.
+        {t("page.joinFootnote")}
       </p>
     </div>
   );
@@ -695,6 +697,8 @@ function MemberOpenPanel({
   onUpdateQty: (qty: number) => void;
   onAskLeave: () => void;
 }) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const mine = group.my_membership!;
   const max = Math.max(mine.qty, maxQtyFor(group, mine.qty));
   const [qty, setQty] = useState(mine.qty);
@@ -703,17 +707,17 @@ function MemberOpenPanel({
   return (
     <div className="space-y-3">
       <Notice tone="success" icon={<CheckCircle2 size={16} />}>
-        {mine.is_initiator ? "Vous avez lancé ce groupe." : "Vous faites partie du groupe."} {mine.qty} unité
-        {mine.qty > 1 ? "s" : ""} réservée{mine.qty > 1 ? "s" : ""}, part estimée {formatCentimes(mine.my_share_amount)}.
+        {mine.is_initiator ? t("page.memberLaunched") : t("page.memberJoined")}{" "}
+        {t("page.memberReserved", { qty: mine.qty, amount: money.text(centimesToXof(mine.my_share_amount)) })}
       </Notice>
       {mine.can_change_qty && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-foreground">Changer ma quantité</span>
+          <span className="text-sm font-semibold text-foreground">{t("page.changeQty")}</span>
           <div className="flex items-center gap-2">
             <QuantitySelector value={qty} onChange={setQty} min={1} max={max} size="sm" />
             <Button variant="secondary" size="sm" onClick={() => onUpdateQty(qty)} disabled={!changed || busy !== null}>
               {busy === "update" && <Loader2 size={14} className="animate-spin" />}
-              Valider
+              {t("page.validate")}
             </Button>
           </div>
         </div>
@@ -721,17 +725,16 @@ function MemberOpenPanel({
       {mine.can_change_qty && <TrustHint group={group} max={max} />}
       {paysFirstWith(group, qty, mine.qty) && <PaysFirstHint group={group} />}
       <p className="text-xs text-foreground/60">
-        À la clôture, le prix atteint est bloqué et vous recevez un message pour commander votre part. Sans commande, cela
-        compte comme un abandon.
+        {t("page.closeNote")}
       </p>
       {mine.can_leave && (
         <div className="rounded-xl border border-border bg-muted/40 p-3">
           <p className="text-xs text-foreground/70">
-            Vous ne pouvez plus venir ? Quittez le groupe plutôt que de laisser votre place sans commande.
+            {t("page.cantCome")}
           </p>
           <Button variant="outline" size="sm" fullWidth onClick={onAskLeave} disabled={busy !== null} className="mt-2">
             <LogOut size={14} aria-hidden="true" />
-            Quitter le groupe
+            {t("page.leaveGroup")}
           </Button>
         </div>
       )}
@@ -741,24 +744,24 @@ function MemberOpenPanel({
 
 /** A member who pays first: one button, the deadline, and what missing it costs. */
 function PayFirstPanel({ group, busy, offset, onOrder }: { group: GroupBuyDetail; busy: Busy; offset: number; onOrder: () => void }) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const mine = group.my_membership!;
   const deadline = mine.order_deadline_at ?? group.confirm_deadline_at ?? null;
 
   return (
     <div className="space-y-3">
       <Notice tone="info" icon={<Wallet size={16} />}>
-        {mine.confirm_reason === "prepay"
-          ? "Votre compte paie d’avance : payez votre part en ligne pour garder votre place."
-          : "Votre réservation pèse sur le prix de tout le groupe : payez votre part en ligne pour le confirmer."}{" "}
-        Prix : {formatCentimes(group.current_unit_price)} l’unité.
+        {mine.confirm_reason === "prepay" ? t("page.payFirstPrepay") : t("page.payFirstBulk")}{" "}
+        {t("page.payFirstPrice", { price: money.text(centimesToXof(group.current_unit_price)) })}
       </Notice>
       <div className="flex justify-center">
         <GroupBuyCountdown
           target={deadline}
           offset={offset}
-          prefix="Encore"
-          suffix="pour payer"
-          expiredLabel="Délai de paiement passé"
+          prefix={t("countdown.still")}
+          suffix={t("countdown.toPay")}
+          expiredLabel={t("countdown.payDeadlinePassed")}
           className="text-sm"
         />
       </div>
@@ -772,14 +775,13 @@ function PayFirstPanel({ group, busy, offset, onOrder }: { group: GroupBuyDetail
         className="shadow-lg shadow-primary/20"
       >
         {busy === "order" ? <Loader2 size={18} className="animate-spin" /> : <Wallet size={18} aria-hidden="true" />}
-        Payer ma part en ligne · {formatCentimes(mine.my_share_amount)}
+        {t("actions.payShare", { amount: money.text(centimesToXof(mine.my_share_amount), "pay") })}
       </Button>
       <Notice tone="warning" icon={<AlertTriangle size={16} />}>
-        Sans paiement avant <GroupBuyDeadline at={deadline} offset={offset} />, votre place est libérée et cela compte comme un
-        abandon.
+        {t.rich("page.payFirstWarning", { deadline: () => <GroupBuyDeadline at={deadline} offset={offset} /> })}
       </Notice>
       <p className="text-center text-xs text-foreground/60">
-        Mobile money uniquement (Orange Money, Moov Money, Wave). Livraison en plus. Les autres membres commandent après vous.
+        {t("page.mobileMoneyOnly")}
       </p>
     </div>
   );
@@ -787,6 +789,7 @@ function PayFirstPanel({ group, busy, offset, onOrder }: { group: GroupBuyDetail
 
 /** Ordered while the price is being confirmed: paid, or payment still to finish. */
 function ConfirmOrderedNotice({ group, offset }: { group: GroupBuyDetail; offset: number }) {
+  const t = useTranslations("groupBuy");
   const mine = group.my_membership!;
   const order = mine.order;
   const deadline = mine.order_deadline_at ?? group.confirm_deadline_at ?? null;
@@ -796,8 +799,10 @@ function ConfirmOrderedNotice({ group, offset }: { group: GroupBuyDetail; offset
     return (
       <div className="space-y-2">
         <Notice tone="success" icon={<CheckCircle2 size={16} />}>
-          {paid ? "Paiement reçu : votre part est confirmée." : "Votre commande est passée."} Les autres membres pourront
-          commander après <GroupBuyDeadline at={group.confirm_deadline_at} offset={offset} />.
+          {paid ? t("page.paymentReceived") : t("page.orderPlaced")}{" "}
+          {t.rich("page.othersAfter", {
+            deadline: () => <GroupBuyDeadline at={group.confirm_deadline_at} offset={offset} />,
+          })}
         </Notice>
         {order && <TrackOrderLink orderId={order.id} />}
       </div>
@@ -807,15 +812,14 @@ function ConfirmOrderedNotice({ group, offset }: { group: GroupBuyDetail; offset
   return (
     <div className="space-y-2">
       <Notice tone="warning" icon={<AlertTriangle size={16} />}>
-        Commande créée, paiement pas encore reçu. Terminez le paiement avant <GroupBuyDeadline at={deadline} offset={offset} />,
-        sinon votre place est libérée et cela compte comme un abandon.
+        {t.rich("page.paymentPending", { deadline: () => <GroupBuyDeadline at={deadline} offset={offset} /> })}
       </Notice>
       {order && (
         <Link
           href={`/track-order?order=${encodeURIComponent(order.id)}`}
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
         >
-          <Wallet size={16} aria-hidden="true" /> Terminer le paiement
+          <Wallet size={16} aria-hidden="true" /> {t("page.finishPayment")}
         </Link>
       )}
     </div>
@@ -823,33 +827,35 @@ function ConfirmOrderedNotice({ group, offset }: { group: GroupBuyDetail; offset
 }
 
 function UnconfirmedNotice() {
+  const t = useTranslations("groupBuy");
   return (
     <Notice tone="warning" icon={<AlertTriangle size={16} />}>
-      Votre place a été libérée : votre part n’a pas été payée avant la fin de la confirmation du prix.
+      {t("page.unconfirmed")}
     </Notice>
   );
 }
 
 /** Why a signed-in visitor may not join, said plainly, with the way out. */
 function BlockNotice({ group }: { group: GroupBuyDetail }) {
+  const t = useTranslations("groupBuy");
+  const locale = useLocale();
   const standing = group.my_standing!;
   if (standing.block === "banned") {
     return (
       <Notice tone="danger" icon={<Ban size={16} />}>
-        Votre compte ne peut plus participer aux achats groupés. Contactez le service client pour en parler.
+        {t("blocks.banned")}
       </Notice>
     );
   }
   if (standing.block === "suspended") {
-    const until = formatDay(standing.suspended_until, "Africa/Ouagadougou");
+    const until = formatDay(standing.suspended_until, { locale, timeZone: "Africa/Ouagadougou" });
     return (
       <div className="space-y-2">
         <Notice tone="warning" icon={<ShieldAlert size={16} />}>
-          Après des places laissées sans commande, vous ne pouvez plus rejoindre ni lancer de groupe
-          {until ? ` jusqu’au ${until}` : " pour le moment"}.
+          {until ? t("blocks.suspendedUntil", { date: until }) : t("blocks.suspendedNow")}
         </Notice>
         <Link href="/account/achats-groupes" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-          Voir ma fiabilité <ArrowRight size={14} aria-hidden="true" />
+          {t("blocks.seeStanding")} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
     );
@@ -857,33 +863,36 @@ function BlockNotice({ group }: { group: GroupBuyDetail }) {
   return (
     <div className="space-y-2">
       <Notice tone="warning" icon={<Gauge size={16} />}>
-        Votre plafond de réservation (niveau {standing.level_label}) est atteint. Commandez ou libérez une place dans un autre
-        groupe pour rejoindre celui-ci.
+        {t("blocks.ceilingJoin", { level: standing.level_label })}
       </Notice>
       <Link href="/account/achats-groupes" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-        Mes achats groupés <ArrowRight size={14} aria-hidden="true" />
+        {t("blocks.myGroupBuys")} <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </div>
   );
 }
 
 function TrackOrderLink({ orderId }: { orderId: string }) {
+  const t = useTranslations("groupBuy");
   return (
     <Link
       href={`/track-order?order=${encodeURIComponent(orderId)}`}
       className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-white py-2.5 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary"
     >
-      <Truck size={16} aria-hidden="true" /> Suivre ma commande
+      <Truck size={16} aria-hidden="true" /> {t("page.trackMyOrder")}
     </Link>
   );
 }
 
 function OrderedNotice({ group }: { group: GroupBuyDetail }) {
+  const t = useTranslations("groupBuy");
   const order = group.my_membership?.order;
   return (
     <div className="space-y-2">
       <Notice tone="success" icon={<CheckCircle2 size={16} />}>
-        Votre commande est passée au prix du groupe{order?.number ? ` (n° ${order.number})` : ""}.
+        {order?.number
+          ? t("page.orderedAtGroupPriceNumber", { number: order.number })
+          : t("page.orderedAtGroupPrice")}
       </Notice>
       {order && <TrackOrderLink orderId={order.id} />}
     </div>
@@ -891,6 +900,7 @@ function OrderedNotice({ group }: { group: GroupBuyDetail }) {
 }
 
 function ClosedCta({ group, text }: { group: GroupBuyDetail; text?: React.ReactNode }) {
+  const t = useTranslations("groupBuy");
   const productLink = productHref(group);
   return (
     <div className="space-y-2">
@@ -900,14 +910,14 @@ function ClosedCta({ group, text }: { group: GroupBuyDetail; text?: React.ReactN
           href="/achats-groupes"
           className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
         >
-          Groupes ouverts <ArrowRight size={14} aria-hidden="true" />
+          {t("actions.openGroups")} <ArrowRight size={14} aria-hidden="true" />
         </Link>
         {productLink && (
           <Link
             href={productLink}
             className="inline-flex items-center justify-center rounded-full border-2 border-border bg-white py-2.5 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary"
           >
-            Lancer un groupe
+            {t("actions.launch")}
           </Link>
         )}
       </div>

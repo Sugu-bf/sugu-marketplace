@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export interface StepperStep {
   id: string;
@@ -27,8 +28,9 @@ interface StepperProps {
  * />
  */
 function Stepper({ steps, currentStepId, completedStepIds, className }: StepperProps) {
+  const t = useTranslations("common.stepper");
   return (
-    <nav aria-label="Étapes du processus" className={cn("w-full", className)}>
+    <nav aria-label={t("label")} className={cn("w-full", className)}>
       <ol className="flex items-center justify-between">
         {steps.map((step, index) => {
           const isCompleted = completedStepIds.includes(step.id);

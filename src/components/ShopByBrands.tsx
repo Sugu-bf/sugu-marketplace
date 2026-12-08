@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Container, SectionHeader, ScrollArrows, ViewAllButton } from "@/components/ui";
 import type { Brand } from "@/features/home";
@@ -11,6 +12,7 @@ interface ShopByBrandsProps {
 }
 
 export default function ShopByBrands({ brands }: ShopByBrandsProps) {
+  const t = useTranslations("home.brands");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -21,10 +23,10 @@ export default function ShopByBrands({ brands }: ShopByBrandsProps) {
     >
       {/* Header */}
       <SectionHeader
-        title="Vos Marques Préférées"
+        title={t("title")}
         action={
           <div className="flex items-center gap-3">
-            <ViewAllButton label="Voir toutes les offres" href="/search" />
+            <ViewAllButton label={t("viewAllOffers")} href="/search" />
             <div className="hidden sm:block">
               <ScrollArrows scrollRef={scrollRef} size="sm" />
             </div>

@@ -21,7 +21,8 @@ import type {
   FaqItem,
 } from "../api/account.types";
 import { isApiError } from "@/lib/api";
-import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 
 // ─── Static FAQ data (no backend endpoint needed) ────────────
 
@@ -36,9 +37,9 @@ const FAQ_ITEMS: FaqItem[] = [
 
 // ─── Helpers ─────────────────────────────────────────────────
 
-function handleAuthError(error: unknown): never {
+async function handleAuthError(error: unknown): Promise<never> {
   if (isApiError(error) && (error.status === 401 || error.code === "UNAUTHORIZED")) {
-    redirect("/login?redirect=/account");
+    redirect({ href: "/login?redirect=/account", locale: await getLocale() });
   }
   throw error;
 }
@@ -50,11 +51,12 @@ export async function queryAccountPageData(): Promise<AccountPageData> {
     return await fetchAccountPageData();
   } catch (error) {
     console.error("[Account SSR] Failed to fetch account data:", (error as Error)?.message);
-    handleAuthError(error);
+    await handleAuthError(error);
+    const t = await getTranslations("account");
     return {
       profile: {
         id: "",
-        name: "Utilisateur",
+        name: t("fallbackUserName"),
         email: null,
         emailVerified: false,
         phoneE164: null,
@@ -68,7 +70,6 @@ export async function queryAccountPageData(): Promise<AccountPageData> {
         twoFactorEnabled: false,
         hasPassword: false,
         passwordUpdatedAt: null,
-        passwordLastChanged: "Non renseigné",
       },
       preferences: {
         newsletterSubscribed: false,
@@ -86,7 +87,7 @@ export async function queryAddresses(): Promise<Address[]> {
     return await fetchAddresses();
   } catch (error) {
     console.error("[Account SSR] Failed to fetch addresses:", (error as Error)?.message);
-    handleAuthError(error);
+    await handleAuthError(error);
     return [];
   }
 }
@@ -100,7 +101,7 @@ export async function queryOrders(params?: {
   } catch (error) {
     console.error("[Account SSR] Failed to fetch orders:", (error as Error)?.message);
     // Auth error → redirect to login
-    handleAuthError(error);
+    await handleAuthError(error);
     // Any other error (500, schema mismatch, network) → rethrow so Next.js
     // error boundary activates instead of showing a misleading empty state.
     throw error;
@@ -113,7 +114,7 @@ export async function queryNotifications(cursor?: string): Promise<NotificationD
   } catch (error) {
     console.error("[Account SSR] Failed to fetch notifications:", (error as Error)?.message);
     if (isApiError(error) && (error.status === 401 || error.code === "UNAUTHORIZED")) {
-      redirect("/login?redirect=/account/notifications");
+      redirect({ href: "/login?redirect=/account/notifications", locale: await getLocale() });
     }
     return {
       groups: [],
@@ -129,7 +130,7 @@ export async function queryReferralData(): Promise<ReferralData> {
     return await fetchReferralData();
   } catch (error) {
     console.error("[Account SSR] Failed to fetch referral data:", (error as Error)?.message);
-    handleAuthError(error);
+    await handleAuthError(error);
     return {
       referralCode: null,
       referralLink: null,

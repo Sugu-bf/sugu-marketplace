@@ -1,1 +1,288 @@
-{}
+{
+  "meta": {
+    "title": "Track my order",
+    "description": "Follow the status of your order in real time on Feredia. Fast delivery and detailed tracking."
+  },
+  "trackPage": {
+    "breadcrumb": "Order tracking",
+    "signIn": "Sign in",
+    "backHome": "Back to home",
+    "myOrders": "My orders",
+    "trustSecurePayment": "Secure payment",
+    "trustRealtime": "Real-time tracking",
+    "trustFreshness": "Freshness guaranteed",
+    "errors": {
+      "missingTitle": "Order not found",
+      "missingMessage": "No order number was provided. Check the link or look at your orders.",
+      "invalidTitle": "Invalid link",
+      "invalidMessage": "The tracking link seems invalid. Make sure you copied the full URL.",
+      "notFoundTitle": "Order not found",
+      "notFoundMessage": "This order does not exist or the link has expired.",
+      "deniedTitle": "Access denied",
+      "deniedMessage": "You need to sign in to view this order.",
+      "rateLimitedTitle": "Too many requests",
+      "rateLimitedMessage": "Please wait a moment before trying again.",
+      "loadTitle": "Loading error",
+      "loadMessage": "Unable to load the tracking information. Please try again."
+    }
+  },
+  "live": {
+    "title": "Order tracking",
+    "order": "Order <ref>#{number}</ref>",
+    "polling": "Live tracking",
+    "pollError": "Unable to update the tracking. Please refresh the page."
+  },
+  "statusMessage": {
+    "cancelled": "Your order has been cancelled",
+    "returned": "Your order has been returned",
+    "failed": "Your order did not go through",
+    "deliveryFailed": "The delivery could not be completed — your parcel was not handed over",
+    "parcelReturning": "Your parcel is being returned to the seller",
+    "parcelReturned": "Your parcel has been returned to the seller",
+    "paymentFailed": "The payment did not go through",
+    "paymentPending": "Payment pending",
+    "codAwaitingVendor": "Waiting for the seller's confirmation",
+    "codCourierPending": "The agency will assign a courier",
+    "codAwaitingAgency": "Waiting for the delivery agency",
+    "codAwaitingDeliveryPayment": "Pay for the delivery to dispatch the courier",
+    "codAwaitingPickup": "The courier is collecting your products",
+    "codAwaitingInspection": "Check the products on receipt",
+    "codAwaitingProductPayment": "Pay for the products to receive your code",
+    "codAwaitingCode": "Give the code to the courier",
+    "codCompleted": "Delivery complete — enjoy your order!",
+    "shipping": "Your courier is on the way",
+    "delivered": "Your order has been delivered",
+    "preparing": "Your order is being prepared",
+    "confirmed": "Your order is confirmed"
+  },
+  "map": {
+    "ariaLabel": "Delivery tracking map"
+  },
+  "timeline": {
+    "title": "History",
+    "ariaLabel": "Order history"
+  },
+  "mapper": {
+    "pending": "Pending",
+    "toConfirm": "To be confirmed",
+    "date": "{day} {month} {time}",
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "steps": {
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "shipping": "Out for delivery",
+      "delivered": "Delivered"
+    },
+    "events": {
+      "placed": "Pending",
+      "vendorConfirmed": "Confirmed",
+      "preparing": "Preparing",
+      "deliveryFeePaid": "Delivery payment (COD Mixte)",
+      "inTransit": "Shipped",
+      "awaitingInspection": "Product check",
+      "productFeePaid": "Product payment",
+      "delivered": "Delivered",
+      "deliveryFailed": "Delivery failed",
+      "canceled": "Cancelled",
+      "returned": "Returned"
+    }
+  },
+  "delivery": {
+    "title": "Delivery details",
+    "shipmentOf": "Delivery {index} of {total}",
+    "method": "Method",
+    "estimated": "Estimated delivery",
+    "address": "Address",
+    "agency": "Agency",
+    "driver": "Courier",
+    "call": "Call"
+  },
+  "estimated": {
+    "title": "Estimated delivery",
+    "progress": "Progress",
+    "progressAria": "Delivery progress"
+  },
+  "deliveryCode": {
+    "title": "Delivery confirmation code",
+    "loading": "Loading your code…",
+    "signIn": "Sign in with the account that placed the order to read your code.",
+    "signInLink": "Sign in",
+    "notYours": "This code can only be read by the account that placed the order.",
+    "unverified": "The status of your code cannot be checked right now: it stays hidden until the check succeeds. Check your connection, then try again.",
+    "retrying": "Trying again…",
+    "retry": "Try again",
+    "shipmentOf": "Delivery {index} of {total}",
+    "yourCode": "Your code: {code}",
+    "keepSecret": "Do not give it to anyone else, and never before you have the parcel in hand."
+  },
+  "summary": {
+    "title": "Order summary",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "products": "Products",
+    "product": "Product",
+    "discount": "Discount",
+    "total": "Total",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "paidAria": "paid",
+    "needHelp": "Need help?",
+    "contactSupport": "Contact support",
+    "connecting": "Connecting...",
+    "contactCourier": "Contact the courier",
+    "contactStore": "Contact {name}",
+    "contactSeller": "Contact the seller",
+    "supportSubject": "Order #{number}",
+    "codSteps": {
+      "awaitingVendor": {
+        "label": "Waiting for the seller",
+        "description": "The seller is checking that your products are available."
+      },
+      "awaitingNegotiation": {
+        "label": "Waiting for the delivery agency",
+        "description": "The delivery agency is reviewing your order."
+      },
+      "awaitingDeliveryPayment": {
+        "label": "Delivery payment required",
+        "description": "Pay the delivery fee so the courier can set off."
+      },
+      "awaitingPickup": {
+        "label": "Collection in progress",
+        "description": "The courier is on the way to collect your products."
+      },
+      "awaitingInspection": {
+        "label": "Product inspection",
+        "description": "Check the products on receipt before paying."
+      },
+      "awaitingProductPayment": {
+        "label": "Product payment required",
+        "description": "Pay for the products to receive your delivery code."
+      },
+      "awaitingCode": {
+        "label": "Delivery code",
+        "description": "Give the courier the code shown on this page to complete the delivery."
+      },
+      "completed": {
+        "label": "Delivery complete",
+        "description": "All payments confirmed. Enjoy your order!"
+      },
+      "courierPending": {
+        "label": "Assigning a courier",
+        "description": "The agency will assign a courier to your order."
+      },
+      "inProgress": "Order in progress"
+    },
+    "errors": {
+      "paymentStart": "The payment could not be started. Try again in a moment or contact support.",
+      "inspection": "Your confirmation could not be saved. Try again in a moment or contact support.",
+      "network": "Network error. Please try again.",
+      "notPayable": "This order can no longer be paid online: it is already paid, cancelled or under review.",
+      "tooMany": "Too many attempts. Please wait a moment."
+    },
+    "pay": {
+      "redirecting": "Redirecting...",
+      "payOrder": "Pay for the order — {amount}",
+      "optional": "Optional — you can also pay in cash on delivery.",
+      "retryPayment": "Retry the payment — {amount}",
+      "awaitingAgency": "Waiting for the delivery agency to accept. Payment will be available once confirmed.",
+      "inspectionDone": "Receipt confirmed. Preparing the product payment…",
+      "confirming": "Confirming…",
+      "received": "I have received my products",
+      "problem": "A problem with my order? Contact support",
+      "payDelivery": "Pay the delivery fee — {amount}",
+      "payProducts": "Pay for the products — {amount}"
+    },
+    "banner": {
+      "allPaid": "Fully paid via Mobile Money",
+      "partialDelivery": "Partial payment — delivery paid",
+      "partialProduct": "Partial payment — products paid",
+      "cod": "Cash on delivery (COD)",
+      "cashPaid": "Paid in cash on delivery",
+      "cashPending": "Cash on delivery — you will pay in cash on receipt",
+      "paidVia": "Paid via {method}",
+      "pending": "Payment pending",
+      "failed": "Payment failed",
+      "refunded": "Order refunded",
+      "hold": "Payment under review"
+    }
+  },
+  "afterSale": {
+    "errors": {
+      "network": "Network error. Please try again.",
+      "cancel": "Your order could not be cancelled. Try again in a moment or contact support.",
+      "return": "Your return request could not be sent. Try again in a moment or contact support.",
+      "tooMany": "Too many attempts. Please wait a moment.",
+      "pickItem": "Choose at least one item to return.",
+      "describeProblem": "Describe the problem you encountered."
+    },
+    "reasons": {
+      "damaged": "Damaged product",
+      "wrongItem": "Item different from the order",
+      "notAsDescribed": "Not as described",
+      "missingParts": "Incomplete item",
+      "other": "Other reason"
+    },
+    "cancelOrder": "Cancel the order",
+    "requestReturn": "Request a return",
+    "cancelled": "Your order has been cancelled.",
+    "returnSent": "Your return request has been sent. We will get back to you shortly.",
+    "cancelDialog": {
+      "body": "Your order will be cancelled and cannot be restored. If you already paid for it online, the refund is started automatically.",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "Tell us why you are cancelling",
+      "keep": "Keep my order",
+      "cancelling": "Cancelling…",
+      "confirm": "Confirm cancellation"
+    },
+    "returnDialog": {
+      "itemsLegend": "Items to return",
+      "reasonLabel": "Reason",
+      "describeLabel": "Describe the problem",
+      "describePlaceholder": "What is wrong with the item(s)",
+      "close": "Close",
+      "sending": "Sending…",
+      "send": "Send the request"
+    }
+  },
+  "invoice": {
+    "metaTitle": "Invoice {number} — Feredia",
+    "metaNotFoundTitle": "Invoice not found — Feredia",
+    "metaDescription": "View your invoice {number} for {amount}.",
+    "metaNotFoundDescription": "This invoice is no longer available.",
+    "title": "Invoice {number}",
+    "issuedOn": "Issued on {date}",
+    "download": "Download PDF",
+    "from": "From",
+    "billedTo": "Billed to",
+    "customerFallback": "Customer",
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "total": "Total",
+    "sku": "SKU: {sku}",
+    "subtotal": "Subtotal",
+    "shipping": "Delivery",
+    "discount": "Discount",
+    "taxes": "Taxes",
+    "paid": "Paid",
+    "balanceDue": "Balance due",
+    "generatedBy": "Invoice generated automatically by <brand>Feredia</brand>",
+    "contact": "For any question, contact the seller directly or our support at <mail>support@mysugu.com</mail>",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address"
+  }
+}

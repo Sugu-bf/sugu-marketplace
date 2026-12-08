@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Mail, Phone } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { AuthMethod } from "../models/auth";
 
 interface AuthMethodTabsProps {
@@ -19,18 +20,19 @@ function AuthMethodTabs({
   onMethodChange,
   className,
 }: AuthMethodTabsProps) {
-  const methods: { id: AuthMethod; label: string; icon: typeof Mail }[] = [
-    { id: "email", label: "Email", icon: Mail },
-    { id: "phone", label: "Phone", icon: Phone },
+  const t = useTranslations("auth.methodTabs");
+  const methods: { id: AuthMethod; icon: typeof Mail }[] = [
+    { id: "email", icon: Mail },
+    { id: "phone", icon: Phone },
   ];
 
   return (
     <div
       className={cn("flex items-center gap-2", className)}
       role="tablist"
-      aria-label="Méthode de connexion"
+      aria-label={t("label")}
     >
-      {methods.map(({ id, label, icon: Icon }) => {
+      {methods.map(({ id, icon: Icon }) => {
         const isActive = activeMethod === id;
         return (
           <button
@@ -48,7 +50,7 @@ function AuthMethodTabs({
             )}
           >
             <Icon className="h-4 w-4" />
-            {label}
+            {t(id)}
           </button>
         );
       })}

@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { Container } from "@/components/ui";
 import { getAuthState } from "@/lib/api/auth";
 import { ServiceUnavailable } from "@/components/ServiceUnavailable";
@@ -22,7 +23,7 @@ export default async function AccountLayout({
   // ── Auth guard ──
   const auth = await getAuthState();
   if (auth.status === "unauthenticated") {
-    redirect("/login?redirect=/account");
+    redirect({ href: "/login?redirect=/account", locale: await getLocale() });
   }
   if (auth.status === "unavailable") {
     return <ServiceUnavailable retryHref="/account" />;

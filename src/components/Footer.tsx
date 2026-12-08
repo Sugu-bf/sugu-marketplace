@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
 import { ConsentPreferencesButton } from "@/features/consent/components/ConsentBanner";
 import { META_PIXEL_ID } from "@/lib/constants";
 import {
@@ -11,53 +14,57 @@ import {
 } from "lucide-react";
 import { CONTACT } from "@/lib/constants";
 
+/** Labels are keys of nav.footer (translated at render). */
 const footerColumns = [
   {
-    title: "À Propos",
+    title: "about.title",
     links: [
-      { label: "Tous nos magasins", href: "/stores" },
-      { label: "Nos fournisseurs", href: "/fournisseurs" },
-      { label: "Espace vendeur", href: "/vendeurs" },
-      { label: "Agences de livraison", href: "/agences-de-livraison" },
-      { label: "Devenir coursier", href: "/coursiers" },
-      { label: "SuguPay", href: "/sugupay" },
-      { label: "Contactez-nous", href: "/help" },
+      { label: "about.stores", href: "/stores" },
+      { label: "about.suppliers", href: "/fournisseurs" },
+      { label: "about.sellerSpace", href: "/vendeurs" },
+      { label: "about.deliveryAgencies", href: "/agences-de-livraison" },
+      { label: "about.becomeCourier", href: "/coursiers" },
+      { label: "about.sugupay", href: "/sugupay" },
+      { label: "about.contact", href: "/help" },
     ],
   },
   {
-    title: "Service Client",
+    title: "support.title",
     links: [
-      { label: "Centre d'aide", href: "/help" },
-      { label: "Chat Support", href: "/support-chat" },
-      { label: "Contactez-nous", href: "/help" },
-      { label: "Signaler un abus", href: "/help" },
-      { label: "Signaler un problème de commande", href: "/help" },
-      { label: "Livraison & Retours", href: "/politique-livraison-retours" },
+      { label: "support.helpCenter", href: "/help" },
+      { label: "support.chat", href: "/support-chat" },
+      { label: "support.contact", href: "/help" },
+      { label: "support.reportAbuse", href: "/help" },
+      { label: "support.reportOrder", href: "/help" },
+      { label: "support.shippingReturns", href: "/politique-livraison-retours" },
     ],
   },
   {
-    title: "Mon Compte",
+    title: "account.title",
     links: [
-      { label: "Mon compte", href: "/account" },
-      { label: "Mes commandes", href: "/account/orders" },
-      { label: "Panier", href: "/cart" },
-      { label: "Mes adresses", href: "/account/addresses" },
-      { label: "Mes paiements", href: "/account/payments" },
-      { label: "Mes coupons", href: "/account/coupons" },
-      { label: "Liste de souhaits", href: "/account/wishlist" },
+      { label: "account.account", href: "/account" },
+      { label: "account.orders", href: "/account/orders" },
+      { label: "account.cart", href: "/cart" },
+      { label: "account.addresses", href: "/account/addresses" },
+      { label: "account.payments", href: "/account/payments" },
+      { label: "account.coupons", href: "/account/coupons" },
+      { label: "account.wishlist", href: "/account/wishlist" },
     ],
   },
   {
-    title: "Informations",
+    title: "info.title",
     links: [
-      { label: "Conditions générales", href: "/conditions-generales" },
-      { label: "Politique de confidentialité", href: "/politique-de-confidentialite" },
-      { label: "Livraison & Retours", href: "/politique-livraison-retours" },
-      { label: "Politique anti-fraude", href: "/politique-anti-fraude" },
-      { label: "Devenir vendeur", href: "/vendeurs" },
+      { label: "info.terms", href: "/conditions-generales" },
+      { label: "info.privacy", href: "/politique-de-confidentialite" },
+      { label: "info.shippingReturns", href: "/politique-livraison-retours" },
+      { label: "info.antiFraud", href: "/politique-anti-fraude" },
+      { label: "info.becomeSeller", href: "/vendeurs" },
     ],
   },
-];
+] as const;
+
+type FooterColumnDef = (typeof footerColumns)[number];
+type FooterLink = FooterColumnDef["links"][number];
 
 const socialLinks = [
   { name: "Facebook", icon: "f", href: "https://facebook.com/sugu" },
@@ -75,7 +82,8 @@ const paymentMethods = [
 
 /* ── Collapsible Link Column (mobile accordion) ── */
 
-function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+function FooterColumn({ title, links }: { title: FooterColumnDef["title"]; links: readonly FooterLink[] }) {
+  const t = useTranslations("nav.footer");
   const [open, setOpen] = useState(false);
 
   return (
@@ -86,7 +94,7 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
         className="flex w-full items-center justify-between py-3 md:py-0 md:mb-4 md:cursor-default"
         aria-expanded={open}
       >
-        <h4 className="text-sm font-bold text-gray-900">{title}</h4>
+        <h4 className="text-sm font-bold text-gray-900">{t(title)}</h4>
         <ChevronDown
           size={16}
           className={`text-gray-400 transition-transform duration-300 md:hidden ${
@@ -103,12 +111,12 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
       >
         {links.map((link) => (
           <li key={link.label}>
-            <a
+            <Link
               href={link.href}
               className="text-sm text-gray-500 hover:text-[#F15412] transition-colors duration-200"
             >
-              {link.label}
-            </a>
+              {t(link.label)}
+            </Link>
           </li>
         ))}
       </ul>
@@ -119,6 +127,7 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
 /* ── Footer Component ── */
 
 export default function Footer() {
+  const t = useTranslations("nav.footer");
   const [loaded, setLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -160,7 +169,7 @@ export default function Footer() {
             </div>
 
             <p className="text-sm text-gray-500 leading-relaxed mb-5 max-w-[280px]">
-              Feredia est la place de marché de SCYENS SARL. Commandez auprès des boutiques et suivez vos livraisons.
+              {t("tagline")}
             </p>
 
             {/* Contact info */}
@@ -205,7 +214,7 @@ export default function Footer() {
         <div className="mx-auto max-w-[1400px] px-4 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Left — copyright */}
           <p className="text-xs text-gray-400 text-center sm:text-left">
-            Feredia est éditée par SCYENS SARL. © 2026 SCYENS SARL.
+            {t("legal", { year: 2026 })}
             {META_PIXEL_ID && (
               <>
                 {" · "}
@@ -213,6 +222,8 @@ export default function Footer() {
               </>
             )}
           </p>
+
+          <LanguageSwitcher variant="full" className="text-xs" />
 
           {/* Center — (Logo removed) */}
           {/* <div className="hidden sm:flex relative flex-shrink-0">
@@ -223,7 +234,7 @@ export default function Footer() {
 
           {/* Right — payment methods */}
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            <span className="text-xs text-gray-400">Nous acceptons</span>
+            <span className="text-xs text-gray-400">{t("weAccept")}</span>
             <div className="flex items-center gap-2">
               {paymentMethods.map((pm) => (
                 <div
@@ -253,7 +264,7 @@ export default function Footer() {
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-4 pointer-events-none"
         }`}
-        aria-label="Retour en haut"
+        aria-label={t("backToTop")}
       >
         {/* SVG Progress Ring */}
         <svg

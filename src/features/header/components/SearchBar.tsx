@@ -2,7 +2,8 @@
 
 import { useRef, useCallback, useState, useEffect } from "react";
 import { Search, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import SearchDropdown from "./SearchDropdown";
 import {
@@ -25,6 +26,7 @@ interface SearchBarProps {
  * Manages search focus state, recent searches cookie, live suggestions, and navigation.
  */
 export default function SearchBar({ popularSearches, className }: SearchBarProps) {
+  const t = useTranslations("nav.search");
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -131,9 +133,9 @@ export default function SearchBar({ popularSearches, className }: SearchBarProps
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => { ensureRecentLoaded(); setFocused(true); }}
-            placeholder="Rechercher par nom de produit"
+            placeholder={t("placeholder")}
             className="w-full rounded-l-full border-2 border-r-0 border-white/20 bg-white pl-11 pr-5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 transition-all duration-200"
-            aria-label="Rechercher des produits"
+            aria-label={t("inputLabel")}
             aria-autocomplete="list"
             autoComplete="off"
             id="header-search-input"
@@ -143,7 +145,7 @@ export default function SearchBar({ popularSearches, className }: SearchBarProps
               type="button"
               onClick={() => { setQuery(""); clearSuggestions(); }}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-foreground transition-colors"
-              aria-label="Effacer la recherche"
+              aria-label={t("clearQuery")}
             >
               <X size={16} />
             </button>
@@ -154,7 +156,7 @@ export default function SearchBar({ popularSearches, className }: SearchBarProps
           className="flex items-center gap-1.5 rounded-r-full bg-accent px-5 py-2.5 border-2 border-accent text-sm font-bold text-foreground transition-all duration-200 hover:bg-accent-dark active:scale-95 whitespace-nowrap"
           id="header-search-button"
         >
-          Rechercher
+          {t("submit")}
         </button>
       </form>
 

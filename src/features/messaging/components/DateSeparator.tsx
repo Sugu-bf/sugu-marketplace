@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/i18n/format";
+import type { MessagingTranslator } from "../contact-policy";
+
 /**
  * DateSeparator — centered pill showing "Aujourd'hui", "Hier", or a formatted date.
  */
@@ -8,7 +12,7 @@ interface DateSeparatorProps {
   date: string; // ISO date string
 }
 
-function formatDateLabel(dateStr: string): string {
+function formatDateLabel(dateStr: string, t: MessagingTranslator, locale: string): string {
   if (!dateStr) return "";
   const date = new Date(dateStr);
   if (isNaN(date.getTime())) return "";
@@ -19,10 +23,10 @@ function formatDateLabel(dateStr: string): string {
     (today.getTime() - msgDate.getTime()) / (1000 * 60 * 60 * 24)
   );
 
-  if (diffDays === 0) return "Aujourd'hui";
-  if (diffDays === 1) return "Hier";
+  if (diffDays === 0) return t("dateSeparator.today");
+  if (diffDays === 1) return t("dateSeparator.yesterday");
 
-  return date.toLocaleDateString("fr-FR", {
+  return formatDate(date, { locale }, {
     day: "numeric",
     month: "long",
     year:
@@ -31,10 +35,12 @@ function formatDateLabel(dateStr: string): string {
 }
 
 export function DateSeparator({ date }: DateSeparatorProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   return (
     <div className="flex items-center justify-center py-3">
       <span className="bg-muted text-muted-foreground text-xs px-3 py-1 rounded-full font-medium">
-        {formatDateLabel(date)}
+        {formatDateLabel(date, t, locale)}
       </span>
     </div>
   );

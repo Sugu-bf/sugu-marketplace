@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Badge, StarRating } from "@/components/ui";
 import { Store, CheckCircle, Leaf } from "lucide-react";
 import type { Product } from "@/features/product";
@@ -12,6 +13,7 @@ interface ProductInfoProps {
  * Server Component — purely presentational.
  */
 function ProductInfo({ product }: ProductInfoProps) {
+  const t = useTranslations("catalog.product.info");
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const inStock = product.stock > 0;
 
@@ -21,7 +23,7 @@ function ProductInfo({ product }: ProductInfoProps) {
       <div className="flex flex-wrap items-center gap-2">
         {product.tags.includes("bio") && (
           <Badge variant="success" size="sm" pill className="gap-1">
-            <Leaf size={12} /> Bio
+            <Leaf size={12} /> {t("organic")}
           </Badge>
         )}
         {hasDiscount && product.discount && (
@@ -31,17 +33,17 @@ function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.promoPrice && (
           <Badge variant="danger" size="sm" pill>
-            Promo
+            {t("promo")}
           </Badge>
         )}
         {inStock ? (
           <Badge variant="success" size="xs" pill className="gap-1">
             <CheckCircle size={10} />
-            En stock
+            {t("inStock")}
           </Badge>
         ) : (
           <Badge variant="danger" size="xs" pill>
-            Rupture
+            {t("outOfStock")}
           </Badge>
         )}
       </div>
@@ -62,8 +64,9 @@ function ProductInfo({ product }: ProductInfoProps) {
       {/* Vendor */}
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-muted-foreground">
-          Vendu par{" "}
-          <span className="font-semibold text-foreground">{product.vendorName}</span>
+          {t.rich("soldBy", {
+            vendor: () => <span className="font-semibold text-foreground">{product.vendorName}</span>,
+          })}
         </span>
         {product.vendorSlug && (
           <Link
@@ -71,7 +74,7 @@ function ProductInfo({ product }: ProductInfoProps) {
             className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary transition-all duration-200 hover:bg-primary hover:text-white hover:border-primary"
           >
             <Store size={12} />
-            Visiter la Boutique
+            {t("visitStore")}
           </Link>
         )}
       </div>

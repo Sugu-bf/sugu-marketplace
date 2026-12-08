@@ -1,19 +1,19 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { ShieldAlert, Eye, Lock, UserX, BarChart3, Bell, Scale, Shield, Fingerprint, Ban, AlertTriangle, Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ShieldAlert, Eye, Lock, BarChart3, Bell, Shield, Fingerprint, Ban, AlertTriangle, Mail, Store, ShoppingCart, Truck, Info, ShieldCheck } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/locales";
+import {
+  LegalLastUpdated,
+  LegalTranslationNotice,
+  legalMetadata,
+  legalTags,
+  pageLink,
+} from "../conditions-generales/_legal/legal-text";
 
-export const metadata: Metadata = {
-  title: "Politique Anti-Fraude — Feredia",
-  description:
-    "Mesures de protection contre la fraude et les abus sur la marketplace Feredia dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo). Scoring de fiabilité, vérification de livraison, protection des paiements et sanctions.",
-  alternates: { canonical: "/politique-anti-fraude" },
-  openGraph: {
-    title: "Politique Anti-Fraude — Feredia",
-    description:
-      "Découvrez les systèmes de protection de Feredia contre la fraude : scoring automatique, vérification en 3 étapes et sécurité financière.",
-    type: "article",
-  },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return legalMetadata("antiFraud", "/politique-anti-fraude", locale);
+}
 
 /* ── Section Component ── */
 function Section({
@@ -52,19 +52,32 @@ function Sub({ title, children }: { title: string; children: React.ReactNode }) 
 }
 
 const tocItems = [
-  { id: "engagement", label: "Notre engagement" },
-  { id: "types-fraude", label: "Types de fraude détectés" },
-  { id: "scoring", label: "Système de scoring de fiabilité" },
-  { id: "verification", label: "Vérification de livraison" },
-  { id: "securite-paiements", label: "Sécurité des paiements" },
-  { id: "securite-comptes", label: "Sécurité des comptes" },
-  { id: "sanctions", label: "Sanctions" },
-  { id: "signalement", label: "Signaler un abus" },
-  { id: "protection-donnees", label: "Protection des données" },
-  { id: "contact-fraude", label: "Contact" },
-];
+  { id: "engagement", key: "engagement" },
+  { id: "types-fraude", key: "typesFraude" },
+  { id: "scoring", key: "scoring" },
+  { id: "verification", key: "verification" },
+  { id: "securite-paiements", key: "securitePaiements" },
+  { id: "securite-comptes", key: "securiteComptes" },
+  { id: "sanctions", key: "sanctions" },
+  { id: "signalement", key: "signalement" },
+  { id: "protection-donnees", key: "protectionDonnees" },
+  { id: "contact-fraude", key: "contactFraude" },
+] as const;
+
+const FRAUD_ITEMS = {
+  seller: ["i1", "i2", "i3", "i4", "i5"],
+  buyer: ["i1", "i2", "i3", "i4", "i5"],
+  courier: ["i1", "i2", "i3", "i4"],
+} as const;
 
 export default function AntiFraudPolicyPage() {
+  const t = useTranslations("legal");
+  const tags = {
+    ...legalTags,
+    privacy: pageLink("/politique-de-confidentialite", "text-[#F15412] hover:underline font-medium"),
+  };
+  const s = "antiFraud.sections" as const;
+
   return (
     <article className="min-h-screen bg-white">
       {/* ── Hero ── */}
@@ -73,22 +86,23 @@ export default function AntiFraudPolicyPage() {
         <div className="relative max-w-4xl mx-auto px-4 py-16 md:py-24 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm text-white/80 text-sm mb-6">
             <ShieldAlert size={14} />
-            <span>Dernière mise à jour : 8 mars 2026</span>
+            <LegalLastUpdated />
           </div>
           <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
-            Politique Anti-Fraude
+            {t("antiFraud.hero.title")}
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Feredia met en œuvre des mesures avancées pour protéger acheteurs, vendeurs
-            et livreurs contre la fraude et les comportements abusifs.
+            {t("antiFraud.hero.intro")}
           </p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-10 md:py-16">
+        <LegalTranslationNotice />
+
         {/* ── TOC ── */}
-        <nav className="mb-12 p-6 rounded-2xl bg-gray-50 border border-gray-100" aria-label="Sommaire">
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Sommaire</h2>
+        <nav className="mb-12 p-6 rounded-2xl bg-gray-50 border border-gray-100" aria-label={t("common.toc")}>
+          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">{t("common.toc")}</h2>
           <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {tocItems.map((item, i) => (
               <li key={item.id}>
@@ -99,7 +113,7 @@ export default function AntiFraudPolicyPage() {
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-400 group-hover:border-orange-200 group-hover:text-[#F15412] transition-colors">
                     {i + 1}
                   </span>
-                  {item.label}
+                  {t(`antiFraud.toc.${item.key}`)}
                 </a>
               </li>
             ))}
@@ -110,90 +124,81 @@ export default function AntiFraudPolicyPage() {
         <div className="space-y-12">
 
           {/* 1 — Engagement */}
-          <Section icon={Shield} title="Notre engagement" id="engagement">
-            <p>
-              Chez Feredia, la confiance est le fondement de notre marketplace. Nous investissons
-              continuellement dans des systèmes de détection et de prévention de la fraude
-              pour garantir une expérience sûre à toutes les parties prenantes.
-            </p>
+          <Section icon={Shield} title={t(`${s}.engagement.title`)} id="engagement">
+            <p>{t(`${s}.engagement.p1`)}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
-                { icon: Eye, label: "Surveillance en temps réel", desc: "Monitoring continu des transactions" },
-                { icon: BarChart3, label: "Scoring automatique", desc: "Analyse quotidienne du comportement" },
-                { icon: Lock, label: "Transactions sécurisées", desc: "Verrouillage atomique + audit trail" },
-              ].map((item) => (
-                <div key={item.label} className="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
+              {([
+                { icon: Eye, key: "monitoring" },
+                { icon: BarChart3, key: "scoring" },
+                { icon: Lock, key: "secure" },
+              ] as const).map((item) => (
+                <div key={item.key} className="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
                   <item.icon size={24} className="text-[#F15412] mx-auto mb-2" />
-                  <p className="font-semibold text-gray-900 text-sm">{item.label}</p>
-                  <p className="text-xs text-gray-500 mt-1">{item.desc}</p>
+                  <p className="font-semibold text-gray-900 text-sm">{t(`${s}.engagement.cards.${item.key}.label`)}</p>
+                  <p className="text-xs text-gray-500 mt-1">{t(`${s}.engagement.cards.${item.key}.desc`)}</p>
                 </div>
               ))}
             </div>
           </Section>
 
           {/* 2 — Types de fraude */}
-          <Section icon={AlertTriangle} title="Types de fraude détectés" id="types-fraude">
-            <p>Notre système est conçu pour détecter les catégories d&apos;abus suivantes :</p>
+          <Section icon={AlertTriangle} title={t(`${s}.typesFraude.title`)} id="types-fraude">
+            <p>{t(`${s}.typesFraude.intro`)}</p>
 
             <div className="space-y-3 mt-2">
               <div className="bg-red-50 rounded-xl p-4 border border-red-100">
-                <h4 className="font-semibold text-red-900 mb-1 text-sm">🏪 Fraude vendeur</h4>
+                <h4 className="font-semibold text-red-900 mb-1 text-sm flex items-center gap-1.5">
+                  <Store size={14} aria-hidden="true" />
+                  {t(`${s}.typesFraude.seller.title`)}
+                </h4>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-red-800">
-                  <li>Envoi de produits non conformes ou contrefaits</li>
-                  <li>Manipulation des prix après commande</li>
-                  <li>Annulations massives et répétées</li>
-                  <li>Fausses fiches produits (photos trompeuses, description inexacte)</li>
-                  <li>Tentative de crédit frauduleux sur le wallet</li>
+                  {FRAUD_ITEMS.seller.map((k) => <li key={k}>{t(`${s}.typesFraude.seller.items.${k}`)}</li>)}
                 </ul>
               </div>
 
               <div className="bg-orange-50 rounded-xl p-4 border border-orange-100">
-                <h4 className="font-semibold text-orange-900 mb-1 text-sm">🛒 Fraude acheteur</h4>
+                <h4 className="font-semibold text-orange-900 mb-1 text-sm flex items-center gap-1.5">
+                  <ShoppingCart size={14} aria-hidden="true" />
+                  {t(`${s}.typesFraude.buyer.title`)}
+                </h4>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-orange-800">
-                  <li>Commandes fictives (commande sans intention d&apos;achat)</li>
-                  <li>Refus abusif de produits conformes</li>
-                  <li>Abus de litiges pour obtenir des remboursements indus</li>
-                  <li>Utilisation de faux comptes ou d&apos;identités volées</li>
-                  <li>Absence répétée lors des livraisons</li>
+                  {FRAUD_ITEMS.buyer.map((k) => <li key={k}>{t(`${s}.typesFraude.buyer.items.${k}`)}</li>)}
                 </ul>
               </div>
 
               <div className="bg-purple-50 rounded-xl p-4 border border-purple-100">
-                <h4 className="font-semibold text-purple-900 mb-1 text-sm">🚚 Fraude livreur</h4>
+                <h4 className="font-semibold text-purple-900 mb-1 text-sm flex items-center gap-1.5">
+                  <Truck size={14} aria-hidden="true" />
+                  {t(`${s}.typesFraude.courier.title`)}
+                </h4>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-purple-800">
-                  <li>Détournement de colis ou substitution de produits</li>
-                  <li>Fausse confirmation de livraison (tentative de devinette du code)</li>
-                  <li>Non-remise du paiement COD encaissé</li>
-                  <li>Dégradation volontaire de colis</li>
+                  {FRAUD_ITEMS.courier.map((k) => <li key={k}>{t(`${s}.typesFraude.courier.items.${k}`)}</li>)}
                 </ul>
               </div>
             </div>
           </Section>
 
           {/* 3 — Scoring */}
-          <Section icon={BarChart3} title="Système de scoring de fiabilité" id="scoring">
-            <p>
-              Feredia opère un <strong>système de scoring automatique</strong> qui évalue la fiabilité
-              de chaque acteur. Ce score est calculé quotidiennement sur la base des 90 derniers jours
-              d&apos;activité.
-            </p>
+          <Section icon={BarChart3} title={t(`${s}.scoring.title`)} id="scoring">
+            <p>{t.rich(`${s}.scoring.p1`, tags)}</p>
 
-            <Sub title="3.1 Scoring vendeur">
-              <p>Le score vendeur est basé sur :</p>
+            <Sub title={t(`${s}.scoring.seller.title`)}>
+              <p>{t(`${s}.scoring.seller.intro`)}</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border-collapse">
                   <thead>
                     <tr className="border-b-2 border-gray-200">
-                      <th className="text-left py-3 pr-4 font-semibold text-gray-900">Métrique</th>
-                      <th className="text-left py-3 font-semibold text-gray-900">Impact</th>
+                      <th className="text-left py-3 pr-4 font-semibold text-gray-900">{t(`${s}.scoring.seller.metric`)}</th>
+                      <th className="text-left py-3 font-semibold text-gray-900">{t(`${s}.scoring.seller.impact`)}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    <tr><td className="py-2.5 pr-4">Taux de confirmation des commandes</td><td className="py-2.5">Élevé</td></tr>
-                    <tr><td className="py-2.5 pr-4">Taux de rejet produits par les clients</td><td className="py-2.5">Très élevé</td></tr>
-                    <tr><td className="py-2.5 pr-4">Nombre de litiges ouverts</td><td className="py-2.5">Élevé</td></tr>
-                    <tr><td className="py-2.5 pr-4">Temps moyen de confirmation</td><td className="py-2.5">Modéré</td></tr>
-                    <tr><td className="py-2.5 pr-4">Nombre d&apos;annulations par timeout</td><td className="py-2.5">Élevé</td></tr>
+                    {(["r1", "r2", "r3", "r4", "r5"] as const).map((r) => (
+                      <tr key={r}>
+                        <td className="py-2.5 pr-4">{t(`${s}.scoring.seller.rows.${r}.metric`)}</td>
+                        <td className="py-2.5">{t(`${s}.scoring.seller.rows.${r}.impact`)}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -202,247 +207,154 @@ export default function AntiFraudPolicyPage() {
                 <div className="flex items-center gap-3 bg-green-50 rounded-xl p-3 border border-green-100">
                   <span className="h-3 w-3 rounded-full bg-green-500 flex-shrink-0" />
                   <div className="text-sm">
-                    <strong className="text-green-900">Normal</strong>
-                    <span className="text-green-700"> — Taux de rejet &lt; 10% — Aucune action</span>
+                    <strong className="text-green-900">{t(`${s}.scoring.seller.levels.normal.label`)}</strong>
+                    <span className="text-green-700"> — {t(`${s}.scoring.seller.levels.normal.desc`)}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-amber-50 rounded-xl p-3 border border-amber-100">
                   <span className="h-3 w-3 rounded-full bg-amber-500 flex-shrink-0" />
                   <div className="text-sm">
-                    <strong className="text-amber-900">Avertissement</strong>
-                    <span className="text-amber-700"> — Taux de rejet entre 10% et 25% — Notification d&apos;alerte envoyée</span>
+                    <strong className="text-amber-900">{t(`${s}.scoring.seller.levels.warning.label`)}</strong>
+                    <span className="text-amber-700"> — {t(`${s}.scoring.seller.levels.warning.desc`)}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-red-50 rounded-xl p-3 border border-red-100">
                   <span className="h-3 w-3 rounded-full bg-red-500 flex-shrink-0" />
                   <div className="text-sm">
-                    <strong className="text-red-900">Suspension</strong>
-                    <span className="text-red-700"> — Taux de rejet &gt; 25% (+ de 5 commandes) — Boutique suspendue automatiquement</span>
+                    <strong className="text-red-900">{t(`${s}.scoring.seller.levels.suspension.label`)}</strong>
+                    <span className="text-red-700"> — {t(`${s}.scoring.seller.levels.suspension.desc`)}</span>
                   </div>
                 </div>
               </div>
             </Sub>
 
-            <Sub title="3.2 Scoring acheteur">
-              <p>Le score acheteur prend en compte :</p>
+            <Sub title={t(`${s}.scoring.buyer.title`)}>
+              <p>{t(`${s}.scoring.buyer.intro`)}</p>
               <ul className="list-disc pl-5 space-y-1">
-                <li>Nombre d&apos;annulations initiées par le client</li>
-                <li>Nombre de litiges ouverts vs. commandes totales</li>
-                <li>Nombre de livraisons échouées (absence, refus sans motif valide)</li>
-                <li>Évaluations reçues des vendeurs et coursiers</li>
+                {(["i1", "i2", "i3", "i4"] as const).map((k) => <li key={k}>{t(`${s}.scoring.buyer.items.${k}`)}</li>)}
               </ul>
             </Sub>
 
             <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 text-sm">
-              <p className="font-semibold text-blue-900 mb-1">ℹ️ Transparence</p>
-              <p className="text-blue-800">
-                Le score de fiabilité n&apos;est <strong>pas public</strong>. Il est utilisé en interne
-                pour déclencher des alertes et des actions automatiques. Si votre compte est impacté,
-                vous serez notifié avec une explication des raisons.
+              <p className="font-semibold text-blue-900 mb-1 flex items-center gap-1.5">
+                <Info size={14} aria-hidden="true" />
+                {t(`${s}.scoring.transparency.title`)}
               </p>
+              <p className="text-blue-800">{t.rich(`${s}.scoring.transparency.body`, tags)}</p>
             </div>
           </Section>
 
           {/* 4 — Vérification livraison */}
-          <Section icon={Fingerprint} title="Vérification de livraison" id="verification">
-            <p>
-              Le processus de vérification en <strong>3 étapes</strong> est notre principale défense
-              contre la fraude à la livraison :
-            </p>
+          <Section icon={Fingerprint} title={t(`${s}.verification.title`)} id="verification">
+            <p>{t.rich(`${s}.verification.intro`, tags)}</p>
             <div className="space-y-3">
-              {[
-                {
-                  step: "1",
-                  title: "Vérification des produits",
-                  desc: "L'acheteur inspecte les articles en présence du coursier. Il peut refuser si les produits sont non conformes.",
-                  protection: "Empêche les vendeurs d'envoyer des produits de mauvaise qualité."
-                },
-                {
-                  step: "2",
-                  title: "Confirmation de paiement COD",
-                  desc: "Le coursier confirme le montant exact reçu dans l'application. Le montant doit correspondre au total de la commande.",
-                  protection: "Empêche le détournement de fonds par le coursier."
-                },
-                {
-                  step: "3",
-                  title: "Code de livraison à 6 chiffres",
-                  desc: "L'acheteur reçoit un code par notification push et le communique au coursier qui le saisit.",
-                  protection: "Empêche les fausses confirmations de livraison et prouve la remise effective."
-                },
-              ].map((item) => (
+              {([
+                { step: "1", key: "s1" },
+                { step: "2", key: "s2" },
+                { step: "3", key: "s3" },
+              ] as const).map((item) => (
                 <div key={item.step} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F15412] text-white text-xs font-bold">
                       {item.step}
                     </span>
-                    <h4 className="font-bold text-gray-900 text-sm">{item.title}</h4>
+                    <h4 className="font-bold text-gray-900 text-sm">{t(`${s}.verification.steps.${item.key}.title`)}</h4>
                   </div>
-                  <p className="text-sm text-gray-700 mb-1">{item.desc}</p>
-                  <p className="text-xs text-green-700 font-medium">🛡️ {item.protection}</p>
+                  <p className="text-sm text-gray-700 mb-1">{t(`${s}.verification.steps.${item.key}.desc`)}</p>
+                  <p className="text-xs text-green-700 font-medium flex items-center gap-1">
+                    <ShieldCheck size={12} className="flex-shrink-0" aria-hidden="true" />
+                    {t(`${s}.verification.steps.${item.key}.protection`)}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <p>
-              Le code de livraison est limité à <strong>3 tentatives</strong>. Après 3 échecs,
-              le système se verrouille et un administrateur Feredia doit intervenir manuellement.
-              Cette mesure prévient les tentatives de devinette du code par des coursiers malveillants.
-            </p>
+            <p>{t.rich(`${s}.verification.attempts`, tags)}</p>
           </Section>
 
           {/* 5 — Sécurité paiements */}
-          <Section icon={Lock} title="Sécurité des paiements" id="securite-paiements">
-            <p>
-              Les transactions financières sur Feredia bénéficient de protections à plusieurs niveaux :
-            </p>
+          <Section icon={Lock} title={t(`${s}.securitePaiements.title`)} id="securite-paiements">
+            <p>{t(`${s}.securitePaiements.intro`)}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { label: "Transactions atomiques", desc: "Chaque opération financière est protégée par un verrou de base de données — impossible de corrompre un solde" },
-                { label: "Idempotence", desc: "Chaque opération porte une clé unique. Un double-appui sur « Payer » ne crée pas un double paiement" },
-                { label: "Plafonds de sécurité", desc: "Les montants sont plafonnés : max 5M FCFA (XOF)/retrait, max 10M FCFA (XOF)/jour, conformes aux règles BCEAO" },
-                { label: "Audit trail complet", desc: "Chaque mouvement de fonds est enregistré dans un journal immuable avec horodatage" },
-                { label: "Séparation des rôles", desc: "Seuls les administrateurs peuvent créditer un wallet. Les vendeurs ne peuvent que retirer" },
-                { label: "Vérification d'intégrité", desc: "Le solde affiché est régulièrement vérifié par rapport à la somme des transactions" },
-              ].map((item) => (
-                <div key={item.label} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                  <p className="font-semibold text-gray-900 text-sm mb-1">{item.label}</p>
-                  <p className="text-xs text-gray-600">{item.desc}</p>
+              {(["atomic", "idempotency", "limits", "audit", "roles", "integrity"] as const).map((k) => (
+                <div key={k} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <p className="font-semibold text-gray-900 text-sm mb-1">{t(`${s}.securitePaiements.items.${k}.label`)}</p>
+                  <p className="text-xs text-gray-600">{t(`${s}.securitePaiements.items.${k}.desc`)}</p>
                 </div>
               ))}
             </div>
           </Section>
 
           {/* 6 — Sécurité comptes */}
-          <Section icon={Fingerprint} title="Sécurité des comptes" id="securite-comptes">
+          <Section icon={Fingerprint} title={t(`${s}.securiteComptes.title`)} id="securite-comptes">
             <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>Authentification par token</strong> — chaque session est protégée
-                par un token sécurisé à durée de vie limitée (Laravel Sanctum)
-              </li>
-              <li>
-                <strong>Rate limiting</strong> — protection contre les attaques par force brute
-                (nombre de tentatives de connexion limité)
-              </li>
-              <li>
-                <strong>OTP (One-Time Password)</strong> — vérification par code SMS ou email
-                pour les opérations sensibles
-              </li>
-              <li>
-                <strong>Step-up authentication</strong> — les opérations financières critiques
-                (transfert entre wallets, paiement des vendeurs) nécessitent une ré-authentification
-              </li>
-              <li>
-                <strong>Masquage PII</strong> — les numéros de téléphone, IBAN et informations
-                bancaires sont masqués dans les interfaces et les logs
-              </li>
-              <li>
-                <strong>Chiffrement TLS</strong> — toutes les communications entre votre appareil
-                et nos serveurs sont chiffrées (HTTPS)
-              </li>
+              {(["i1", "i2", "i3", "i4", "i5", "i6"] as const).map((k) => (
+                <li key={k}>{t.rich(`${s}.securiteComptes.items.${k}`, tags)}</li>
+              ))}
             </ul>
           </Section>
 
           {/* 7 — Sanctions */}
-          <Section icon={Ban} title="Sanctions" id="sanctions">
-            <p>
-              En cas de fraude avérée ou de comportement abusif, Feredia applique des sanctions
-              graduelles :
-            </p>
+          <Section icon={Ban} title={t(`${s}.sanctions.title`)} id="sanctions">
+            <p>{t(`${s}.sanctions.intro`)}</p>
             <div className="space-y-2 mt-2">
-              {[
-                { level: "Niveau 1", action: "Avertissement", desc: "Notification d'alerte avec rappel des règles", color: "bg-amber-50 border-amber-200 text-amber-900" },
-                { level: "Niveau 2", action: "Restriction", desc: "Limitation temporaire de certaines fonctionnalités (retrait wallet, publication produits)", color: "bg-orange-50 border-orange-200 text-orange-900" },
-                { level: "Niveau 3", action: "Suspension", desc: "Suspension du compte pour une durée déterminée. Le wallet est gelé pendant l'investigation", color: "bg-red-50 border-red-200 text-red-900" },
-                { level: "Niveau 4", action: "Bannissement", desc: "Fermeture définitive du compte. Signalement aux autorités si nécessaire", color: "bg-red-100 border-red-300 text-red-900" },
-              ].map((item) => (
-                <div key={item.level} className={`rounded-xl p-4 border ${item.color}`}>
+              {([
+                { key: "l1", color: "bg-amber-50 border-amber-200 text-amber-900" },
+                { key: "l2", color: "bg-orange-50 border-orange-200 text-orange-900" },
+                { key: "l3", color: "bg-red-50 border-red-200 text-red-900" },
+                { key: "l4", color: "bg-red-100 border-red-300 text-red-900" },
+              ] as const).map((item) => (
+                <div key={item.key} className={`rounded-xl p-4 border ${item.color}`}>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-bold">{item.level}</span>
-                    <span className="font-semibold text-sm">— {item.action}</span>
+                    <span className="text-xs font-bold">{t(`${s}.sanctions.levels.${item.key}.level`)}</span>
+                    <span className="font-semibold text-sm">— {t(`${s}.sanctions.levels.${item.key}.action`)}</span>
                   </div>
-                  <p className="text-sm opacity-80">{item.desc}</p>
+                  <p className="text-sm opacity-80">{t(`${s}.sanctions.levels.${item.key}.desc`)}</p>
                 </div>
               ))}
             </div>
 
-            <p className="mt-4">
-              Les sanctions automatiques (suspension pour taux de rejet &gt; 25%) sont précédées
-              d&apos;un avertissement sauf en cas de <strong>fraude caractérisée</strong> (contrefaçon,
-              vol, usurpation d&apos;identité) où la suspension est immédiate.
-            </p>
+            <p className="mt-4">{t.rich(`${s}.sanctions.automatic`, tags)}</p>
 
-            <p>
-              En cas de contestation d&apos;une sanction, vous pouvez faire appel auprès du support
-              Feredia. L&apos;appel est examiné sous <strong>5 jours ouvrés</strong>.
-            </p>
+            <p>{t.rich(`${s}.sanctions.appeal`, tags)}</p>
           </Section>
 
           {/* 8 — Signalement */}
-          <Section icon={Bell} title="Signaler un abus" id="signalement">
-            <p>
-              Si vous êtes témoin ou victime d&apos;une fraude ou d&apos;un comportement abusif
-              sur Feredia, vous pouvez le signaler de plusieurs manières :
-            </p>
+          <Section icon={Bell} title={t(`${s}.signalement.title`)} id="signalement">
+            <p>{t(`${s}.signalement.intro`)}</p>
             <div className="space-y-3">
-              {[
-                { method: "Depuis l'application", desc: "Menu « Signaler un abus » disponible sur chaque fiche produit, profil vendeur et commande" },
-                { method: "Par email", desc: "Envoyez les détails et preuves à fraude@sugu.pro" },
-                {
-                  method: "Via le chat support",
-                  desc: (
-                    <>
-                      Écrivez à l&apos;équipe Feredia depuis le{" "}
-                      <Link href="/support-chat" className="text-[#F15412] hover:underline">chat support</Link>
-                    </>
-                  ),
-                },
-              ].map((item) => (
-                <div key={item.method} className="flex gap-3 items-start bg-gray-50 rounded-xl p-4 border border-gray-100">
+              {(["app", "email", "chat"] as const).map((k) => (
+                <div key={k} className="flex gap-3 items-start bg-gray-50 rounded-xl p-4 border border-gray-100">
                   <div className="h-2 w-2 rounded-full bg-[#F15412] mt-1.5 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold text-gray-900 text-sm">{item.method}</p>
-                    <p className="text-sm text-gray-600">{item.desc}</p>
+                    <p className="font-semibold text-gray-900 text-sm">{t(`${s}.signalement.methods.${k}.method`)}</p>
+                    <p className="text-sm text-gray-600">{t.rich(`${s}.signalement.methods.${k}.desc`, tags)}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <p>
-              Tous les signalements sont traités de manière <strong>confidentielle</strong>.
-              L&apos;identité du signalant n&apos;est jamais communiquée à la personne signalée.
-              Nous nous engageons à examiner chaque signalement sous <strong>48 heures</strong>.
-            </p>
+            <p>{t.rich(`${s}.signalement.confidential`, tags)}</p>
           </Section>
 
           {/* 9 — Protection données */}
-          <Section icon={Eye} title="Protection des données" id="protection-donnees">
-            <p>
-              Les données collectées dans le cadre de la détection de fraude sont traitées conformément
-              à notre{" "}
-              <Link href="/politique-de-confidentialite" className="text-[#F15412] hover:underline font-medium">
-                Politique de Confidentialité
-              </Link>, à la <strong>Convention de Malabo</strong> (Union Africaine, instrument commun
-              aux pays AES et CEDEAO) et aux lois nationales de protection des données en vigueur dans
-              les 8 pays de la zone UEMOA — qu&apos;ils relèvent de l&apos;<strong>AES</strong>{" "}
-              (Burkina Faso, Mali, Niger) ou de la <strong>CEDEAO</strong> (Bénin, Côte d&apos;Ivoire,
-              Guinée-Bissau, Sénégal, Togo).
-            </p>
+          <Section icon={Eye} title={t(`${s}.protectionDonnees.title`)} id="protection-donnees">
+            <p>{t.rich(`${s}.protectionDonnees.p1`, tags)}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Les données de scoring sont conservées <strong>90 jours</strong> (glissants)</li>
-              <li>Les scores ne sont <strong>jamais partagés</strong> avec des tiers</li>
-              <li>Aucune décision automatique n&apos;a de conséquence irréversible sans possibilité d&apos;appel humain</li>
-              <li>Les logs de sécurité (IP, tentatives de connexion) sont conservés <strong>6 mois</strong></li>
+              {(["i1", "i2", "i3", "i4"] as const).map((k) => (
+                <li key={k}>{t.rich(`${s}.protectionDonnees.items.${k}`, tags)}</li>
+              ))}
             </ul>
           </Section>
 
           {/* 10 — Contact */}
-          <Section icon={Mail} title="Contact anti-fraude" id="contact-fraude">
-            <p>Pour signaler une fraude ou poser une question sur nos mesures de sécurité :</p>
+          <Section icon={Mail} title={t(`${s}.contactFraude.title`)} id="contact-fraude">
+            <p>{t(`${s}.contactFraude.intro`)}</p>
             <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 space-y-1.5 text-sm">
-              <p><strong>Équipe Anti-Fraude Feredia</strong></p>
-              <p>Email : <a href="mailto:fraude@sugu.pro" className="text-[#F15412] hover:underline">fraude@sugu.pro</a></p>
-              <p>Email DPO : <a href="mailto:dpo@sugu.pro" className="text-[#F15412] hover:underline">dpo@sugu.pro</a></p>
-              <p>Chat : <Link href="/support-chat" className="text-[#F15412] hover:underline">ouvrir le chat support</Link></p>
+              <p><strong>{t(`${s}.contactFraude.team`)}</strong></p>
+              <p>{t.rich(`${s}.contactFraude.email`, tags)}</p>
+              <p>{t.rich(`${s}.contactFraude.dpo`, tags)}</p>
+              <p>{t.rich(`${s}.contactFraude.chat`, tags)}</p>
             </div>
           </Section>
         </div>
@@ -456,8 +368,8 @@ export default function AntiFraudPolicyPage() {
             >
               <Shield size={20} className="text-gray-400 group-hover:text-[#F15412] transition-colors" />
               <div>
-                <p className="text-sm font-semibold text-gray-900">Politique de confidentialité</p>
-                <p className="text-xs text-gray-500">Comment nous protégeons vos données</p>
+                <p className="text-sm font-semibold text-gray-900">{t("antiFraud.crossLinks.privacy.title")}</p>
+                <p className="text-xs text-gray-500">{t("antiFraud.crossLinks.privacy.desc")}</p>
               </div>
             </Link>
             <Link
@@ -466,8 +378,8 @@ export default function AntiFraudPolicyPage() {
             >
               <AlertTriangle size={20} className="text-gray-400 group-hover:text-[#F15412] transition-colors" />
               <div>
-                <p className="text-sm font-semibold text-gray-900">Livraison &amp; Retours</p>
-                <p className="text-xs text-gray-500">Conditions de livraison et retours</p>
+                <p className="text-sm font-semibold text-gray-900">{t("antiFraud.crossLinks.delivery.title")}</p>
+                <p className="text-xs text-gray-500">{t("antiFraud.crossLinks.delivery.desc")}</p>
               </div>
             </Link>
           </div>

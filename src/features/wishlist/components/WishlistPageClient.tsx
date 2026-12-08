@@ -12,7 +12,8 @@
  * Price mapping: WishlistPageItem.price is in centimes (minor units). Divided
  * by 100 before passing to ProductCard (memory prices-minor-units-centimes).
  */
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui";
 import { ProductCard } from "@/components/ui/product-card";
@@ -66,10 +67,11 @@ function SkeletonCard() {
 }
 
 function SkeletonGrid() {
+  const t = useTranslations("catalog.wishlist");
   return (
     <div
       className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-      aria-label="Chargement de la liste de souhaits"
+      aria-label={t("loading")}
       aria-busy="true"
     >
       {Array.from({ length: 6 }).map((_, i) => (
@@ -80,6 +82,7 @@ function SkeletonGrid() {
 }
 
 function EmptyState() {
+  const t = useTranslations("catalog.wishlist");
   return (
     <div className="rounded-2xl border border-border-light bg-background p-8 lg:p-16 text-center">
       <div className="flex items-center justify-center mb-4">
@@ -90,14 +93,14 @@ function EmptyState() {
         />
       </div>
       <p className="text-base font-semibold text-foreground lg:text-lg">
-        Votre liste de souhaits est vide
+        {t("emptyTitle")}
       </p>
       <p className="text-sm text-muted-foreground mt-2">
-        Ajoutez vos produits préférés en cliquant sur le cœur
+        {t("emptyText")}
       </p>
       <Link href="/">
         <Button variant="primary" size="md" className="mt-6">
-          Découvrir le catalogue
+          {t("discover")}
         </Button>
       </Link>
     </div>
@@ -111,6 +114,7 @@ function EmptyState() {
  * Only mounted when the user IS authenticated.
  */
 function WishlistPageInner() {
+  const t = useTranslations("catalog.wishlist");
   const { data, isLoading, isError, refetch } = useWishlistPage();
 
   if (isLoading) {
@@ -121,10 +125,10 @@ function WishlistPageInner() {
     return (
       <div className="rounded-2xl border border-border-light bg-background p-8 text-center">
         <p className="text-base font-semibold text-foreground">
-          Impossible de charger votre liste de souhaits
+          {t("errorTitle")}
         </p>
         <p className="text-sm text-muted-foreground mt-1">
-          Une erreur est survenue. Veuillez réessayer.
+          {t("errorText")}
         </p>
         <Button
           variant="primary"
@@ -132,7 +136,7 @@ function WishlistPageInner() {
           className="mt-4"
           onClick={() => void refetch()}
         >
-          Réessayer
+          {t("retry")}
         </Button>
       </div>
     );
@@ -167,6 +171,7 @@ function WishlistPageInner() {
  * shown until hydration, then the session is read.
  */
 export function WishlistPageClient() {
+  const t = useTranslations("catalog.wishlist");
   const hydrated = useIsHydrated();
 
   if (!hydrated) {
@@ -177,11 +182,11 @@ export function WishlistPageClient() {
     return (
       <div className="rounded-2xl border border-border-light bg-background p-8 text-center">
         <p className="text-sm text-muted-foreground">
-          Connectez-vous pour voir votre liste de souhaits
+          {t("signInPrompt")}
         </p>
         <Link href="/login?redirect=/account/wishlist">
           <Button variant="primary" size="md" className="mt-4">
-            Se connecter
+            {t("signIn")}
           </Button>
         </Link>
       </div>

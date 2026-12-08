@@ -1,9 +1,12 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/i18n/format";
 import type { Conversation } from "@/lib/messaging/types";
 import { ReadReceipt } from "./ReadReceipt";
 import { safeSrc } from "../security";
+import type { MessagingTranslator } from "../contact-policy";
 
 interface ConversationCardProps {
   conversation: Conversation;
@@ -11,7 +14,7 @@ interface ConversationCardProps {
   onClick: (id: string) => void;
 }
 
-function formatRelativeTime(dateStr: string | null | undefined): string {
+function formatRelativeTime(dateStr: string | null | undefined, t: MessagingTranslator, locale: string): string {
   if (!dateStr) return "";
   const date = new Date(dateStr);
   if (isNaN(date.getTime())) return "";
@@ -23,16 +26,18 @@ function formatRelativeTime(dateStr: string | null | undefined): string {
   const diffDay = Math.floor(diffHour / 24);
   const diffMonth = Math.floor(diffDay / 30);
 
-  if (diffSec < 10) return "à l'instant";
-  if (diffSec < 60) return `${diffSec}s`;
-  if (diffMin < 60) return `${diffMin} min`;
-  if (diffHour < 24) return `${diffHour}h`;
-  if (diffDay < 30) return `${diffDay}j`;
-  if (diffMonth < 12) return `${diffMonth} mois`;
-  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  if (diffSec < 10) return t("relativeTime.justNow");
+  if (diffSec < 60) return t("relativeTime.seconds", { count: diffSec });
+  if (diffMin < 60) return t("relativeTime.minutes", { count: diffMin });
+  if (diffHour < 24) return t("relativeTime.hours", { count: diffHour });
+  if (diffDay < 30) return t("relativeTime.days", { count: diffDay });
+  if (diffMonth < 12) return t("relativeTime.months", { count: diffMonth });
+  return formatDate(date, { locale }, { day: "numeric", month: "short" });
 }
 
-function getRoleBadge(conversation: Conversation): string | null {
+type RoleBadgeKey = "roles.seller" | "roles.agency" | "roles.support" | "roles.courier";
+
+function getRoleBadge(conversation: Conversation): RoleBadgeKey | null {
   // Find the other participant's role
   const otherParticipant = conversation.participants?.find(
     (p) => p.type !== "customer"
@@ -43,15 +48,15 @@ function getRoleBadge(conversation: Conversation): string | null {
     case "seller":
     case "vendor":
     case "store":
-      return "Vendeur";
+      return "roles.seller";
     case "agency":
-      return "Agence de livraison";
+      return "roles.agency";
     case "admin":
     case "support":
-      return "Support Feredia";
+      return "roles.support";
     case "courier":
     case "driver":
-      return "Livreur";
+      return "roles.courier";
     default:
       return null;
   }
@@ -65,6 +70,8 @@ export function ConversationCard({
   isActive,
   onClick,
 }: ConversationCardProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const store = conversation.store;
   const otherParticipant = conversation.participants?.find(
     (p) => p.type !== "customer"
@@ -73,7 +80,7 @@ export function ConversationCard({
   const displayName =
     store?.name ??
     otherParticipant?.name ??
-    "Conversation";
+    t("conversationCard.fallbackName");
   const avatarUrl = store?.logo_url ?? null;
   const isOnline = store?.is_online ?? false;
   const totalUnread = conversation.unread_count ?? 0;
@@ -128,8 +135,8 @@ export function ConversationCard({
           </span>
           <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">
             {lastMessage
-              ? formatRelativeTime(lastMessage.created_at)
-              : formatRelativeTime(conversation.updated_at ?? conversation.created_at)}
+              ? formatRelativeTime(lastMessage.created_at, t, locale)
+              : formatRelativeTime(conversation.updated_at ?? conversation.created_at, t, locale)}
           </span>
         </div>
 
@@ -140,8 +147,8 @@ export function ConversationCard({
           )}
           <p className="text-xs text-muted-foreground truncate flex-1">
             {lastMessage?.is_hidden
-              ? "Message retiré par la modération"
-              : lastMessage?.body ?? "Démarrer la conversation..."}
+              ? t("conversationCard.hiddenMessage")
+              : lastMessage?.body ?? t("conversationCard.startConversation")}
           </p>
           {totalUnread > 0 && (
             <span className="flex-shrink-0 min-w-[20px] h-5 px-1.5 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -153,7 +160,7 @@ export function ConversationCard({
         {/* Role badge */}
         {roleBadge && (
           <span className="text-xs text-muted-foreground mt-0.5 block">
-            {roleBadge}
+            {t(roleBadge)}
           </span>
         )}
       </div>

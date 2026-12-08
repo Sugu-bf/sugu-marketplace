@@ -6,7 +6,9 @@ import { CheckCircle2, Pencil, Loader2, Smartphone } from "lucide-react";
 import { Button, Input, Modal, OtpInput } from "@/components/ui";
 import { updateProfile, sendPhoneChangeCode, confirmPhoneChange } from "@/features/account";
 import type { UserProfile } from "@/features/account";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { formatDate } from "@/i18n/format";
 import { isApiError } from "@/lib/api/errors";
 
 interface PersonalInfoCardProps {
@@ -19,6 +21,9 @@ interface PersonalInfoCardProps {
  * Client component — handles profile editing via the real API.
  */
 function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
+  const t = useTranslations("account.personalInfo");
+  const tc = useTranslations("account.common");
+  const locale = useLocale();
   const router = useRouter();
   const [showEdit, setShowEdit] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -30,7 +35,7 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
     setError(null);
 
     if (!name.trim()) {
-      setError("Le nom est requis.");
+      setError(t("errors.nameRequired"));
       return;
     }
 
@@ -41,7 +46,7 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
       router.refresh(); // Refresh server component data
     } catch (err) {
       setError(
-        (err as Error)?.message ?? "Erreur lors de la mise à jour du profil."
+        (err as Error)?.message ?? t("errors.updateFailed")
       );
     } finally {
       setSaving(false);
@@ -65,37 +70,37 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-base font-bold text-foreground">
-            Informations personnelles
+            {t("title")}
           </h2>
           <Button variant="outline" size="sm" onClick={openEdit}>
-            <Pencil size={14} /> Modifier
+            <Pencil size={14} /> {tc("edit")}
           </Button>
         </div>
 
         {/* 2-column grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <InfoField label="Nom complet" value={profile.name} />
+          <InfoField label={t("fullName")} value={profile.name} />
           <InfoField
-            label="Email"
+            label={t("email")}
             value={profile.email ?? "—"}
             badge={
               profile.emailVerified ? (
                 <span className="inline-flex items-center gap-1 ml-2 text-[10px] font-semibold text-success">
                   <CheckCircle2 size={12} />
-                  Vérifié
+                  {tc("verified")}
                 </span>
               ) : null
             }
           />
           <div className="space-y-1">
             <InfoField
-              label="Téléphone"
+              label={t("phone")}
               value={profile.phoneE164 ?? "—"}
               badge={
                 profile.phoneVerified ? (
                   <span className="inline-flex items-center gap-1 ml-2 text-[10px] font-semibold text-success">
                     <CheckCircle2 size={12} />
-                    Vérifié
+                    {tc("verified")}
                   </span>
                 ) : null
               }
@@ -105,15 +110,12 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
               onClick={() => setShowPhoneChange(true)}
               className="text-xs font-semibold text-primary hover:underline"
             >
-              {profile.phoneE164 ? "Changer de numéro" : "Ajouter un numéro"}
+              {profile.phoneE164 ? t("changePhone") : t("addPhone")}
             </button>
           </div>
           <InfoField
-            label="Membre depuis"
-            value={new Date(profile.createdAt).toLocaleDateString("fr-FR", {
-              month: "long",
-              year: "numeric",
-            })}
+            label={t("memberSince")}
+            value={formatDate(profile.createdAt, { locale }, { month: "long", year: "numeric" })}
           />
         </div>
       </div>
@@ -122,22 +124,22 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
       <Modal
         open={showEdit}
         onClose={() => setShowEdit(false)}
-        title="Modifier le profil"
+        title={t("editTitle")}
         size="md"
       >
         <div className="space-y-4">
           <Input
-            label="Nom complet"
+            label={t("fullName")}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Votre nom complet"
+            placeholder={t("fullNamePlaceholder")}
             disabled={saving}
           />
           <Input
-            label="Email"
+            label={t("email")}
             value={profile.email ?? ""}
             disabled
-            hint="L'email ne peut pas être modifié ici"
+            hint={t("emailHint")}
           />
 
           {error && (
@@ -153,7 +155,7 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
               onClick={() => setShowEdit(false)}
               disabled={saving}
             >
-              Annuler
+              {tc("cancel")}
             </Button>
             <Button
               variant="primary"
@@ -163,10 +165,10 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
             >
               {saving ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" /> Enregistrement...
+                  <Loader2 size={14} className="animate-spin" /> {tc("saving")}
                 </>
               ) : (
-                "Enregistrer"
+                tc("save")
               )}
             </Button>
           </div>
@@ -196,6 +198,8 @@ function PhoneChangeModal({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const t = useTranslations("account.phoneChange");
+  const tc = useTranslations("account.common");
   const [step, setStep] = useState<"number" | "code">("number");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -221,7 +225,7 @@ function PhoneChangeModal({
     setError(null);
     const phoneE164 = phone.replace(/[\s\-(). ]/g, "");
     if (!/^\+[1-9]\d{7,14}$/.test(phoneE164)) {
-      setError("Entrez le numéro au format international (ex: +22670000000).");
+      setError(t("errors.invalidFormat"));
       return;
     }
     try {
@@ -230,7 +234,7 @@ function PhoneChangeModal({
       setPhone(phoneE164);
       setStep("code");
     } catch (err) {
-      setError(messageOf(err, "Le code n'a pas pu être envoyé."));
+      setError(messageOf(err, t("errors.sendFailed")));
     } finally {
       setBusy(false);
     }
@@ -245,7 +249,7 @@ function PhoneChangeModal({
       setPhone("");
       onChanged();
     } catch (err) {
-      setError(messageOf(err, "Le numéro n'a pas pu être changé."));
+      setError(messageOf(err, t("errors.changeFailed")));
       setAttempt((n) => n + 1);
     } finally {
       setBusy(false);
@@ -253,21 +257,20 @@ function PhoneChangeModal({
   };
 
   return (
-    <Modal open={open} onClose={close} title="Changer de numéro" size="md">
+    <Modal open={open} onClose={close} title={t("title")} size="md">
       <div className="space-y-4">
         {step === "number" ? (
           <>
             <p className="text-sm text-muted-foreground">
-              Votre numéro sert à vous connecter. Nous envoyons un code par SMS au
-              nouveau numéro : il ne change qu&apos;une fois ce code confirmé.
+              {t("intro")}
             </p>
             <Input
-              label="Nouveau numéro"
+              label={t("newNumber")}
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+22670000000"
-              hint="Format international (ex: +22670000000)"
+              hint={t("hint")}
               disabled={busy}
             />
           </>
@@ -276,7 +279,10 @@ function PhoneChangeModal({
             <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/50 px-4 py-3">
               <Smartphone size={16} className="mt-0.5 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Code envoyé au <span className="font-semibold text-foreground">{phone}</span>
+                {t.rich("codeSentTo", {
+                  phone,
+                  strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                })}
               </p>
             </div>
             <OtpInput key={attempt} length={6} onComplete={confirm} error={!!error} disabled={busy} />
@@ -291,16 +297,16 @@ function PhoneChangeModal({
 
         <div className="flex justify-end gap-3 pt-2">
           <Button variant="outline" size="md" onClick={close} disabled={busy}>
-            Annuler
+            {tc("cancel")}
           </Button>
           {step === "number" && (
             <Button variant="primary" size="md" onClick={sendCode} disabled={busy}>
               {busy ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" /> Envoi...
+                  <Loader2 size={14} className="animate-spin" /> {t("sending")}
                 </>
               ) : (
-                "Recevoir le code"
+                tc("receiveCode")
               )}
             </Button>
           )}

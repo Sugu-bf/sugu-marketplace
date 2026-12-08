@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { AlertTriangle } from "lucide-react";
 import { Container } from "@/components/ui";
 
@@ -10,6 +11,7 @@ export default function StoresError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("errors.section");
   return (
     <Container as="section" className="py-16">
       <div className="flex flex-col items-center justify-center text-center">
@@ -17,24 +19,23 @@ export default function StoresError({
           <AlertTriangle size={36} className="text-primary" />
         </div>
         <h1 className="mb-2 text-xl font-bold text-foreground">
-          Erreur de chargement
+          {t("title")}
         </h1>
         <p className="mb-6 max-w-md text-sm text-muted-foreground">
-          Une erreur est survenue lors du chargement des boutiques. Veuillez
-          réessayer.
+          {t("stores")}
         </p>
         <div className="flex gap-3">
           <button
             onClick={() => reset()}
             className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-primary-dark"
           >
-            Réessayer
+            {t("retry")}
           </button>
           <Link
             href="/"
             className="rounded-full border border-border px-6 py-2.5 text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary"
           >
-            Accueil
+            {t("home")}
           </Link>
         </div>
       </div>

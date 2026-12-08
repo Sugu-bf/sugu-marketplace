@@ -59,7 +59,7 @@ describe("public content URLs", () => {
   it("fetches a blog post under /api/v1/public, slug encoded", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ message: "Not found" }, 404));
 
-    const metadata = await blogPostMetadata({ params: Promise.resolve({ slug: "a/../b" }) });
+    const metadata = await blogPostMetadata({ params: Promise.resolve({ slug: "a/../b", locale: "fr" as const }) });
 
     expect(calledUrl()).toBe(`${API_BASE_URL}/api/v1/public/blog/posts/a%2F..%2Fb`);
     expect(metadata.title).toBe("Article introuvable");
@@ -68,7 +68,7 @@ describe("public content URLs", () => {
   it("fetches a CMS page under /api/v1/public", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ message: "Not found" }, 404));
 
-    const metadata = await cmsPageMetadata({ params: Promise.resolve({ slug: "cgv" }) });
+    const metadata = await cmsPageMetadata({ params: Promise.resolve({ slug: "cgv", locale: "fr" as const }) });
 
     expect(calledUrl()).toBe(`${API_BASE_URL}/api/v1/public/pages/cgv`);
     expect(metadata.title).toBe("Page introuvable");
@@ -77,7 +77,7 @@ describe("public content URLs", () => {
   it("does not turn an outage of the API into a missing post or page", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ message: "Server Error" }, 503));
 
-    await expect(blogPostMetadata({ params: Promise.resolve({ slug: "x" }) })).rejects.toThrow();
-    await expect(cmsPageMetadata({ params: Promise.resolve({ slug: "x" }) })).rejects.toThrow();
+    await expect(blogPostMetadata({ params: Promise.resolve({ slug: "x", locale: "fr" as const }) })).rejects.toThrow();
+    await expect(cmsPageMetadata({ params: Promise.resolve({ slug: "x", locale: "fr" as const }) })).rejects.toThrow();
   });
 });

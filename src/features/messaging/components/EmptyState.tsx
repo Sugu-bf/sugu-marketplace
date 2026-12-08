@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquare } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface EmptyStateProps {
   title?: string;
@@ -11,9 +12,12 @@ interface EmptyStateProps {
  * EmptyState — large icon + message for empty conversation list.
  */
 export function EmptyState({
-  title = "Aucune conversation",
-  subtitle = "Contactez un vendeur pour démarrer une conversation",
+  title: titleProp,
+  subtitle: subtitleProp,
 }: EmptyStateProps) {
+  const t = useTranslations("messaging.emptyState");
+  const title = titleProp ?? t("title");
+  const subtitle = subtitleProp ?? t("subtitle");
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center animate-fade-slide-up">
       <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">

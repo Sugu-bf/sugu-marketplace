@@ -22,9 +22,13 @@ import {
   acquireMutex,
   releaseMutex,
 } from "../utils/idempotency";
-import { checkoutErrorMessage } from "../api/checkout.api";
+import { checkoutErrorMessage, type CheckoutErrorKey } from "../api/checkout.api";
+import { testTranslator } from "@/test/intl";
 import { placeOrderNextStep } from "../utils/place-order-next-step";
 import { ApiError } from "@/lib/api/errors";
+
+const translate = testTranslator("checkout.errors");
+const tErrors = (key: CheckoutErrorKey) => translate(key);
 
 // ═══════════════════════════════════════════════════════════════
 // Zod Schema Validation Tests
@@ -522,7 +526,7 @@ describe("Error Mapping", () => {
       code: "CONFLICT",
       message: "Stock insuffisant",
     });
-    const msg = checkoutErrorMessage(err);
+    const msg = checkoutErrorMessage(err, tErrors);
     expect(msg).toContain("stock");
   });
 
@@ -532,7 +536,7 @@ describe("Error Mapping", () => {
       code: "VALIDATION_ERROR",
       message: "L'identifiant de session de paiement est requis.",
     });
-    const msg = checkoutErrorMessage(err);
+    const msg = checkoutErrorMessage(err, tErrors);
     expect(msg).toBe("L'identifiant de session de paiement est requis.");
   });
 
@@ -542,7 +546,7 @@ describe("Error Mapping", () => {
       code: "UNAUTHORIZED",
       message: "Unauthenticated",
     });
-    const msg = checkoutErrorMessage(err);
+    const msg = checkoutErrorMessage(err, tErrors);
     expect(msg).toContain("session");
   });
 
@@ -552,7 +556,7 @@ describe("Error Mapping", () => {
       code: "TIMEOUT",
       message: "timeout",
     });
-    const msg = checkoutErrorMessage(err);
+    const msg = checkoutErrorMessage(err, tErrors);
     expect(msg).toContain("connexion");
   });
 
@@ -562,12 +566,12 @@ describe("Error Mapping", () => {
       code: "NETWORK_ERROR",
       message: "network",
     });
-    const msg = checkoutErrorMessage(err);
+    const msg = checkoutErrorMessage(err, tErrors);
     expect(msg).toContain("connexion");
   });
 
   test("maps unknown error to generic message", () => {
-    const msg = checkoutErrorMessage(new Error("something weird"));
+    const msg = checkoutErrorMessage(new Error("something weird"), tErrors);
     expect(msg).toContain("inattendue");
   });
 });

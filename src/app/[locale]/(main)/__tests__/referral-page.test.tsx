@@ -9,8 +9,8 @@ import { render, screen } from "@/test/render";
 import ReferralPage from "../account/referral/page";
 
 describe("referral page", () => {
-  it("says the programme is coming, and promises nothing", () => {
-    const { container } = render(<ReferralPage />);
+  it("says the programme is coming, and promises nothing", async () => {
+    const { container } = render(await ReferralPage());
 
     expect(screen.getByText("Bientôt disponible")).toBeInTheDocument();
     const text = container.textContent ?? "";

@@ -1,1 +1,160 @@
-{}
+{
+  "meta": {
+    "title": "Feredia — Africa's biggest marketplace is coming",
+    "description": "Something huge is coming. Discover authentic products and fast delivery. Join the VIP list for the launch!"
+  },
+  "genericError": "Something went wrong.",
+  "shareText": "I just joined the Feredia VIP waiting list, Africa's next big marketplace! Join the adventure here: {url}",
+  "milestones": {
+    "partners": "Partners",
+    "beta": "Beta",
+    "launch": "Launch",
+    "goLive": "Go Live"
+  },
+  "nav": {
+    "notifyMe": "Notify me"
+  },
+  "hero": {
+    "subtitle": "Africa's biggest marketplace",
+    "headline": "Something <highlight>huge</highlight> is coming."
+  },
+  "progress": {
+    "label": "Progress towards launch"
+  },
+  "stats": {
+    "onList": "On the list",
+    "countries": "Countries",
+    "sellers": "Sellers",
+    "launch": "Launch"
+  },
+  "waitlist": {
+    "successTitle": "Thank you for signing up!",
+    "successText": "You are officially on the VIP list. We can't wait to show you Feredia very soon.",
+    "shareWhatsapp": "Share on WhatsApp",
+    "title": "Join the VIP waiting list",
+    "namePlaceholder": "Full name *",
+    "emailPlaceholder": "Email address",
+    "phonePlaceholder": "Phone number *",
+    "missingQuestion": "What do you miss most when shopping online?",
+    "missing": {
+      "authentic": "Finding authentic products",
+      "quality": "Being able to trust product quality",
+      "delivery": "Fast, reliable delivery",
+      "price": "Affordable, transparent prices",
+      "support": "Available, responsive customer service",
+      "payment": "Paying easily (Mobile Money, card, etc.)"
+    },
+    "expectationsQuestion": "What do you expect from Feredia?",
+    "expectationsPlaceholder": "Share your expectations here...",
+    "submit": "Notify me first"
+  },
+  "social": {
+    "join": "Join the waiting list"
+  },
+  "usp": {
+    "title": "Why choose Feredia?",
+    "subtitle": "E-commerce excellence, finally available where you live.",
+    "authentic": {
+      "title": "100% Authentic",
+      "text": "Every seller is manually verified to guarantee original products."
+    },
+    "payment": {
+      "title": "Secure Payment",
+      "text": "Pay with confidence via Mobile Money or cash on delivery."
+    },
+    "interface": {
+      "title": "Intuitive Interface",
+      "text": "A smooth shopping experience, designed for African mobile networks."
+    }
+  },
+  "peek": {
+    "badge": "Sneak peek",
+    "title": "A revolutionary shopping experience.",
+    "text": "Feredia is not just another website. It is your new everyday shopping companion: smart, fast and elegant.",
+    "categories": "Fashion, Electronics, Home decor and more",
+    "vipOffers": "Exclusive offers for VIP members",
+    "imageAlt": "Preview of the Feredia marketplace on mobile"
+  },
+  "cards": {
+    "sellers": {
+      "title": "Outstanding sellers",
+      "text": "A rigorous selection of the best merchants and artisans for guaranteed quality."
+    },
+    "selection": {
+      "title": "A rich and varied selection",
+      "text": "The best of fashion, beauty, electronics and much more, at your fingertips."
+    },
+    "delivery": {
+      "title": "Reliable, secure delivery",
+      "text": "Optimised local logistics to serve you carefully and quickly across all our delivery areas."
+    }
+  },
+  "footer": {
+    "logoAlt": "Feredia logo",
+    "buy": "Shop on Feredia",
+    "privacy": "Privacy",
+    "contact": "Contact",
+    "sell": "Sell on Feredia",
+    "beContacted": "Get contacted",
+    "copyright": "© {year} Feredia All rights reserved"
+  },
+  "whatsappChannel": "VIP channel",
+  "seller": {
+    "close": "Close",
+    "title": "B2B portal: Wholesalers",
+    "imageAlt": "Seller on Feredia",
+    "successTitle": "Request sent!",
+    "successText": "Thank you for your interest. Our onboarding team will contact you on WhatsApp very soon.",
+    "fullName": "Full name",
+    "storeName": "Store / Company name",
+    "profile": {
+      "placeholder": "Company profile (Required)",
+      "manufacturer": "Manufacturer / Local factory",
+      "importer": "Large direct importer",
+      "wholesaler": "Main wholesaler",
+      "reseller": "Independent reseller"
+    },
+    "channel": {
+      "placeholder": "How do you sell today?",
+      "store": "Physical store",
+      "social": "WhatsApp / Social media",
+      "market": "Weekly market",
+      "platform": "Another online platform",
+      "none": "I don't sell online yet"
+    },
+    "volume": {
+      "placeholder": "Logistics capacity / Volume",
+      "pallet": "Pallet / Small warehouse",
+      "truck": "Large stock / Semi-trailer",
+      "container": "Full-container imports"
+    },
+    "country": {
+      "placeholder": "Country",
+      "BF": "Burkina Faso",
+      "CI": "Côte d'Ivoire",
+      "SN": "Senegal",
+      "ML": "Mali",
+      "TG": "Togo",
+      "BJ": "Benin",
+      "NE": "Niger",
+      "GW": "Guinea-Bissau"
+    },
+    "gps": {
+      "searching": "Searching...",
+      "unknown": "Unknown",
+      "error": "GPS error",
+      "denied": "GPS denied",
+      "found": "Location found ✓",
+      "use": "Use my GPS (Automatic)"
+    },
+    "city": "City",
+    "neighborhood": "Neighbourhood",
+    "phone": "Phone (WhatsApp)",
+    "email": "Email (optional)",
+    "description": "Describe your business in a few words (optional)",
+    "hasPhotos": "I already have photos of my products",
+    "hasRccm": "I have a valid Trade Register (RCCM) and tax ID (NIF)",
+    "footerNote": "You will be contacted to qualify your account.",
+    "submit": "Request my B2B access"
+  }
+}

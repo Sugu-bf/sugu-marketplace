@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSecondClock } from "@/lib/hydration";
@@ -28,14 +29,15 @@ export function GroupBuyCountdown({
   offset = 0,
   prefix,
   suffix,
-  expiredLabel = "Clôture en cours",
+  expiredLabel,
   className,
   urgentUnderMs = 3_600_000,
 }: GroupBuyCountdownProps) {
+  const t = useTranslations("groupBuy");
   const now = useSecondClock();
   const end = target ? Date.parse(target) : Number.NaN;
   const remaining = now === null || !Number.isFinite(end) ? null : end - (now + offset);
-  const left = remaining === null ? "…" : formatRemaining(remaining);
+  const left = remaining === null ? "…" : formatRemaining(remaining, t);
   const urgent = remaining !== null && remaining > 0 && remaining < urgentUnderMs;
 
   return (
@@ -48,7 +50,7 @@ export function GroupBuyCountdown({
     >
       <Clock size={14} aria-hidden="true" className="flex-shrink-0" />
       {left === null ? (
-        <span>{expiredLabel}</span>
+        <span>{expiredLabel ?? t("countdown.closing")}</span>
       ) : (
         <>
           {prefix && <span className="font-normal">{prefix}</span>}

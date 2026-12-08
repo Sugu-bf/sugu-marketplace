@@ -1,1 +1,1299 @@
-{}
+{
+  "antiFraud": {
+    "meta": {
+      "title": "Politique Anti-Fraude — Feredia",
+      "description": "Mesures de protection contre la fraude et les abus sur la marketplace Feredia dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo). Scoring de fiabilité, vérification de livraison, protection des paiements et sanctions.",
+      "ogTitle": "Politique Anti-Fraude — Feredia",
+      "ogDescription": "Découvrez les systèmes de protection de Feredia contre la fraude : scoring automatique, vérification en 3 étapes et sécurité financière."
+    },
+    "hero": {
+      "title": "Politique Anti-Fraude",
+      "intro": "Feredia met en œuvre des mesures avancées pour protéger acheteurs, vendeurs et livreurs contre la fraude et les comportements abusifs."
+    },
+    "toc": {
+      "engagement": "Notre engagement",
+      "typesFraude": "Types de fraude détectés",
+      "scoring": "Système de scoring de fiabilité",
+      "verification": "Vérification de livraison",
+      "securitePaiements": "Sécurité des paiements",
+      "securiteComptes": "Sécurité des comptes",
+      "sanctions": "Sanctions",
+      "signalement": "Signaler un abus",
+      "protectionDonnees": "Protection des données",
+      "contactFraude": "Contact"
+    },
+    "sections": {
+      "engagement": {
+        "title": "Notre engagement",
+        "p1": "Chez Feredia, la confiance est le fondement de notre marketplace. Nous investissons continuellement dans des systèmes de détection et de prévention de la fraude pour garantir une expérience sûre à toutes les parties prenantes.",
+        "cards": {
+          "monitoring": {
+            "label": "Surveillance en temps réel",
+            "desc": "Monitoring continu des transactions"
+          },
+          "scoring": {
+            "label": "Scoring automatique",
+            "desc": "Analyse quotidienne du comportement"
+          },
+          "secure": {
+            "label": "Transactions sécurisées",
+            "desc": "Verrouillage atomique + audit trail"
+          }
+        }
+      },
+      "typesFraude": {
+        "title": "Types de fraude détectés",
+        "intro": "Notre système est conçu pour détecter les catégories d'abus suivantes :",
+        "seller": {
+          "title": "Fraude vendeur",
+          "items": {
+            "i1": "Envoi de produits non conformes ou contrefaits",
+            "i2": "Manipulation des prix après commande",
+            "i3": "Annulations massives et répétées",
+            "i4": "Fausses fiches produits (photos trompeuses, description inexacte)",
+            "i5": "Tentative de crédit frauduleux sur le wallet"
+          }
+        },
+        "buyer": {
+          "title": "Fraude acheteur",
+          "items": {
+            "i1": "Commandes fictives (commande sans intention d'achat)",
+            "i2": "Refus abusif de produits conformes",
+            "i3": "Abus de litiges pour obtenir des remboursements indus",
+            "i4": "Utilisation de faux comptes ou d'identités volées",
+            "i5": "Absence répétée lors des livraisons"
+          }
+        },
+        "courier": {
+          "title": "Fraude livreur",
+          "items": {
+            "i1": "Détournement de colis ou substitution de produits",
+            "i2": "Fausse confirmation de livraison (tentative de devinette du code)",
+            "i3": "Non-remise du paiement COD encaissé",
+            "i4": "Dégradation volontaire de colis"
+          }
+        }
+      },
+      "scoring": {
+        "title": "Système de scoring de fiabilité",
+        "p1": "Feredia opère un <b>système de scoring automatique</b> qui évalue la fiabilité de chaque acteur. Ce score est calculé quotidiennement sur la base des 90 derniers jours d'activité.",
+        "seller": {
+          "title": "3.1 Scoring vendeur",
+          "intro": "Le score vendeur est basé sur :",
+          "metric": "Métrique",
+          "impact": "Impact",
+          "rows": {
+            "r1": {
+              "metric": "Taux de confirmation des commandes",
+              "impact": "Élevé"
+            },
+            "r2": {
+              "metric": "Taux de rejet produits par les clients",
+              "impact": "Très élevé"
+            },
+            "r3": {
+              "metric": "Nombre de litiges ouverts",
+              "impact": "Élevé"
+            },
+            "r4": {
+              "metric": "Temps moyen de confirmation",
+              "impact": "Modéré"
+            },
+            "r5": {
+              "metric": "Nombre d'annulations par timeout",
+              "impact": "Élevé"
+            }
+          },
+          "levels": {
+            "normal": {
+              "label": "Normal",
+              "desc": "Taux de rejet < 10% — Aucune action"
+            },
+            "warning": {
+              "label": "Avertissement",
+              "desc": "Taux de rejet entre 10% et 25% — Notification d'alerte envoyée"
+            },
+            "suspension": {
+              "label": "Suspension",
+              "desc": "Taux de rejet > 25% (+ de 5 commandes) — Boutique suspendue automatiquement"
+            }
+          }
+        },
+        "buyer": {
+          "title": "3.2 Scoring acheteur",
+          "intro": "Le score acheteur prend en compte :",
+          "items": {
+            "i1": "Nombre d'annulations initiées par le client",
+            "i2": "Nombre de litiges ouverts vs. commandes totales",
+            "i3": "Nombre de livraisons échouées (absence, refus sans motif valide)",
+            "i4": "Évaluations reçues des vendeurs et coursiers"
+          }
+        },
+        "transparency": {
+          "title": "Transparence",
+          "body": "Le score de fiabilité n'est <b>pas public</b>. Il est utilisé en interne pour déclencher des alertes et des actions automatiques. Si votre compte est impacté, vous serez notifié avec une explication des raisons."
+        }
+      },
+      "verification": {
+        "title": "Vérification de livraison",
+        "intro": "Le processus de vérification en <b>3 étapes</b> est notre principale défense contre la fraude à la livraison :",
+        "steps": {
+          "s1": {
+            "title": "Vérification des produits",
+            "desc": "L'acheteur inspecte les articles en présence du coursier. Il peut refuser si les produits sont non conformes.",
+            "protection": "Empêche les vendeurs d'envoyer des produits de mauvaise qualité."
+          },
+          "s2": {
+            "title": "Confirmation de paiement COD",
+            "desc": "Le coursier confirme le montant exact reçu dans l'application. Le montant doit correspondre au total de la commande.",
+            "protection": "Empêche le détournement de fonds par le coursier."
+          },
+          "s3": {
+            "title": "Code de livraison à 6 chiffres",
+            "desc": "L'acheteur reçoit un code par notification push et le communique au coursier qui le saisit.",
+            "protection": "Empêche les fausses confirmations de livraison et prouve la remise effective."
+          }
+        },
+        "attempts": "Le code de livraison est limité à <b>3 tentatives</b>. Après 3 échecs, le système se verrouille et un administrateur Feredia doit intervenir manuellement. Cette mesure prévient les tentatives de devinette du code par des coursiers malveillants."
+      },
+      "securitePaiements": {
+        "title": "Sécurité des paiements",
+        "intro": "Les transactions financières sur Feredia bénéficient de protections à plusieurs niveaux :",
+        "items": {
+          "atomic": {
+            "label": "Transactions atomiques",
+            "desc": "Chaque opération financière est protégée par un verrou de base de données — impossible de corrompre un solde"
+          },
+          "idempotency": {
+            "label": "Idempotence",
+            "desc": "Chaque opération porte une clé unique. Un double-appui sur « Payer » ne crée pas un double paiement"
+          },
+          "limits": {
+            "label": "Plafonds de sécurité",
+            "desc": "Les montants sont plafonnés : max 5M FCFA (XOF)/retrait, max 10M FCFA (XOF)/jour, conformes aux règles BCEAO"
+          },
+          "audit": {
+            "label": "Audit trail complet",
+            "desc": "Chaque mouvement de fonds est enregistré dans un journal immuable avec horodatage"
+          },
+          "roles": {
+            "label": "Séparation des rôles",
+            "desc": "Seuls les administrateurs peuvent créditer un wallet. Les vendeurs ne peuvent que retirer"
+          },
+          "integrity": {
+            "label": "Vérification d'intégrité",
+            "desc": "Le solde affiché est régulièrement vérifié par rapport à la somme des transactions"
+          }
+        }
+      },
+      "securiteComptes": {
+        "title": "Sécurité des comptes",
+        "items": {
+          "i1": "<b>Authentification par token</b> — chaque session est protégée par un token sécurisé à durée de vie limitée (Laravel Sanctum)",
+          "i2": "<b>Rate limiting</b> — protection contre les attaques par force brute (nombre de tentatives de connexion limité)",
+          "i3": "<b>OTP (One-Time Password)</b> — vérification par code SMS ou email pour les opérations sensibles",
+          "i4": "<b>Step-up authentication</b> — les opérations financières critiques (transfert entre wallets, paiement des vendeurs) nécessitent une ré-authentification",
+          "i5": "<b>Masquage PII</b> — les numéros de téléphone, IBAN et informations bancaires sont masqués dans les interfaces et les logs",
+          "i6": "<b>Chiffrement TLS</b> — toutes les communications entre votre appareil et nos serveurs sont chiffrées (HTTPS)"
+        }
+      },
+      "sanctions": {
+        "title": "Sanctions",
+        "intro": "En cas de fraude avérée ou de comportement abusif, Feredia applique des sanctions graduelles :",
+        "levels": {
+          "l1": {
+            "level": "Niveau 1",
+            "action": "Avertissement",
+            "desc": "Notification d'alerte avec rappel des règles"
+          },
+          "l2": {
+            "level": "Niveau 2",
+            "action": "Restriction",
+            "desc": "Limitation temporaire de certaines fonctionnalités (retrait wallet, publication produits)"
+          },
+          "l3": {
+            "level": "Niveau 3",
+            "action": "Suspension",
+            "desc": "Suspension du compte pour une durée déterminée. Le wallet est gelé pendant l'investigation"
+          },
+          "l4": {
+            "level": "Niveau 4",
+            "action": "Bannissement",
+            "desc": "Fermeture définitive du compte. Signalement aux autorités si nécessaire"
+          }
+        },
+        "automatic": "Les sanctions automatiques (suspension pour taux de rejet > 25%) sont précédées d'un avertissement sauf en cas de <b>fraude caractérisée</b> (contrefaçon, vol, usurpation d'identité) où la suspension est immédiate.",
+        "appeal": "En cas de contestation d'une sanction, vous pouvez faire appel auprès du support Feredia. L'appel est examiné sous <b>5 jours ouvrés</b>."
+      },
+      "signalement": {
+        "title": "Signaler un abus",
+        "intro": "Si vous êtes témoin ou victime d'une fraude ou d'un comportement abusif sur Feredia, vous pouvez le signaler de plusieurs manières :",
+        "methods": {
+          "app": {
+            "method": "Depuis l'application",
+            "desc": "Menu « Signaler un abus » disponible sur chaque fiche produit, profil vendeur et commande"
+          },
+          "email": {
+            "method": "Par email",
+            "desc": "Envoyez les détails et preuves à fraude@sugu.pro"
+          },
+          "chat": {
+            "method": "Via le chat support",
+            "desc": "Écrivez à l'équipe Feredia depuis le <chat>chat support</chat>"
+          }
+        },
+        "confidential": "Tous les signalements sont traités de manière <b>confidentielle</b>. L'identité du signalant n'est jamais communiquée à la personne signalée. Nous nous engageons à examiner chaque signalement sous <b>48 heures</b>."
+      },
+      "protectionDonnees": {
+        "title": "Protection des données",
+        "p1": "Les données collectées dans le cadre de la détection de fraude sont traitées conformément à notre <privacy>Politique de Confidentialité</privacy>, à la <b>Convention de Malabo</b> (Union Africaine, instrument commun aux pays AES et CEDEAO) et aux lois nationales de protection des données en vigueur dans les 8 pays de la zone UEMOA — qu'ils relèvent de l''<b>AES</b> (Burkina Faso, Mali, Niger) ou de la <b>CEDEAO</b> (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+        "items": {
+          "i1": "Les données de scoring sont conservées <b>90 jours</b> (glissants)",
+          "i2": "Les scores ne sont <b>jamais partagés</b> avec des tiers",
+          "i3": "Aucune décision automatique n'a de conséquence irréversible sans possibilité d'appel humain",
+          "i4": "Les logs de sécurité (IP, tentatives de connexion) sont conservés <b>6 mois</b>"
+        }
+      },
+      "contactFraude": {
+        "title": "Contact anti-fraude",
+        "intro": "Pour signaler une fraude ou poser une question sur nos mesures de sécurité :",
+        "team": "Équipe Anti-Fraude Feredia",
+        "email": "Email : <mail>fraude@sugu.pro</mail>",
+        "dpo": "Email DPO : <mail>dpo@sugu.pro</mail>",
+        "chat": "Chat : <chat>ouvrir le chat support</chat>"
+      }
+    },
+    "crossLinks": {
+      "privacy": {
+        "title": "Politique de confidentialité",
+        "desc": "Comment nous protégeons vos données"
+      },
+      "delivery": {
+        "title": "Livraison & Retours",
+        "desc": "Conditions de livraison et retours"
+      }
+    }
+  },
+  "common": {
+    "translationNotice": "Cette version française fait foi.",
+    "lastUpdated": "Dernière mise à jour : {date}",
+    "toc": "Sommaire",
+    "legalReferences": "Références légales"
+  },
+  "delivery": {
+    "meta": {
+      "title": "Politique de Livraison & Retours — Feredia",
+      "description": "Conditions de livraison, retours et remboursements sur la marketplace Feredia. Délais, zones couvertes, vérification des produits et processus de retour dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+      "ogTitle": "Politique de Livraison & Retours — Feredia",
+      "ogDescription": "Tout savoir sur la livraison et les retours sur Feredia : délais, frais, vérification et remboursements."
+    },
+    "hero": {
+      "title": "Livraison & Retours",
+      "intro": "Tout ce que vous devez savoir sur la livraison de vos commandes, la vérification des produits et la procédure de retour."
+    },
+    "toc": {
+      "zones": "Zones de livraison",
+      "delais": "Délais de livraison",
+      "frais": "Frais de livraison",
+      "suivi": "Suivi de commande",
+      "reception": "Réception et vérification",
+      "codeLivraison": "Code de livraison",
+      "retours": "Politique de retours",
+      "remboursements": "Remboursements",
+      "casSpeciaux": "Cas spéciaux",
+      "contact": "Contact"
+    },
+    "zones": {
+      "title": "Zones de livraison",
+      "p1": "Feredia déploie progressivement ses services dans les 8 pays de la zone <b>UEMOA</b>, regroupés en deux blocs régionaux : l''<b>Alliance des États du Sahel (AES)</b> — Burkina Faso, Mali, Niger — et la <b>CEDEAO</b> — Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo. La livraison s'effectue via un réseau d'agences partenaires locales selon la disponibilité dans votre zone.",
+      "table": {
+        "country": "Pays",
+        "bloc": "Bloc",
+        "zone": "Zone",
+        "coverage": "Couverture",
+        "delay": "Délai estimé"
+      },
+      "blocs": {
+        "aes": "AES",
+        "cedeao": "CEDEAO"
+      },
+      "rows": {
+        "bf": {
+          "country": "Burkina Faso",
+          "zone": "Ouagadougou, Bobo-Dioulasso",
+          "coverage": "Complète",
+          "delay": "24 – 72h"
+        },
+        "ml": {
+          "country": "Mali",
+          "zone": "Bamako, Sikasso",
+          "coverage": "Complète",
+          "delay": "48h – 4 jours"
+        },
+        "ne": {
+          "country": "Niger",
+          "zone": "Niamey, Maradi",
+          "coverage": "Complète",
+          "delay": "48h – 4 jours"
+        },
+        "ci": {
+          "country": "Côte d'Ivoire",
+          "zone": "Abidjan, Bouaké, Yamoussoukro",
+          "coverage": "Complète",
+          "delay": "24 – 72h"
+        },
+        "sn": {
+          "country": "Sénégal",
+          "zone": "Dakar, Thiès, Saint-Louis",
+          "coverage": "Complète",
+          "delay": "24 – 72h"
+        },
+        "tg": {
+          "country": "Togo",
+          "zone": "Lomé, Kara",
+          "coverage": "Complète",
+          "delay": "24 – 72h"
+        },
+        "bj": {
+          "country": "Bénin",
+          "zone": "Cotonou, Porto-Novo, Parakou",
+          "coverage": "Complète",
+          "delay": "24 – 72h"
+        },
+        "gw": {
+          "country": "Guinée-Bissau",
+          "zone": "Bissau",
+          "coverage": "Partielle",
+          "delay": "3 – 5 jours"
+        },
+        "secondary": {
+          "country": "Villes secondaires",
+          "zone": "Autres capitales régionales",
+          "coverage": "Partielle",
+          "delay": "3 – 7 jours"
+        },
+        "rural": {
+          "country": "Zones rurales",
+          "zone": "Villages et zones reculées",
+          "coverage": "Selon disponibilité",
+          "delay": "5 – 10 jours"
+        }
+      },
+      "availability": "La disponibilité de la livraison pour votre adresse est vérifiée lors de la validation du panier. Si aucune agence ne couvre votre zone, le retrait en point de collecte peut vous être proposé.",
+      "crossBorder": {
+        "title": "Livraisons transfrontalières",
+        "text": "Les expéditions <b>intra-UEMOA</b> bénéficient de la libre circulation des marchandises et du <b>Tarif Extérieur Commun (TEC) UEMOA</b>. Les expéditions <b>entre pays AES et pays CEDEAO</b> restent fluides grâce au socle commun UEMOA/OHADA, mais peuvent occasionner des délais et formalités douanières supplémentaires depuis le réajustement régional de 2025."
+      }
+    },
+    "delais": {
+      "title": "Délais de livraison",
+      "p1": "Les délais de livraison indiqués sont <b>estimatifs</b> et courent à partir de la <b>confirmation de la commande par le vendeur</b> (et non à partir de la commande).",
+      "reminder": {
+        "title": "Rappel important",
+        "text": "Le vendeur dispose de <b>48 heures</b> pour confirmer votre commande. Si ce délai est dépassé, la commande est automatiquement annulée et vous êtes notifié."
+      },
+      "p2": "Les facteurs pouvant impacter les délais incluent : disponibilité du produit, conditions météorologiques, jours fériés, charge des agences de livraison et accessibilité de l'adresse de livraison.",
+      "p3": "Feredia ne peut être tenu responsable des retards de livraison, sauf en cas de faute avérée de la plateforme. Cependant, si un délai raisonnable est dépassé, vous pouvez adresser une réclamation au support à <mail>support@sugu.pro</mail>."
+    },
+    "frais": {
+      "title": "Frais de livraison",
+      "intro": "Les frais de livraison sont calculés en fonction de :",
+      "items": {
+        "i1": "La <b>distance</b> entre le vendeur et l'acheteur",
+        "i2": "Le <b>poids et le volume</b> du colis",
+        "i3": "La <b>zone de livraison</b> (tarifs variables selon les agences)",
+        "i4": "Le <b>mode de livraison</b> choisi (standard, express si disponible)"
+      },
+      "p1": "Les frais de livraison sont affichés <b>avant la validation du panier</b> et sont facturés en supplément du prix des produits. Le montant total (produits + livraison) est le montant à payer au coursier lors du paiement COD.",
+      "tip": {
+        "title": "Bon à savoir",
+        "text": "Certains vendeurs proposent la <b>livraison gratuite</b> à partir d'un certain montant d'achat. Cette information est visible sur la fiche produit et dans le panier."
+      }
+    },
+    "suivi": {
+      "title": "Suivi de commande",
+      "p1": "Chaque commande dispose d'un numéro de suivi unique au format <code>SU-YYYY-NNNNNN</code>. Vous pouvez suivre l'avancement de votre commande en temps réel via :",
+      "items": {
+        "i1": "L'espace <b>« Mes commandes »</b> de votre compte",
+        "i2": "Les <b>notifications push</b> à chaque changement de statut",
+        "i3": "La page de <b>suivi de commande</b> (/track-order)"
+      },
+      "statusesIntro": "Les statuts de suivi sont :",
+      "statuses": {
+        "pending": {
+          "label": "En attente",
+          "desc": "Commande créée, en attente de confirmation vendeur"
+        },
+        "confirmed": {
+          "label": "Confirmée",
+          "desc": "Le vendeur a confirmé et prépare la commande"
+        },
+        "processing": {
+          "label": "En préparation",
+          "desc": "Le vendeur emballe les produits"
+        },
+        "packed": {
+          "label": "Emballée",
+          "desc": "Colis prêt, en attente de collecte par le coursier"
+        },
+        "shipped": {
+          "label": "Expédiée",
+          "desc": "Le coursier est en route vers votre adresse"
+        },
+        "delivered": {
+          "label": "Livrée",
+          "desc": "Livraison confirmée par le code de vérification"
+        }
+      }
+    },
+    "reception": {
+      "title": "Réception et vérification",
+      "intro": "La réception d'une commande sur Feredia suit un <b>processus de vérification en 3 étapes</b> conçu pour protéger toutes les parties :",
+      "step1": {
+        "title": "Vérification des produits",
+        "text": "Le coursier vous présente le colis. Vous <b>devez ouvrir et vérifier</b> les produits en sa présence. Vérifiez la conformité (bon produit, bonne quantité, pas de dommages).",
+        "accept": "Accepter",
+        "refuse": "Refuser"
+      },
+      "step2": {
+        "title": "Paiement au coursier (COD)",
+        "text": "Si vous acceptez les produits, payez le montant exact en FCFA (XOF) au coursier en espèces ou par <b>Mobile Money</b> (Orange Money, Moov Money, MTN MoMo, Wave, Free Money — selon votre pays). Le coursier confirme la réception du paiement dans l'application."
+      },
+      "step3": {
+        "title": "Code de livraison",
+        "text": "Après paiement, vous recevez un <b>code à 6 chiffres</b> par notification push. Communiquez ce code oralement au coursier. C'est votre <b>preuve de réception</b>."
+      },
+      "warning": {
+        "title": "Attention",
+        "text": "Ne communiquez <b>jamais</b> le code de livraison avant d'avoir vérifié les produits ET effectué le paiement. Une fois le code saisi par le coursier, la livraison est considérée comme finalisée."
+      }
+    },
+    "codeLivraison": {
+      "title": "Code de livraison — Sécurité",
+      "intro": "Le code de livraison est un élément central de sécurité :",
+      "items": {
+        "i1": "<b>Généré aléatoirement</b> — 6 chiffres uniques pour chaque livraison",
+        "i2": "<b>Envoyé par notification push</b> — jamais affiché en clair sur le site pour éviter toute interception",
+        "i3": "<b>Usage unique</b> — le code ne peut être utilisé qu'une seule fois",
+        "i4": "<b>3 tentatives maximum</b> — si le coursier entre un code incorrect 3 fois, le système se verrouille et un agent Feredia intervient",
+        "i5": "<b>Stocké sous forme chiffrée</b> — le code brut n'est jamais conservé dans nos systèmes"
+      }
+    },
+    "retours": {
+      "title": "Politique de retours",
+      "reasons": {
+        "title": "7.1 Motifs de retour acceptés",
+        "intro": "Un retour peut être déclenché dans les cas suivants :",
+        "wrong": {
+          "label": "Mauvais produit",
+          "desc": "Produit différent de la commande"
+        },
+        "damaged": {
+          "label": "Produit endommagé",
+          "desc": "Colis ou produit détérioré"
+        },
+        "quantity": {
+          "label": "Quantité incorrecte",
+          "desc": "Articles manquants ou en surplus"
+        },
+        "nonCompliant": {
+          "label": "Non conforme",
+          "desc": "Produit différent de la description"
+        }
+      },
+      "procedure": {
+        "title": "7.2 Procédure de retour",
+        "intro": "Le retour s'effectue selon le processus suivant :",
+        "items": {
+          "i1": "<b>Refus lors de la vérification</b> — Si vous constatez un problème lors de l'étape 1 (vérification produits), refusez la livraison dans l'application. Sélectionnez la catégorie de rejet et ajoutez une description.",
+          "i2": "<b>Réclamation au support</b> — Écrivez au support à <mail>support@sugu.pro</mail> en indiquant le numéro de la commande et le motif du refus.",
+          "i3": "<b>Photos de preuve</b> — Prenez des photos du problème si possible. Ces preuves accélèrent le traitement de votre réclamation.",
+          "i4": "<b>Retour du colis</b> — Le coursier reprend le colis et le retourne au vendeur.",
+          "i5": "<b>Résolution</b> — L'équipe Feredia examine la réclamation et propose une résolution sous <b>5 jours ouvrés</b>."
+        }
+      },
+      "deadline": {
+        "title": "7.3 Délai de signalement",
+        "text": "Les problèmes sont à signaler de préférence <b>au moment de la livraison</b> (lors de la vérification des produits). Après la livraison, une demande de retour est adressée au support à <mail>support@sugu.pro</mail> dans les <b>48 heures suivant la livraison</b>, et dans les <b>24 heures</b> pour les produits frais. Aucune demande d'annulation, de retour ou de litige ne peut être faite directement depuis le site : elle passe par le support."
+      },
+      "nonReturnable": {
+        "title": "7.4 Produits non retournables",
+        "intro": "Certains produits ne peuvent pas être retournés :",
+        "items": {
+          "i1": "Articles d'hygiène et de soin (ouverts ou utilisés)",
+          "i2": "Produits personnalisés sur commande",
+          "i3": "Sous-vêtements et maillots de bain",
+          "i4": "Logiciels et contenus numériques activés"
+        }
+      }
+    },
+    "remboursements": {
+      "title": "Remboursements",
+      "process": {
+        "title": "8.1 Processus de remboursement",
+        "intro": "Lorsqu'une réclamation est résolue en faveur de l'acheteur, le remboursement est effectué de la manière suivante :",
+        "table": {
+          "initial": "Mode de paiement initial",
+          "refund": "Mode de remboursement",
+          "delay": "Délai"
+        },
+        "rows": {
+          "cod": {
+            "initial": "Cash-on-Delivery (COD)",
+            "refund": "Crédit wallet Feredia",
+            "delay": "Immédiat"
+          },
+          "momo": {
+            "initial": "Mobile Money",
+            "refund": "Retour sur le compte Mobile Money",
+            "delay": "3 – 5 jours ouvrés"
+          }
+        }
+      },
+      "amount": {
+        "title": "8.2 Montant remboursé",
+        "text": "Le remboursement couvre le <b>prix des produits concernés</b>. Les frais de livraison sont remboursés si le retour est dû à une erreur du vendeur (mauvais produit, produit endommagé). En cas de rétractation de l'acheteur, les frais de livraison restent à sa charge."
+      }
+    },
+    "casSpeciaux": {
+      "title": "Cas spéciaux",
+      "absent": {
+        "title": "9.1 Client absent à la livraison",
+        "text": "Si le client est absent lors de la livraison, le coursier tente de le contacter par téléphone. En l'absence de réponse, une seconde tentative de livraison peut être programmée. Après 2 tentatives infructueuses, le colis est retourné au vendeur et des frais de retour peuvent s'appliquer."
+      },
+      "damaged": {
+        "title": "9.2 Colis endommagé en transit",
+        "text": "Si le colis est visiblement endommagé à l'arrivée du coursier, <b>refusez la livraison</b> lors de l'étape de vérification et sélectionnez le motif « Produit endommagé », puis adressez votre réclamation au support à <mail>support@sugu.pro</mail>."
+      },
+      "change": {
+        "title": "9.3 Changement de mode de livraison",
+        "text": "Si une livraison à domicile n'est pas possible, vous pouvez demander un changement vers un <b>retrait en point de collecte</b> (sous réserve de disponibilité) tant que la commande n'est pas encore expédiée."
+      }
+    },
+    "contact": {
+      "title": "Contact livraison",
+      "intro": "Pour toute question relative à votre livraison :",
+      "team": "Support Client Feredia",
+      "email": "Email : <mail>support@sugu.pro</mail>",
+      "chat": "Chat en ligne : <chat>ouvrir le chat support</chat>"
+    },
+    "crossLinks": {
+      "terms": {
+        "title": "Conditions générales",
+        "desc": "CGU et CGV complètes"
+      },
+      "antiFraud": {
+        "title": "Politique anti-fraude",
+        "desc": "Nos mesures de protection"
+      }
+    }
+  },
+  "privacy": {
+    "meta": {
+      "title": "Politique de Confidentialité — Feredia",
+      "description": "Politique de confidentialité de Feredia : découvrez comment nous collectons, utilisons et protégeons vos données personnelles conformément à la Convention de Malabo (Union Africaine), aux lois nationales de la zone UEMOA et aux cadres AES (Burkina, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+      "ogTitle": "Politique de Confidentialité — Feredia",
+      "ogDescription": "Découvrez comment Feredia protège vos données personnelles dans l'espace AES, CEDEAO et UEMOA conformément à la Convention de Malabo."
+    },
+    "hero": {
+      "title": "Politique de Confidentialité",
+      "intro": "Chez Feredia, la protection de vos données personnelles est une priorité. Cette politique détaille nos pratiques conformément à la <bw>Convention de Malabo</bw> de l'Union Africaine, aux <bw>lois nationales</bw> de protection des données en vigueur dans les 8 pays UEMOA — qu'ils relèvent de l''<bw>AES</bw> (Burkina Faso, Mali, Niger) ou de la <bw>CEDEAO</bw> (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)."
+    },
+    "toc": {
+      "responsable": "Responsable du traitement",
+      "collecte": "Données collectées",
+      "finalites": "Finalités du traitement",
+      "baseLegale": "Base légale",
+      "partage": "Partage des données",
+      "securite": "Sécurité des données",
+      "duree": "Durée de conservation",
+      "droits": "Vos droits",
+      "cookies": "Cookies et traceurs",
+      "mineurs": "Protection des mineurs",
+      "modifications": "Modifications",
+      "contact": "Contact"
+    },
+    "sections": {
+      "responsable": {
+        "title": "Responsable du traitement",
+        "p1": "Le responsable du traitement des données à caractère personnel collectées via la plateforme <b>feredia.com</b> et l'application mobile Feredia est :",
+        "company": "SCYENS SARL",
+        "address": "Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso (État membre de l''<b>AES</b>)",
+        "zone": "Zone de service : 8 pays UEMOA — <b>AES</b> (Burkina Faso, Mali, Niger) et <b>CEDEAO</b> (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)",
+        "dpo": "Email du DPO : <mail>dpo@sugu.pro</mail>",
+        "p2": "Conformément à la <b>Convention de Malabo</b> de l'Union Africaine (2014), instrument panafricain commun aux pays AES et CEDEAO, et aux <b>lois nationales</b> de protection des données en vigueur dans la zone UEMOA — notamment la <b>Loi N°001-2021/AN</b> du Burkina Faso (loi du siège social, AES), la Loi N°2013-015 au Mali (AES), la Loi N°2017-28 au Niger (AES), la Loi N°2017-547 en Côte d'Ivoire (CEDEAO), la Loi N°2008-12 au Sénégal (CEDEAO), la Loi N°2017-20 au Bénin (CEDEAO), la Loi N°2019-014 au Togo (CEDEAO) et le cadre national en Guinée-Bissau (CEDEAO) — Feredia s'engage à respecter l'ensemble des obligations qui lui incombent, sous le contrôle de l'autorité de protection des données du pays de résidence de l'utilisateur. L''<b>Acte Additionnel A/SA.1/01/10 de la CEDEAO</b> demeure applicable dans les pays restés membres de la CEDEAO ; pour les pays de l'AES, ce sont les lois nationales transposées (issues de ce cadre) qui demeurent en vigueur en attendant l'adoption d'un cadre AES dédié."
+      },
+      "collecte": {
+        "title": "Données collectées",
+        "intro": "Dans le cadre de l'utilisation de nos services, nous collectons les catégories de données suivantes :",
+        "identification": {
+          "title": "Données d'identification",
+          "i1": "Nom complet, prénom",
+          "i2": "Adresse email",
+          "i3": "Numéro de téléphone (format E.164)",
+          "i4": "Photo de profil (optionnelle)",
+          "i5": "Type d'utilisateur (acheteur, vendeur, livreur)"
+        },
+        "orders": {
+          "title": "Données de commandes",
+          "i1": "Historique des commandes et numéros de suivi",
+          "i2": "Adresses de livraison",
+          "i3": "Montants des transactions (en FCFA — XOF, monnaie de la zone UEMOA)",
+          "i4": "Mode de paiement utilisé (Cash-on-Delivery, Mobile Money — Orange Money, Moov Money, MTN MoMo, Wave, Free Money, etc. selon le pays)",
+          "i5": "Codes de vérification de livraison (stockés sous forme de hash cryptographique)"
+        },
+        "technical": {
+          "title": "Données techniques",
+          "i1": "Adresse IP (masquée dans les logs après 30 jours)",
+          "i2": "Identifiant de l'appareil (FCM token pour les notifications push)",
+          "i3": "User-Agent du navigateur (tronqué à 200 caractères)",
+          "i4": "Données de géolocalisation (uniquement pour les coursiers en service, avec consentement)"
+        },
+        "sellers": {
+          "title": "Données vendeurs",
+          "i1": "Nom commercial et raison sociale",
+          "i2": "Numéro RCCM et identifiant fiscal national (IFU, NINEA, CC/IDU, NIF selon le pays UEMOA d'immatriculation)",
+          "i3": "Informations bancaires pour les versements (IBAN / numéro Mobile Money) — <b>stockées de manière chiffrée et masquées dans l'interface</b>",
+          "i4": "Score de fiabilité (calculé automatiquement, non public)"
+        }
+      },
+      "finalites": {
+        "title": "Finalités du traitement",
+        "intro": "Vos données sont traitées pour les finalités suivantes :",
+        "headPurpose": "Finalité",
+        "headBasis": "Base légale",
+        "rows": {
+          "r1": {
+            "purpose": "Création et gestion de votre compte",
+            "basis": "Exécution du contrat"
+          },
+          "r2": {
+            "purpose": "Traitement et suivi des commandes",
+            "basis": "Exécution du contrat"
+          },
+          "r3": {
+            "purpose": "Vérification de livraison (code à 6 chiffres)",
+            "basis": "Exécution du contrat"
+          },
+          "r4": {
+            "purpose": "Gestion des paiements et du wallet vendeur",
+            "basis": "Exécution du contrat"
+          },
+          "r5": {
+            "purpose": "Détection de fraude et scoring de fiabilité",
+            "basis": "Intérêt légitime"
+          },
+          "r6": {
+            "purpose": "Résolution des litiges et support client",
+            "basis": "Intérêt légitime"
+          },
+          "r7": {
+            "purpose": "Notifications push, email et WhatsApp",
+            "basis": "Consentement"
+          },
+          "r8": {
+            "purpose": "Amélioration des services et statistiques",
+            "basis": "Intérêt légitime"
+          },
+          "r9": {
+            "purpose": "Obligations légales et fiscales",
+            "basis": "Obligation légale"
+          }
+        }
+      },
+      "baseLegale": {
+        "title": "Base légale du traitement",
+        "intro": "Conformément à la <b>Convention de Malabo</b> (UA, 2014) et aux lois nationales de protection des données en vigueur dans les pays AES et CEDEAO, tout traitement de données à caractère personnel par Feredia repose sur l'une des bases légales suivantes :",
+        "i1": "<b>Exécution du contrat</b> — Le traitement est nécessaire à l'exécution du contrat de vente en ligne entre l'acheteur et le vendeur, dont Feredia est l'intermédiaire au sens des lois nationales sur les transactions électroniques (issues du cadre <b>CEDEAO</b> — Acte Additionnel A/SA.2/01/10 — pour les pays CEDEAO et demeurées en vigueur dans les pays <b>AES</b>).",
+        "i2": "<b>Consentement</b> — Pour les communications marketing, les notifications WhatsApp et la géolocalisation des coursiers. Le consentement peut être retiré à tout moment.",
+        "i3": "<b>Intérêt légitime</b> — Pour la détection de fraude, le scoring de fiabilité des vendeurs et la sécurité de la plateforme. Ces traitements sont proportionnés et ne portent pas atteinte aux droits fondamentaux des personnes.",
+        "i4": "<b>Obligation légale</b> — Pour la conservation des données de facturation et de transaction, conformément à l''<b>Acte Uniforme OHADA</b> portant Droit Commercial Général (socle commun aux 8 pays AES et CEDEAO) et aux obligations fiscales nationales."
+      },
+      "partage": {
+        "title": "Partage des données",
+        "intro": "Vos données ne sont <b>jamais vendues</b> à des tiers. Elles peuvent être partagées dans les cas strictement nécessaires suivants :",
+        "i1": "<b>Vendeurs partenaires</b> — Nom, adresse de livraison et numéro de commande, nécessaires à l'exécution de votre commande. Le vendeur ne reçoit jamais votre email ni votre numéro de téléphone personnel, sauf si vous le communiquez directement.",
+        "i2": "<b>Agences de livraison et coursiers</b> — Nom, adresse de livraison et informations de contact nécessaires à la livraison. Les numéros de téléphone sont masqués dans les interfaces coursier.",
+        "i3": "<b>Prestataires techniques</b> — Firebase (notifications push), fournisseur d'hébergement cloud (infrastructure). Ces prestataires sont contractuellement tenus au respect de la confidentialité.",
+        "i4": "<b>Autorités compétentes</b> — Sur réquisition judiciaire ou demande de l'autorité nationale de protection des données du pays concerné (CIL au Burkina Faso, APDP au Mali, HAPDP au Niger — pays AES ; ARTCI/CTPD en Côte d'Ivoire, CDP au Sénégal, APDP au Bénin, IPDCP au Togo — pays CEDEAO), dans le cadre des dispositions légales en vigueur.",
+        "transfersTitle": "Transferts internationaux",
+        "transfersText": "Certaines données techniques transitent par des serveurs situés hors de la zone UEMOA (notifications Firebase, CDN). Ces transferts sont encadrés par des clauses contractuelles conformes aux recommandations des autorités nationales de protection des données et aux principes de la <b>Convention de Malabo</b> (Union Africaine), instrument commun aux pays AES et CEDEAO."
+      },
+      "securite": {
+        "title": "Sécurité des données",
+        "intro": "Feredia met en œuvre des mesures techniques et organisationnelles avancées pour protéger vos données :",
+        "measures": {
+          "tls": {
+            "label": "Chiffrement TLS/SSL",
+            "desc": "Toutes les communications sont chiffrées en transit (HTTPS)"
+          },
+          "hash": {
+            "label": "Hachage des codes",
+            "desc": "Les codes de livraison sont stockés sous forme de hash, jamais en clair"
+          },
+          "locking": {
+            "label": "Verrouillage pessimiste",
+            "desc": "Les transactions financières utilisent des verrous en base de données"
+          },
+          "token": {
+            "label": "Authentification par token",
+            "desc": "API sécurisée via Laravel Sanctum avec tokens à durée limitée"
+          },
+          "pii": {
+            "label": "Masquage PII",
+            "desc": "Téléphones et IBAN masqués dans les logs et les interfaces"
+          },
+          "rateLimit": {
+            "label": "Limitation de débit",
+            "desc": "Protection contre les attaques par force brute (rate limiting)"
+          },
+          "audit": {
+            "label": "Audit trail",
+            "desc": "Toute opération sensible est journalisée avec horodatage"
+          },
+          "idempotency": {
+            "label": "Idempotence",
+            "desc": "Les opérations financières ont des clés d'idempotence anti-doublon"
+          }
+        }
+      },
+      "duree": {
+        "title": "Durée de conservation",
+        "headCategory": "Catégorie de données",
+        "headDuration": "Durée",
+        "rows": {
+          "r1": {
+            "category": "Données de compte actif",
+            "duration": "Durée de la relation commerciale"
+          },
+          "r2": {
+            "category": "Données de compte supprimé",
+            "duration": "Anonymisées sous 30 jours, sauf obligations légales"
+          },
+          "r3": {
+            "category": "Données de commande et facturation",
+            "duration": "10 ans (obligation comptable — Art. 24 AUDCG OHADA)"
+          },
+          "r4": {
+            "category": "Données de paiement wallet",
+            "duration": "10 ans (obligation fiscale)"
+          },
+          "r5": {
+            "category": "Logs de connexion (IP, User-Agent)",
+            "duration": "6 mois (IP masquée après 30 jours)"
+          },
+          "r6": {
+            "category": "Codes de vérification livraison",
+            "duration": "90 jours après livraison, puis supprimés"
+          },
+          "r7": {
+            "category": "Données de scoring fraude",
+            "duration": "90 jours glissants"
+          },
+          "r8": {
+            "category": "Données de prospection marketing",
+            "duration": "3 ans après le dernier contact"
+          }
+        }
+      },
+      "droits": {
+        "title": "Vos droits",
+        "intro": "Conformément à la <b>Convention de Malabo</b> (Union Africaine) et aux lois nationales de protection des données dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo) — vous disposez des droits suivants :",
+        "rights": {
+          "access": {
+            "right": "Droit d'accès",
+            "desc": "Obtenir la confirmation que vos données sont traitées et en recevoir une copie."
+          },
+          "rectification": {
+            "right": "Droit de rectification",
+            "desc": "Faire corriger vos données inexactes ou incomplètes."
+          },
+          "erasure": {
+            "right": "Droit de suppression",
+            "desc": "Demander l'effacement de vos données, sous réserve des obligations légales de conservation."
+          },
+          "objection": {
+            "right": "Droit d'opposition",
+            "desc": "Vous opposer au traitement pour des motifs légitimes, notamment pour le marketing direct."
+          },
+          "portability": {
+            "right": "Droit à la portabilité",
+            "desc": "Recevoir vos données dans un format structuré et couramment utilisé."
+          },
+          "withdrawal": {
+            "right": "Retrait du consentement",
+            "desc": "Retirer votre consentement à tout moment pour les traitements fondés sur celui-ci (notifications, WhatsApp, géolocalisation)."
+          }
+        },
+        "howTitle": "Comment exercer vos droits ?",
+        "howText": "Envoyez votre demande à <mail>dpo@sugu.pro</mail> en joignant une copie d'une pièce d'identité. Nous répondrons sous <b>30 jours</b> maximum.",
+        "authority": "En cas de litige, vous pouvez saisir l''<b>autorité de protection des données de votre pays de résidence</b> :",
+        "aesTitle": "Pays AES :",
+        "aes": {
+          "bf": "<b>Burkina Faso</b> — CIL — <cil>www.cil.bf</cil>",
+          "ml": "<b>Mali</b> — APDP",
+          "ne": "<b>Niger</b> — HAPDP"
+        },
+        "cedeaoTitle": "Pays CEDEAO :",
+        "cedeao": {
+          "ci": "<b>Côte d'Ivoire</b> — ARTCI / CTPD — <artci>www.artci.ci</artci>",
+          "sn": "<b>Sénégal</b> — CDP — <cdp>www.cdp.sn</cdp>",
+          "bj": "<b>Bénin</b> — APDP — <apdp>apdp.bj</apdp>",
+          "tg": "<b>Togo</b> — IPDCP — <ipdcp>ipdcp.tg</ipdcp>",
+          "gw": "<b>Guinée-Bissau</b> — autorité nationale compétente"
+        }
+      },
+      "cookies": {
+        "title": "Cookies et traceurs",
+        "p1": "Feredia utilise des cookies strictement nécessaires au fonctionnement du site. Les cookies analytiques et marketing ne sont déposés qu'avec votre consentement explicite.",
+        "headType": "Type",
+        "headPurpose": "Finalité",
+        "headDuration": "Durée",
+        "rows": {
+          "essential": {
+            "type": "Essentiels",
+            "purpose": "Session, panier, authentification",
+            "duration": "Session / 30 jours"
+          },
+          "analytics": {
+            "type": "Analytiques",
+            "purpose": "Mesure d'audience anonymisée",
+            "duration": "13 mois max"
+          },
+          "marketing": {
+            "type": "Marketing",
+            "purpose": "Personnalisation des recommandations",
+            "duration": "6 mois max"
+          }
+        },
+        "p2": "Vous pouvez gérer vos préférences cookies à tout moment depuis les paramètres de votre navigateur ou via notre bandeau de consentement."
+      },
+      "mineurs": {
+        "title": "Protection des mineurs",
+        "p1": "Les services de Feredia sont destinés aux personnes âgées de <b>18 ans et plus</b>, ou de 16 ans avec le consentement d'un représentant légal, conformément à la <b>Convention de Malabo</b> et aux dispositions nationales applicables dans les pays AES et CEDEAO de la zone UEMOA. Nous ne collectons pas sciemment de données de mineurs de moins de 16 ans."
+      },
+      "modifications": {
+        "title": "Modifications de cette politique",
+        "p1": "Nous pouvons mettre à jour cette politique pour refléter les évolutions de nos pratiques ou de la réglementation. Toute modification substantielle sera notifiée par email et/ou notification push au moins <b>15 jours</b> avant son entrée en vigueur.",
+        "p2": "La date de dernière mise à jour figure en haut de cette page."
+      },
+      "contact": {
+        "title": "Contact",
+        "intro": "Pour toute question relative à vos données personnelles :",
+        "dpoTitle": "Délégué à la Protection des Données (DPO)",
+        "email": "Email : <mail>dpo@sugu.pro</mail>",
+        "address": "Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso"
+      }
+    },
+    "references": {
+      "panAfricanTitle": "Cadre panafricain (commun aux 8 pays)",
+      "malabo": "Convention de l'Union Africaine sur la cybersécurité et la protection des données à caractère personnel (Convention de Malabo, 2014)",
+      "audcg": "Acte Uniforme OHADA relatif au Droit Commercial Général (AUDCG) — Obligations comptables",
+      "cedeaoTitle": "Cadre CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)",
+      "cedeaoData": "Acte Additionnel A/SA.1/01/10 de la CEDEAO — Protection des données à caractère personnel",
+      "cedeaoTransactions": "Acte Additionnel A/SA.2/01/10 de la CEDEAO — Transactions électroniques",
+      "aesTitle": "Cadre AES (Burkina Faso, Mali, Niger)",
+      "aesTreaty": "Traité de la Confédération de l'Alliance des États du Sahel (2024) et droit dérivé émergent",
+      "aesNational": "Lois nationales transposant l'ancien cadre CEDEAO, demeurées en vigueur",
+      "nationalTitle": "Lois nationales de protection des données",
+      "nationalAes": "Pays AES — Loi N°001-2021/AN (BF) ; Loi N°2013-015 (ML) ; Loi N°2017-28 (NE)",
+      "nationalCedeao": "Pays CEDEAO — Loi N°2017-547 (CI) ; Loi N°2008-12 (SN) ; Loi N°2017-20 (BJ) ; Loi N°2019-014 (TG) ; cadre national (GW)"
+    }
+  },
+  "terms": {
+    "meta": {
+      "title": "Conditions Générales d'Utilisation — Feredia",
+      "description": "Conditions générales d'utilisation et de vente de la marketplace Feredia. Règles applicables aux acheteurs, vendeurs, agences de livraison et coursiers dans la zone UEMOA — pays AES (Burkina Faso, Mali, Niger) et CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo).",
+      "ogTitle": "Conditions Générales d'Utilisation — Feredia",
+      "ogDescription": "CGU et CGV de la marketplace Feredia — droits et obligations de chaque partie prenante."
+    },
+    "hero": {
+      "title": "Conditions Générales",
+      "intro": "Conditions d'utilisation et de vente de la marketplace Feredia. En utilisant nos services, vous acceptez les présentes conditions."
+    },
+    "toc": {
+      "objet": "Objet et champ d'application",
+      "definitions": "Définitions",
+      "inscription": "Inscription et compte",
+      "marketplace": "Fonctionnement de la marketplace",
+      "commandes": "Commandes et processus de vente",
+      "prix": "Prix et paiements",
+      "livraison": "Livraison et vérification",
+      "wallet": "Portefeuille vendeur (Wallet)",
+      "litiges": "Litiges et réclamations",
+      "obligationsVendeur": "Obligations des vendeurs",
+      "obligationsAcheteur": "Obligations des acheteurs",
+      "obligationsLivreur": "Obligations des livreurs",
+      "interdictions": "Produits et comportements interdits",
+      "propriete": "Propriété intellectuelle",
+      "responsabilite": "Limitation de responsabilité",
+      "resiliation": "Résiliation et sanctions",
+      "droitApplicable": "Droit applicable et juridiction",
+      "modificationsCgu": "Modifications des CGU"
+    },
+    "objet": {
+      "title": "Objet et champ d'application",
+      "p1": "Les présentes Conditions Générales d'Utilisation et de Vente (ci-après « CGU/CGV ») régissent l'accès et l'utilisation de la plateforme <b>Feredia</b> (site web <site>feredia.com</site> et application mobile), éditée par <b>SCYENS SARL</b>. Feredia déploie ses services dans les 8 pays de la zone <b>UEMOA</b>, regroupant les États membres de l''<b>Alliance des États du Sahel (AES)</b> — Burkina Faso, Mali, Niger — et les États de l'Afrique de l'Ouest restés membres de la <b>CEDEAO</b> — Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo.",
+      "p2": "Feredia est une marketplace, c'est-à-dire un intermédiaire technique mettant en relation des vendeurs professionnels et des acheteurs, conformément à l''<b>Acte Uniforme OHADA</b> relatif au Droit Commercial Général (commun aux 8 pays), aux <b>lois nationales</b> sur les transactions électroniques en vigueur dans chaque État (Loi N°045-2009/AN du 10 novembre 2009 au Burkina Faso, Loi N°2013-450 en Côte d'Ivoire, Loi N°2008-08 au Sénégal, Loi N°2017-20 au Bénin, etc.) — pour partie issues de la transposition de l''<b>Acte Additionnel A/SA.2/01/10 de la CEDEAO</b> et appelées à évoluer dans le cadre du droit dérivé <b>AES</b> émergent.",
+      "p3": "L'utilisation des services Feredia implique l'acceptation pleine et entière des présentes CGU/CGV. En cas de désaccord, l'utilisateur doit cesser immédiatement d'utiliser la plateforme."
+    },
+    "definitions": {
+      "title": "Définitions",
+      "term": "Terme",
+      "definition": "Définition",
+      "rows": {
+        "platform": {
+          "term": "Plateforme",
+          "definition": "Le site web feredia.com et l'application mobile Feredia"
+        },
+        "buyer": {
+          "term": "Acheteur / Client",
+          "definition": "Toute personne physique inscrite effectuant un achat"
+        },
+        "seller": {
+          "term": "Vendeur",
+          "definition": "Personne physique ou morale proposant des produits à la vente via Feredia"
+        },
+        "store": {
+          "term": "Store",
+          "definition": "Boutique virtuelle du vendeur sur la plateforme"
+        },
+        "agency": {
+          "term": "Agence",
+          "definition": "Société de livraison partenaire gérant les coursiers"
+        },
+        "courier": {
+          "term": "Coursier",
+          "definition": "Personne physique effectuant la livraison pour le compte d'une agence"
+        },
+        "cod": {
+          "term": "COD",
+          "definition": "Cash-on-Delivery — paiement à la livraison en espèces"
+        },
+        "wallet": {
+          "term": "Wallet",
+          "definition": "Portefeuille électronique du vendeur crédité après livraison confirmée"
+        },
+        "deliveryCode": {
+          "term": "Code de livraison",
+          "definition": "Code à 6 chiffres envoyé au client pour confirmer la réception"
+        }
+      }
+    },
+    "inscription": {
+      "title": "Inscription et compte",
+      "conditions": {
+        "title": "3.1 Conditions d'inscription",
+        "p1": "L'inscription est ouverte à toute personne physique âgée d'au moins <b>18 ans</b> (ou 16 ans avec autorisation parentale) et disposant de la capacité juridique, ou à toute personne morale légalement constituée dans un État membre de l'UEMOA — qu'il relève de l''<b>AES</b> (Burkina Faso, Mali, Niger) ou de la <b>CEDEAO</b> (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)."
+      },
+      "data": {
+        "title": "3.2 Données obligatoires",
+        "p1": "Lors de l'inscription, l'utilisateur fournit : nom complet, adresse email valide, numéro de téléphone au format international (E.164) et mot de passe sécurisé. Les vendeurs doivent en outre fournir leurs identifiants commerciaux nationaux (RCCM et identifiant fiscal — IFU au Burkina/Bénin/Niger/Mali, NINEA au Sénégal, CC/IDU en Côte d'Ivoire, NIF au Togo) ainsi que leurs coordonnées bancaires ou Mobile Money."
+      },
+      "security": {
+        "title": "3.3 Sécurité du compte",
+        "p1": "L'utilisateur est seul responsable de la confidentialité de ses identifiants. Toute activité réalisée sous son compte est présumée effectuée par lui. En cas d'utilisation non autorisée, il doit immédiatement en informer Feredia à <mail>support@sugu.pro</mail>."
+      },
+      "identity": {
+        "title": "3.4 Vérification d'identité",
+        "p1": "Feredia se réserve le droit de demander des justificatifs d'identité et/ou d'activité commerciale à tout moment, conformément aux obligations de vigilance. Le refus de fournir ces documents peut entraîner la suspension du compte."
+      }
+    },
+    "marketplace": {
+      "title": "Fonctionnement de la marketplace",
+      "role": {
+        "title": "4.1 Rôle d'intermédiaire",
+        "p1": "Feredia agit en qualité d'hébergeur et d'intermédiaire technique au sens des lois nationales sur les transactions électroniques applicables dans chaque pays d'intervention, qu'elles relèvent du cadre <b>CEDEAO</b> (Acte Additionnel A/SA.2/01/10), du cadre <b>AES</b> (en cours d'élaboration, lois nationales en vigueur) ou des Actes Uniformes <b>OHADA</b>. Feredia n'est <b>ni vendeur ni acheteur</b> des produits proposés. Le contrat de vente est conclu directement entre l'acheteur et le vendeur."
+      },
+      "commission": {
+        "title": "4.2 Commission",
+        "p1": "Feredia perçoit une commission sur chaque vente réalisée. Le taux est communiqué au vendeur lors de son inscription et peut être révisé avec un préavis de <b>30 jours</b>. Les frais de livraison sont facturés séparément."
+      },
+      "catalog": {
+        "title": "4.3 Catalogue produits",
+        "p1": "Les vendeurs sont seuls responsables du contenu de leurs fiches produits (description, photos, prix, stock). Feredia se réserve le droit de retirer tout produit contrevenant aux présentes CGU ou à la législation en vigueur."
+      }
+    },
+    "commandes": {
+      "title": "Commandes et processus de vente",
+      "placing": {
+        "title": "5.1 Passation de commande",
+        "p1": "L'acheteur passe commande en ajoutant des produits au panier puis en validant. Chaque commande reçoit un numéro unique (format : <code>SU-YYYY-NNNNNN</code>). La commande ne vaut pas encore acceptation tant que le vendeur ne l'a pas confirmée."
+      },
+      "confirmation": {
+        "title": "5.2 Confirmation vendeur",
+        "p1": "Le vendeur dispose d'un délai de <b>48 heures</b> pour confirmer la commande. Un rappel automatique est envoyé à 24h du délai. Passé 48h sans confirmation, la commande est <b>automatiquement annulée</b> et le client est notifié."
+      },
+      "snapshot": {
+        "title": "5.3 Snapshot de prix",
+        "p1": "Au moment de la validation de commande, un <b>instantané des prix</b> est capturé et enregistré dans les métadonnées de chaque article. Aucune modification de prix postérieure à la commande ne peut affecter le montant facturé."
+      },
+      "cancellation": {
+        "title": "5.4 Annulation",
+        "p1": "L'acheteur ne peut pas annuler lui-même une commande depuis la plateforme. Toute demande d'annulation est adressée au support de Feredia à <mail>support@sugu.pro</mail>, en indiquant le numéro de la commande ; Feredia l'examine au regard de l'état de la commande. Le vendeur peut annuler avant l'expédition (statut « processing » max). Les annulations abusives répétées impactent le score de fiabilité de l'acteur concerné."
+      }
+    },
+    "prix": {
+      "title": "Prix et paiements",
+      "currency": {
+        "title": "6.1 Monnaie",
+        "p1": "Tous les prix sont affichés et facturés en <b>Franc CFA (XOF)</b>, monnaie commune ayant cours légal dans l'ensemble des 8 États membres de l''<b>Union Économique et Monétaire Ouest-Africaine (UEMOA)</b>, émise par la BCEAO."
+      },
+      "methods": {
+        "title": "6.2 Modes de paiement",
+        "p1": "Feredia propose le paiement par <b>Cash-on-Delivery (COD)</b> — paiement en espèces au coursier à la livraison — et par <b>Mobile Money</b> selon la disponibilité dans le pays de l'acheteur : Orange Money, Moov Money, MTN MoMo, Wave, Free Money, Wizall, ainsi que les autres opérateurs agréés par la BCEAO."
+      },
+      "tax": {
+        "title": "6.3 Conformité fiscale",
+        "p1": "Les vendeurs sont responsables de leurs obligations fiscales propres dans leur pays de résidence (déclarations auprès de la DGI/DGID nationale, TVA, impôts sur les bénéfices). Feredia émet un relevé mensuel des commissions perçues. Les obligations de facturation électronique sont respectées conformément aux <b>Actes Uniformes OHADA</b> (communs aux 8 pays) et aux réglementations fiscales nationales applicables — qu'elles relèvent du cadre AES (BF, ML, NE) ou CEDEAO (BJ, CI, GW, SN, TG)."
+      }
+    },
+    "livraison": {
+      "title": "Livraison et vérification",
+      "delays": {
+        "title": "7.1 Délais de livraison",
+        "p1": "Les délais de livraison sont indicatifs et dépendent de la zone géographique, de la disponibilité des coursiers et des conditions extérieures. Feredia ne peut être tenu responsable des retards sauf en cas de faute avérée."
+      },
+      "check": {
+        "title": "7.2 Vérification des produits",
+        "p1": "À la réception, l'acheteur <b>doit vérifier les produits</b> en présence du coursier. Il peut accepter ou refuser les produits. En cas de refus (produit endommagé, non conforme ou manquant), le colis est retourné au vendeur et l'acheteur adresse sa réclamation au support à <mail>support@sugu.pro</mail>."
+      },
+      "cod": {
+        "title": "7.3 Paiement COD",
+        "p1": "Après acceptation des produits, l'acheteur paie le montant exact au coursier. Le coursier confirme la réception du paiement dans l'application. Le montant doit correspondre exactement au total de la commande."
+      },
+      "code": {
+        "title": "7.4 Code de livraison",
+        "p1": "Après paiement COD, un <b>code de livraison à 6 chiffres</b> est envoyé au client par notification push. Le client communique ce code oralement au coursier, qui le saisit pour confirmer la livraison. Ce mécanisme constitue la preuve de remise.",
+        "warningTitle": "Sécurité",
+        "warning": "Ne partagez jamais votre code de livraison avant d'avoir vérifié les produits ET effectué le paiement. Le code est votre preuve de réception. Le coursier dispose de 3 tentatives maximum pour saisir le code."
+      },
+      "proof": {
+        "title": "7.5 Preuve de livraison",
+        "p1": "La saisie correcte du code de livraison par le coursier constitue la preuve de remise du colis. Cette vérification déclenche le passage du statut de commande à « Livré » et ouvre une période de garantie d'au moins 72 heures, au terme de laquelle le wallet du vendeur est crédité (après déduction de la commission Feredia)."
+      }
+    },
+    "wallet": {
+      "title": "Portefeuille vendeur (Wallet)",
+      "credit": {
+        "title": "8.1 Crédit du wallet",
+        "p1": "Le wallet du vendeur est crédité <b>à partir de 72 heures après la confirmation de livraison</b> (code de livraison vérifié). Pendant cette période de garantie, le montant de la vente n'est pas encore dans le wallet et ne peut pas être retiré. Le montant crédité correspond au prix de vente <b>moins la commission Feredia</b> et les éventuels frais de livraison pris en charge."
+      },
+      "payout": {
+        "title": "8.2 Retrait (payout)",
+        "intro": "Les vendeurs peuvent demander un retrait sous conditions :",
+        "items": {
+          "min": "Montant minimum : <b>5 000 FCFA</b>",
+          "max": "Montant maximum par retrait : <b>5 000 000 FCFA</b>",
+          "daily": "Limite journalière : <b>10 000 000 FCFA</b>",
+          "pending": "Maximum <b>3 demandes de retrait simultanées</b> en attente",
+          "fees": "Frais de retrait : <b>gratuit</b> (inclus dans la commission de vente de 5%)",
+          "delay": "Délai de traitement : <b>24 à 48 heures ouvrées</b>",
+          "verified": "Le compte de versement (mobile money ou bancaire) doit avoir été <b>vérifié par Feredia</b> avant tout retrait ; le modifier demande une nouvelle vérification",
+          "reserved": "Le montant demandé est réservé dès la demande et restitué si elle est refusée"
+        }
+      },
+      "security": {
+        "title": "8.3 Sécurité financière",
+        "p1": "Toutes les opérations sur le wallet sont enregistrées dans un journal d'audit immuable. En cas de suspicion de fraude ou de litige, Feredia se réserve le droit de geler temporairement le wallet le temps de l'investigation."
+      }
+    },
+    "litiges": {
+      "title": "Litiges et réclamations",
+      "claims": {
+        "title": "9.1 Réclamations",
+        "p1": "En cas de problème avec une commande (produit non conforme, endommagé, manquant), l'acheteur adresse sa réclamation au support de Feredia à <mail>support@sugu.pro</mail>, en indiquant le numéro de la commande et, si possible, des photos du problème. Aucun litige ne peut être ouvert directement depuis l'espace client.",
+        "p2": "Une demande de retour est faite dans les <b>48 heures suivant la livraison</b>, et dans les <b>24 heures</b> pour les produits frais."
+      },
+      "mediation": {
+        "title": "9.2 Médiation",
+        "p1": "Feredia intervient en qualité de médiateur entre l'acheteur et le vendeur. L'équipe support examine les preuves (photos, historique de commande, tracking) et propose une résolution dans un délai de <b>5 jours ouvrés</b>."
+      },
+      "refund": {
+        "title": "9.3 Remboursement",
+        "p1": "En cas de résolution en faveur de l'acheteur, le remboursement est effectué sur le wallet de l'acheteur. Les montants peuvent être débités du wallet vendeur si la responsabilité du vendeur est établie."
+      },
+      "external": {
+        "title": "9.4 Recours externes",
+        "intro": "Si la médiation Feredia ne vous satisfait pas, vous pouvez saisir, selon votre pays de résidence :",
+        "items": {
+          "consumer": "L''<b>autorité nationale de protection du consommateur</b> (DGCRF/DGC au Burkina Faso, DGCC au Mali, DCQM au Niger, DGCCRF en Côte d'Ivoire, DCI au Sénégal, DCQRF au Togo, DPCC au Bénin, DGCEC en Guinée-Bissau)",
+          "court": "Le <b>Tribunal de commerce compétent</b> de votre lieu de résidence ou du siège du vendeur, conformément à l'Acte Uniforme OHADA (applicable dans les 8 pays AES et CEDEAO)",
+          "regulator": "L''<b>autorité nationale de régulation des communications électroniques</b> (ARCEP au Burkina/Togo/Bénin/Niger, AMRTP au Mali, ARTCI en Côte d'Ivoire, ARTP au Sénégal, ARN en Guinée-Bissau)",
+          "ccja": "La <b>Cour Commune de Justice et d'Arbitrage (CCJA)</b> de l'OHADA pour les litiges transfrontaliers — instance commune aux pays AES et CEDEAO",
+          "regional": "La <b>Cour de Justice de la CEDEAO</b> pour les ressortissants des pays CEDEAO, ou les juridictions de l''<b>AES</b> pour les ressortissants du Burkina Faso, du Mali et du Niger, conformément aux traités fondateurs respectifs"
+        }
+      }
+    },
+    "obligationsVendeur": {
+      "title": "Obligations des vendeurs",
+      "items": {
+        "i1": "Disposer d'un <b>RCCM</b> et d'un identifiant fiscal national valides (IFU, NINEA, CC/IDU, NIF selon le pays) pour les personnes morales, ou d'une pièce d'identité pour les personnes physiques exerçant une activité commerciale autorisée",
+        "i2": "Fournir des descriptions <b>exactes et non trompeuses</b> des produits",
+        "i3": "Respecter les prix affichés et ne pas les modifier après confirmation de commande",
+        "i4": "Confirmer ou refuser les commandes dans le <b>délai de 48 heures</b>",
+        "i5": "Emballer correctement les produits pour le transport",
+        "i6": "Garantir la conformité des produits avec la <b>réglementation du pays d'expédition et du pays de livraison</b> (normes nationales, normes UEMOA/CEDEAO, étiquetage, dates de péremption)",
+        "i7": "Ne pas vendre de produits contrefaits, volés, dangereux ou interdits",
+        "i8": "Maintenir un taux de rejet inférieur à <b>25%</b> sous peine de suspension automatique",
+        "i9": "Respecter les droits de propriété intellectuelle d'autrui"
+      }
+    },
+    "obligationsAcheteur": {
+      "title": "Obligations des acheteurs",
+      "items": {
+        "i1": "Fournir des <b>informations exactes</b> lors de l'inscription et de la commande",
+        "i2": "Fournir une <b>adresse de livraison précise et accessible</b>",
+        "i3": "Être présent ou représenté à l'adresse de livraison au créneau convenu",
+        "i4": "Vérifier les produits <b>en présence du coursier</b> avant de payer",
+        "i5": "Payer le montant exact de la commande (COD)",
+        "i6": "Ne communiquer le code de livraison qu''<b>après</b> vérification et paiement",
+        "i7": "Signaler tout problème au support (support@sugu.pro) dans les <b>48 heures suivant la livraison</b> (24 heures pour les produits frais)",
+        "i8": "Ne pas utiliser la plateforme à des fins frauduleuses (commandes fictives, abus de réclamations)"
+      }
+    },
+    "obligationsLivreur": {
+      "title": "Obligations des livreurs et agences",
+      "items": {
+        "i1": "Manipuler les colis avec <b>soin et diligence</b>",
+        "i2": "Respecter les <b>délais de livraison</b> communiqués",
+        "i3": "Permettre au client de <b>vérifier les produits</b> avant paiement",
+        "i4": "Collecter le montant exact du paiement COD et le confirmer dans l'application",
+        "i5": "Saisir le code de livraison communiqué par le client — <b>ne jamais forcer ou deviner le code</b>",
+        "i6": "Ne pas ouvrir, consommer ou substituer les produits du colis",
+        "i7": "Signaler immédiatement tout incident (colis endommagé, client absent, refus)",
+        "i8": "Les agences doivent maintenir leurs <b>licences de transport</b> à jour"
+      }
+    },
+    "interdictions": {
+      "title": "Produits et comportements interdits",
+      "products": {
+        "title": "13.1 Produits interdits",
+        "intro": "Sont formellement interdits à la vente sur Feredia :",
+        "items": {
+          "weapons": "Armes et munitions",
+          "drugs": "Stupéfiants et substances illicites",
+          "medicines": "Médicaments sans autorisation AMM",
+          "counterfeit": "Produits contrefaits",
+          "stolen": "Produits volés ou d'origine douteuse",
+          "animals": "Animaux vivants (sauf autorisation spéciale)",
+          "tobacco": "Tabac et cigarettes électroniques",
+          "adult": "Contenu pornographique",
+          "expired": "Produits périmés ou dangereux",
+          "organs": "Organes humains ou produits dérivés"
+        }
+      },
+      "behaviours": {
+        "title": "13.2 Comportements interdits",
+        "items": {
+          "i1": "Manipulation de prix ou enchères fictives",
+          "i2": "Création de faux avis ou faux comptes",
+          "i3": "Utilisation de bots ou scripts automatisés",
+          "i4": "Tentative d'accès non autorisé aux systèmes Feredia",
+          "i5": "Harcèlement, menaces ou discrimination envers les autres utilisateurs",
+          "i6": "Contournement des systèmes de sécurité (code de livraison, vérification)"
+        }
+      }
+    },
+    "propriete": {
+      "title": "Propriété intellectuelle",
+      "p1": "La marque <b>Feredia</b>, le logo, le design du site et de l'application, ainsi que l'ensemble des contenus produits par Feredia (textes, visuels, code source) sont protégés par le droit de la propriété intellectuelle et les dispositions de l''<b>Accord de Bangui (OAPI)</b> révisé en 2015.",
+      "p2": "Toute reproduction, représentation, modification ou exploitation non autorisée est constitutive de contrefaçon et sera poursuivie.",
+      "p3": "Les vendeurs garantissent qu'ils disposent de tous les droits nécessaires sur les contenus qu'ils publient (photos, descriptions). En cas de signalement de contrefaçon, Feredia applique une procédure de retrait conforme aux standards internationaux (notice and takedown)."
+    },
+    "responsabilite": {
+      "title": "Limitation de responsabilité",
+      "intro": "En qualité d'intermédiaire technique, Feredia :",
+      "items": {
+        "i1": "<b>N'est pas responsable</b> de la qualité, de la conformité ou de la disponibilité des produits vendus par les vendeurs tiers",
+        "i2": "<b>N'est pas responsable</b> des retards de livraison imputables aux agences ou aux conditions extérieures",
+        "i3": "<b>S'engage</b> à mettre en œuvre tous les moyens raisonnables pour assurer la disponibilité et la sécurité de la plateforme (obligation de moyens, non de résultat)",
+        "i4": "<b>S'engage</b> à intervenir en qualité de médiateur en cas de litige entre acheteur et vendeur"
+      },
+      "p2": "La responsabilité de Feredia est limitée au montant des commissions perçues sur la transaction litigieuse, sauf en cas de faute lourde ou de dol."
+    },
+    "resiliation": {
+      "title": "Résiliation et sanctions",
+      "byUser": {
+        "title": "16.1 Par l'utilisateur",
+        "p1": "Tout utilisateur peut supprimer son compte à tout moment depuis ses paramètres ou en contactant le support. La suppression est effective sous 30 jours, sauf commandes ou litiges en cours."
+      },
+      "byFeredia": {
+        "title": "16.2 Par Feredia",
+        "intro": "Feredia peut suspendre ou résilier un compte en cas de :",
+        "items": {
+          "i1": "Violation des présentes CGU",
+          "i2": "Taux de rejet produits supérieur à 25% (vendeurs)",
+          "i3": "Abus de litiges ou commandes frauduleuses (acheteurs)",
+          "i4": "Non-fourniture des justificatifs d'identité demandés",
+          "i5": "Inactivité prolongée (plus de 12 mois sans connexion)"
+        },
+        "p2": "La suspension est précédée d'un avertissement, sauf en cas de fraude avérée ou de danger immédiat."
+      }
+    },
+    "droitApplicable": {
+      "title": "Droit applicable et juridiction",
+      "p1": "Les présentes CGU/CGV sont régies par le <b>droit burkinabè</b>, complété par les <b>Actes Uniformes OHADA</b> (socle commun aux 8 pays AES et CEDEAO) et par les Règlements <b>UEMOA / BCEAO</b> (zone monétaire commune). Les dispositions impératives du droit national de l'acheteur — notamment en matière de protection du consommateur — demeurent applicables.",
+      "p2": "En cas de litige, les parties s'engagent à rechercher une solution amiable dans un délai de 30 jours via la médiation Feredia.",
+      "p3": "À défaut de résolution amiable, le litige sera porté, au choix de l'acheteur, devant le <b>tribunal de commerce compétent du lieu de sa résidence</b> dans la zone UEMOA (pays AES ou CEDEAO) ou devant le <b>Tribunal de Commerce de Ouagadougou</b>, conformément aux dispositions de l''<b>Acte Uniforme OHADA</b> relatif au Droit Commercial Général.",
+      "p4": "Pour les litiges transfrontaliers, les parties peuvent recourir à la <b>Cour Commune de Justice et d'Arbitrage (CCJA) de l'OHADA</b>, compétente sur l'ensemble des 8 pays d'intervention de Feredia indépendamment de leur appartenance à l'AES ou à la CEDEAO. À titre subsidiaire, les ressortissants CEDEAO peuvent saisir la <b>Cour de Justice de la CEDEAO</b> et les ressortissants AES les juridictions de l''<b>Alliance des États du Sahel</b>."
+    },
+    "modificationsCgu": {
+      "title": "Modifications des CGU",
+      "p1": "Feredia se réserve le droit de modifier les présentes CGU/CGV. Toute modification substantielle sera notifiée aux utilisateurs par email et/ou notification push au moins <b>30 jours</b> avant son entrée en vigueur.",
+      "p2": "L'utilisation continue de la plateforme après l'entrée en vigueur des nouvelles conditions vaut acceptation. En cas de désaccord, l'utilisateur peut résilier son compte dans les conditions prévues à l'article 16."
+    },
+    "references": {
+      "ohada": {
+        "title": "Cadre OHADA (commun aux 8 pays d'intervention)",
+        "items": {
+          "i1": "Acte Uniforme OHADA relatif au Droit Commercial Général (AUDCG)",
+          "i2": "Acte Uniforme OHADA portant organisation des procédures collectives d'apurement du passif",
+          "i3": "Cour Commune de Justice et d'Arbitrage (CCJA) — Juridiction supérieure OHADA"
+        }
+      },
+      "uemoa": {
+        "title": "Cadre monétaire UEMOA / BCEAO",
+        "items": {
+          "i1": "Traité de l'UEMOA (1994) et Règlement N°15/2002/CM/UEMOA — Systèmes de paiement",
+          "i2": "Tarif Extérieur Commun (TEC) UEMOA — Importation de marchandises"
+        }
+      },
+      "panAfrican": {
+        "title": "Cadre panafricain",
+        "items": {
+          "i1": "Convention de Malabo (Union Africaine, 2014) — Cybersécurité et protection des données",
+          "i2": "Accord de Bangui (OAPI) révisé — Propriété intellectuelle (17 États membres)"
+        }
+      },
+      "cedeao": {
+        "title": "Cadre régional CEDEAO (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)",
+        "items": {
+          "i1": "Traité révisé de la CEDEAO (1993)",
+          "i2": "Acte Additionnel A/SA.2/01/10 — Transactions électroniques",
+          "i3": "Acte Additionnel A/SA.1/01/10 — Protection des données à caractère personnel"
+        }
+      },
+      "aes": {
+        "title": "Cadre AES (Burkina Faso, Mali, Niger)",
+        "items": {
+          "i1": "Charte de l'Alliance des États du Sahel (Liptako-Gourma, 2023) — Traité de la Confédération AES (2024)",
+          "i2": "Lois nationales transposant l'ancien cadre CEDEAO et demeurées en vigueur"
+        }
+      },
+      "national": {
+        "title": "Lois nationales (illustratives, non exhaustives)",
+        "items": {
+          "i1": "Burkina Faso — Loi N°045-2009/AN (transactions électroniques) ; Loi N°001-2021/AN (données personnelles)",
+          "i2": "Côte d'Ivoire — Loi N°2013-450 (transactions électroniques) ; Loi N°2017-547 (données personnelles)",
+          "i3": "Sénégal — Loi N°2008-08 (transactions électroniques) ; Loi N°2008-12 (données personnelles)",
+          "i4": "Mali, Niger, Togo, Bénin, Guinée-Bissau — lois nationales équivalentes"
+        }
+      }
+    },
+    "crossLinks": {
+      "privacyTitle": "Politique de confidentialité",
+      "privacyText": "Comment nous protégeons vos données"
+    }
+  }
+}

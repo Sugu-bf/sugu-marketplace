@@ -1,1 +1,174 @@
-{}
+{
+  "meta": {
+    "title": "Messages",
+    "description": "Consultez et gérez vos conversations avec les vendeurs sur Feredia."
+  },
+  "page": {
+    "selectConversation": "Sélectionnez une conversation pour commencer"
+  },
+  "presence": {
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "seenRecently": "Vu récemment",
+    "seenToday": "Vu aujourd'hui",
+    "seenLongAgo": "Vu il y a longtemps"
+  },
+  "chatRoom": {
+    "fallbackName": "Chat",
+    "back": "Retour",
+    "blocked": "Cette conversation est bloquée : vous ne pouvez plus y écrire.",
+    "closed": "Cette conversation est fermée : vous ne pouvez plus y écrire."
+  },
+  "contactPolicy": {
+    "notice": "Pour votre sécurité, les {list} ne sont pas transmis. Restez sur Feredia pour être protégé.",
+    "kinds": {
+      "phone": "numéros de téléphone",
+      "email": "e-mails",
+      "link": "liens externes"
+    }
+  },
+  "composer": {
+    "placeholder": "Écrivez votre message...",
+    "send": "Envoyer le message",
+    "addImage": "Ajouter une image",
+    "removeFile": "Retirer {name}",
+    "sendFailed": "Votre message n'est pas parti. Réessayez.",
+    "rejected": {
+      "summary": "Certains fichiers n'ont pas été ajoutés : {reasons}.",
+      "type": "seuls les images, PDF et documents Word sont acceptés",
+      "size": "10 Mo au plus par fichier",
+      "count": "{max} fichiers au plus par message"
+    }
+  },
+  "contactPanel": {
+    "seller": "Vendeur",
+    "visitStore": "Visiter la boutique",
+    "recommended": "Produits recommandés",
+    "seeAll": "Voir",
+    "noRecommended": "Aucun produit recommandé"
+  },
+  "contactSeller": {
+    "label": "Contacter",
+    "connecting": "Connexion...",
+    "startFailed": "La conversation n'a pas pu s'ouvrir. Réessayez."
+  },
+  "relativeTime": {
+    "justNow": "à l'instant",
+    "seconds": "{count}s",
+    "minutes": "{count} min",
+    "hours": "{count}h",
+    "days": "{count}j",
+    "months": "{count} mois"
+  },
+  "roles": {
+    "seller": "Vendeur",
+    "agency": "Agence de livraison",
+    "support": "Support Feredia",
+    "courier": "Livreur"
+  },
+  "conversationCard": {
+    "fallbackName": "Conversation",
+    "hiddenMessage": "Message retiré par la modération",
+    "startConversation": "Démarrer la conversation..."
+  },
+  "conversationList": {
+    "title": "Messages",
+    "all": "Tous ({count})",
+    "unread": "Non lus ({count})",
+    "search": "Rechercher..."
+  },
+  "dateSeparator": {
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
+  },
+  "emptyState": {
+    "title": "Aucune conversation",
+    "subtitle": "Contactez un vendeur pour démarrer une conversation"
+  },
+  "messageBubble": {
+    "enlarge": "Agrandir {name}",
+    "maskedTitle": "Un numéro, un e-mail ou un lien externe n'a pas été transmis.",
+    "masked": "Coordonnées masquées",
+    "you": "Vous",
+    "close": "Fermer",
+    "enlargedImage": "Image agrandie"
+  },
+  "productCard": {
+    "view": "Voir {name}"
+  },
+  "readReceipt": {
+    "read": "Lu",
+    "sent": "Envoyé"
+  },
+  "typing": {
+    "one": "{name} est en train d'écrire",
+    "many": "{names} sont en train d'écrire"
+  },
+  "supportChat": {
+    "title": "Chat Support",
+    "openWidget": "Ouvrir le chat support",
+    "closeWidget": "Fermer le chat support",
+    "openChat": "Ouvrir le chat",
+    "status": {
+      "waiting": "En attente d'un agent...",
+      "withAgent": "Avec {name}",
+      "withAnyAgent": "Avec un agent",
+      "ended": "Chat terminé",
+      "idle": "Nous sommes là pour vous aider !"
+    },
+    "end": "Terminer le chat",
+    "endConfirm": "Terminer ce chat ?",
+    "start": {
+      "title": "Besoin d'aide ?",
+      "line1": "Notre équipe est prête à vous aider.",
+      "line2": "Décrivez votre problème pour commencer.",
+      "subjectPlaceholder": "Sujet (optionnel)",
+      "submit": "Démarrer le chat"
+    },
+    "connecting": "Connexion...",
+    "signIn": "Se connecter",
+    "signInToWrite": "Connectez-vous pour écrire au support.",
+    "genericError": "Une erreur est survenue. Réessayez.",
+    "you": "Vous",
+    "agentWillReply": "Un agent va vous répondre...",
+    "agentTyping": "{name} écrit…",
+    "messagePlaceholder": "Votre message...",
+    "send": "Envoyer",
+    "newChat": "Démarrer un nouveau chat"
+  },
+  "supportPage": {
+    "meta": {
+      "title": "Chat Support",
+      "description": "Écrivez à l'équipe support Feredia depuis le chat."
+    },
+    "breadcrumbHelp": "Centre d'aide",
+    "breadcrumbChat": "Chat support",
+    "title": "Chat support",
+    "subtitle": "Écrivez à l'équipe Feredia depuis cette page.",
+    "startTitle": "Démarrez une conversation",
+    "startDescription": "Ouvrez le chat pour écrire à un agent Feredia. Votre conversation reste ici tant qu'elle est ouverte.",
+    "signedInOnly": "Le chat est ouvert aux comptes connectés.",
+    "steps": {
+      "open": {
+        "title": "Ouvrir le chat",
+        "description": "Ce bouton, ou le bouton orange en bas à droite"
+      },
+      "describe": {
+        "title": "Décrire votre problème",
+        "description": "Entrez un sujet et lancez le chat"
+      },
+      "talk": {
+        "title": "Échanger avec un agent",
+        "description": "Sa réponse s'affiche dans le chat"
+      }
+    },
+    "helpTitle": "Centre d'aide",
+    "helpDescription": "Les réponses aux questions les plus fréquentes.",
+    "helpLink": "Voir les questions fréquentes",
+    "tipsTitle": "Conseils",
+    "tips": {
+      "detail": "Décrivez votre problème en détail",
+      "order": "Pour une commande, ouvrez le chat depuis son suivi : elle est jointe à la conversation"
+    }
+  }
+}

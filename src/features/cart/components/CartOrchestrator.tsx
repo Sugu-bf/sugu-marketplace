@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ShoppingBag, Trash2, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { CartUI } from "@/features/cart";
@@ -23,6 +24,7 @@ interface CartOrchestratorProps {
  * - Provides anti-double-click on CTAs
  */
 function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
+  const t = useTranslations("cart");
   const {
     cart,
     isLoading,
@@ -72,14 +74,14 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary-50 animate-scale-in">
           <ShoppingBag size={40} className="text-primary" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground">Votre panier est vide</h2>
+        <h2 className="text-2xl font-bold text-foreground">{t("empty.title")}</h2>
         <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
-          Découvrez nos produits frais et ajoutez-les à votre panier pour commencer vos achats sur Feredia.
+          {t("empty.text")}
         </p>
         <Link href="/">
           <Button variant="primary" size="lg" pill className="mt-2">
             <ShoppingBag size={18} />
-            Découvrir nos produits
+            {t("empty.cta")}
           </Button>
         </Link>
       </div>
@@ -100,15 +102,15 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
               <button
                 onClick={refetch}
                 className="inline-flex items-center gap-1 rounded-lg bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200 transition-colors"
-                aria-label="Réessayer"
+                aria-label={t("retry")}
               >
                 <RefreshCw size={12} />
-                Réessayer
+                {t("retry")}
               </button>
               <button
                 onClick={clearError}
                 className="text-red-400 hover:text-red-600 transition-colors"
-                aria-label="Fermer l'erreur"
+                aria-label={t("dismissError")}
               >
                 ×
               </button>
@@ -134,7 +136,7 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
         {/* Sub-header */}
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">
-            {cart.totals.itemCount} article{cart.totals.itemCount > 1 ? "s" : ""} · {cart.totals.qtyTotal} unité{cart.totals.qtyTotal > 1 ? "s" : ""}
+            {t("counts", { items: cart.totals.itemCount, units: cart.totals.qtyTotal })}
           </p>
           <button
             onClick={clearAll}
@@ -142,7 +144,7 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-error hover:underline transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Trash2 size={12} />
-            {isClearing ? "Suppression..." : "Vider le panier"}
+            {isClearing ? t("clearing") : t("clear")}
           </button>
         </div>
 
@@ -167,7 +169,7 @@ function CartOrchestrator({ initialCart }: CartOrchestratorProps) {
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <ArrowLeft size={16} />
-            Continuer mes achats
+            {t("continueShopping")}
           </Link>
         </div>
       </div>

@@ -3,7 +3,8 @@
  * en français par défaut — les assertions existantes sur les textes français
  * restent valables. Un test peut basculer : `setTestLocale("en")`.
  */
-import { createFormatter, createTranslator } from "next-intl";
+import { createFormatter, createTranslator, type NamespaceKeys, type NestedKeyOf } from "next-intl";
+import type { Messages } from "@/i18n/catalog";
 import { DEFAULT_LOCALE, DEFAULT_TIME_ZONE, intlLocale, type Locale } from "@/i18n/locales";
 
 type Catalog = Record<string, unknown>;
@@ -39,17 +40,26 @@ export function testMessages(locale: Locale = current): Catalog {
   return catalogs[locale] ?? {};
 }
 
+/** Namespaces (and nested paths) of the catalogue, as `useTranslations` takes them. */
+export type TestNamespace = NamespaceKeys<Messages, NestedKeyOf<Messages>>;
+
+/** A translator typed on the catalogue: an unknown key is a compile error, as in the app. */
+export function testTranslator<N extends TestNamespace = never>(namespace?: N, locale?: Locale): TestTranslator<N>;
+/** Any namespace given at run time (the next-intl mocks of vitest.setup.ts). */
+export function testTranslator(namespace: string | undefined, locale?: Locale): TestTranslator<never>;
 export function testTranslator(namespace?: string, locale: Locale = current) {
   return createTranslator({
     locale,
-    messages: testMessages(locale) as never,
-    namespace: namespace as never,
+    messages: testMessages(locale) as Messages,
+    namespace: namespace as TestNamespace | undefined,
     timeZone: DEFAULT_TIME_ZONE,
     onError: (error) => {
       throw error;
     },
   });
 }
+
+type TestTranslator<N extends TestNamespace> = ReturnType<typeof createTranslator<Messages, N>>;
 
 export function testFormatter(locale: Locale = current) {
   return createFormatter({ locale: intlLocale(locale) as Locale, timeZone: DEFAULT_TIME_ZONE });

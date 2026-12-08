@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { MapPin, Star, CalendarDays } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
+import { formatNumber } from "@/i18n/format";
 import type { Store } from "../models/store";
 import FollowButton from "./FollowButton";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
@@ -19,6 +21,9 @@ interface StoreHeroBannerProps {
  * and action buttons (Contacter / Suivre).
  */
 export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHeroBannerProps) {
+  const t = useTranslations("catalog.stores.hero");
+  const tCard = useTranslations("catalog.stores.card");
+  const locale = useLocale();
   // Extract initials for logo fallback
   const initials = store.name
     .split(" ")
@@ -54,7 +59,7 @@ export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHer
           {store.coverUrl && (
             <Image
               src={store.coverUrl}
-              alt={`Couverture ${store.name}`}
+              alt={t("coverAlt", { name: store.name })}
               fill
               className={
                 hasCustomCover
@@ -73,7 +78,7 @@ export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHer
                 {store.name}
               </h1>
               <p className="mt-2 text-sm font-medium text-white/70 sm:text-base">
-                Votre partenaire de confiance
+                {t("tagline")}
               </p>
             </div>
           )}
@@ -118,7 +123,7 @@ export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHer
                 <span>{store.location}</span>
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Membre depuis {store.memberSince}
+                {tCard("memberSince", { date: store.memberSince })}
               </p>
             </div>
 
@@ -129,7 +134,7 @@ export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHer
                 <Star size={16} className="fill-amber-400 text-amber-400" />
                 <span className="text-lg font-bold text-foreground">{store.rating}</span>
                 <span className="text-xs text-muted-foreground">
-                  ({store.reviewCount} avis)
+                  ({tCard("reviews", { count: store.reviewCount })})
                 </span>
               </div>
 
@@ -139,24 +144,24 @@ export default function StoreHeroBanner({ store, storeId, isFollowed }: StoreHer
               {/* Products */}
               <div className="text-center">
                 <p className="text-lg font-bold text-foreground">
-                  {store.totalProducts.toLocaleString("fr-FR")}
+                  {formatNumber(store.totalProducts, { locale })}
                 </p>
-                <p className="text-xs text-muted-foreground">produits</p>
+                <p className="text-xs text-muted-foreground">{t("productsLabel")}</p>
               </div>
 
               {/* Sales */}
               <div className="text-center">
                 <p className="text-lg font-bold text-foreground">
-                  {store.totalSales.toLocaleString("fr-FR")}
+                  {formatNumber(store.totalSales, { locale })}
                 </p>
-                <p className="text-xs text-muted-foreground">ventes</p>
+                <p className="text-xs text-muted-foreground">{t("salesLabel")}</p>
               </div>
 
               {/* Member since */}
               <div className="hidden sm:flex flex-col items-center">
                 <CalendarDays size={14} className="text-muted-foreground mb-0.5" />
-                <p className="text-xs text-muted-foreground leading-tight">Membre</p>
-                <p className="text-xs text-muted-foreground leading-tight">depuis {store.memberSince}</p>
+                <p className="text-xs text-muted-foreground leading-tight">{t("member")}</p>
+                <p className="text-xs text-muted-foreground leading-tight">{t("since", { date: store.memberSince })}</p>
               </div>
             </div>
           </div>

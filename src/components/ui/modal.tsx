@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -23,6 +24,7 @@ const sizeMap = {
 } as const;
 
 function Modal({ open, onClose, children, title, className, size = "md" }: ModalProps) {
+  const t = useTranslations("common");
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ function Modal({ open, onClose, children, title, className, size = "md" }: Modal
             <button
               onClick={onClose}
               className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              aria-label="Fermer"
+              aria-label={t("close")}
             >
               <X size={18} />
             </button>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
 
 interface ErrorFallbackProps {
@@ -18,6 +18,7 @@ interface ErrorFallbackProps {
  * hold internal details.
  */
 export function ErrorFallback({ error, reset }: ErrorFallbackProps) {
+  const t = useTranslations("errors.boundary");
   const router = useRouter();
   const [retrying, startRetry] = useTransition();
 
@@ -40,11 +41,10 @@ export function ErrorFallback({ error, reset }: ErrorFallbackProps) {
       className="flex min-h-[50vh] flex-col items-center justify-center py-16 text-center"
     >
       <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-        Une erreur est survenue
+        {t("title")}
       </h1>
       <p className="mt-3 max-w-md text-muted-foreground">
-        Cette page n&apos;a pas pu s&apos;afficher. Réessayez dans un instant ; si le
-        problème persiste, revenez à l&apos;accueil.
+        {t("description")}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -54,18 +54,18 @@ export function ErrorFallback({ error, reset }: ErrorFallbackProps) {
           disabled={retrying}
           className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-primary-dark disabled:opacity-60"
         >
-          {retrying ? "Nouvel essai…" : "Réessayer"}
+          {retrying ? t("retrying") : t("retry")}
         </button>
         <Link
           href="/"
           className="inline-flex items-center justify-center rounded-full border-2 border-border px-6 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/40 hover:text-primary"
         >
-          Retour à l&apos;accueil
+          {t("home")}
         </Link>
       </div>
 
       {error.digest && (
-        <p className="mt-6 text-xs text-muted-foreground">Référence : {error.digest}</p>
+        <p className="mt-6 text-xs text-muted-foreground">{t("reference", { digest: error.digest })}</p>
       )}
     </Container>
   );

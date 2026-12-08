@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Clock, Loader2, PiggyBank, Rocket, ShoppingBag, UserPlus, Users, Wallet } from "lucide-react";
 import { Badge, Button, Skeleton } from "@/components/ui";
@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/features/toast/toast-store";
 import { fetchMyGroupBuys, openGroupBuyCheckout } from "../api/group-buy.api";
 import type { MyGroupBuy, MyGroupBuyStanding, MyGroupBuyStats, MyGroupBuysResponse } from "../api/group-buy.schemas";
-import { STATUS_LABELS, clockOffsetFrom, formatCentimes, refusalOf } from "../lib/group-buy-format";
+import { clockOffsetFrom, refusalOf, statusKey, type GroupBuyT, centimesToXof } from "../lib/group-buy-format";
+import { useMoney } from "@/features/currency/Price";
 import { GroupBuyThumb } from "./GroupBuyCard";
 import { GroupBuyCountdown } from "./GroupBuyCountdown";
 import { GroupBuyDeadline } from "./GroupBuyDeadline";
@@ -34,28 +35,30 @@ const STATUS_BADGE: Record<MyGroupBuy["status"], "success" | "secondary" | "warn
 
 type Scope = "active" | "past";
 
-const MEMBER_LABELS: Record<MyGroupBuy["my_membership"]["status"], string> = {
-  reserved: "Place réservée",
-  ordered: "Commandé",
-  left: "Parti",
-  expired: "Pas commandé à temps",
-  removed: "Retiré",
-};
+const MEMBER_LABEL_KEYS = {
+  reserved: "mine.memberStatus.reserved",
+  ordered: "mine.memberStatus.ordered",
+  left: "mine.memberStatus.left",
+  expired: "mine.memberStatus.expired",
+  removed: "mine.memberStatus.removed",
+} as const satisfies Record<MyGroupBuy["my_membership"]["status"], string>;
 
 /**
  * The member's status read with the group's: when a group fails or is
  * cancelled the server closes the places too, which says nothing about the
  * member.
  */
-function memberLabel(group: Pick<MyGroupBuy, "status" | "my_membership">): string {
+function memberLabel(group: Pick<MyGroupBuy, "status" | "my_membership">, t: GroupBuyT): string {
   const status = group.my_membership.status;
-  if (group.status === "failed" && status === "expired") return "Palier non atteint";
-  if (group.status === "cancelled" && status === "removed") return "Groupe annulé";
-  return MEMBER_LABELS[status];
+  if (group.status === "failed" && status === "expired") return t("mine.memberStatus.tierMissed");
+  if (group.status === "cancelled" && status === "removed") return t("mine.memberStatus.groupCancelled");
+  return t(MEMBER_LABEL_KEYS[status]);
 }
 
 /** The customer's groups: what they saved, and what each group waits for. */
 export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyGroupBuysClientProps) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const [scope, setScope] = useState<Scope>("active");
   const router = useRouter();
   const toast = useToast();
@@ -79,7 +82,7 @@ export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyG
       const sessionId = await openGroupBuyCheckout(code);
       router.push(`/checkout?session=${encodeURIComponent(sessionId)}`);
     } catch (err) {
-      toast.error(refusalOf(err).message);
+      toast.error(refusalOf(err, t("errors.generic")).message);
       setOrdering(null);
     }
   };
@@ -90,19 +93,19 @@ export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyG
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
             icon={<PiggyBank size={18} />}
-            label="Économisé grâce aux groupes"
-            value={formatCentimes(stats.saved_amount)}
+            label={t("mine.stats.saved")}
+            value={money.text(centimesToXof(stats.saved_amount))}
             highlight
           />
-          <StatCard icon={<Users size={18} />} label="Groupes rejoints" value={String(stats.groups_joined)} />
-          <StatCard icon={<Rocket size={18} />} label="Groupes lancés" value={String(stats.groups_launched)} />
-          <StatCard icon={<UserPlus size={18} />} label="Personnes invitées" value={String(stats.people_invited)} />
+          <StatCard icon={<Users size={18} />} label={t("mine.stats.joined")} value={String(stats.groups_joined)} />
+          <StatCard icon={<Rocket size={18} />} label={t("mine.stats.launched")} value={String(stats.groups_launched)} />
+          <StatCard icon={<UserPlus size={18} />} label={t("mine.stats.invited")} value={String(stats.people_invited)} />
         </div>
       )}
 
       {standing && <GroupBuyStandingCard standing={standing} />}
 
-      <div className="flex gap-2" role="tablist" aria-label="Mes groupes">
+      <div className="flex gap-2" role="tablist" aria-label={t("mine.tabsLabel")}>
         {(["active", "past"] as const).map((value) => (
           <button
             key={value}
@@ -115,7 +118,7 @@ export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyG
               scope === value ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground hover:border-primary/40",
             )}
           >
-            {value === "active" ? "En cours" : "Terminés"}
+            {value === "active" ? t("mine.tabs.active") : t("mine.tabs.past")}
           </button>
         ))}
       </div>
@@ -128,9 +131,9 @@ export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyG
         </div>
       ) : query.isError ? (
         <div className="rounded-2xl border border-border-light bg-white p-6 text-center text-sm text-foreground/70">
-          Impossible de charger vos groupes.{" "}
+          {t("mine.loadError")}{" "}
           <button type="button" onClick={() => void query.refetch()} className="font-semibold text-primary hover:underline">
-            Réessayer
+            {t("mine.retry")}
           </button>
         </div>
       ) : items.length === 0 ? (
@@ -139,16 +142,16 @@ export function MyGroupBuysClient({ stats, initialActive, standing = null }: MyG
             <Users size={24} aria-hidden="true" />
           </span>
           <p className="mt-3 text-base font-semibold text-foreground">
-            {scope === "active" ? "Aucun groupe en cours" : "Aucun groupe terminé"}
+            {scope === "active" ? t("mine.emptyActive") : t("mine.emptyPast")}
           </p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-foreground/70">
-            Rejoignez un groupe ouvert : plus on est nombreux, moins on paie.
+            {t("mine.emptyText")}
           </p>
           <Link
             href="/achats-groupes"
             className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
           >
-            Voir les groupes ouverts <ArrowRight size={14} aria-hidden="true" />
+            {t("mine.seeOpen")} <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       ) : (
@@ -182,8 +185,10 @@ function MyGroupRow({
   disabled: boolean;
   onOrder: () => void;
 }) {
+  const t = useTranslations("groupBuy");
+  const money = useMoney();
   const mine = group.my_membership;
-  const name = group.product?.name ?? "Produit";
+  const name = group.product?.name ?? t("productFallback");
   const confirming = group.status === "confirming";
   // Pays first, online, before the others: the row says so and how long is left.
   const payFirst = confirming && mine.status === "reserved" && mine.must_confirm === true && mine.can_order;
@@ -196,14 +201,14 @@ function MyGroupRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant={STATUS_BADGE[group.status]} size="xs" pill>
-              {STATUS_LABELS[group.status]}
+              {t(statusKey(group.status))}
             </Badge>
             <Badge variant="outline" size="xs" pill>
-              {memberLabel(group)}
+              {memberLabel(group, t)}
             </Badge>
             {mine.is_initiator && (
               <Badge variant="primary" size="xs" pill>
-                Initiateur
+                {t("initiator")}
               </Badge>
             )}
           </div>
@@ -211,19 +216,22 @@ function MyGroupRow({
             {name}
           </Link>
           <p className="text-xs text-foreground/60">
-            {mine.qty} unité{mine.qty > 1 ? "s" : ""} · {formatCentimes(group.current_unit_price)} l’unité · part{" "}
-            {formatCentimes(mine.my_share_amount)}
+            {t("mine.rowLine", {
+              qty: mine.qty,
+              price: money.text(centimesToXof(group.current_unit_price)),
+              share: money.text(centimesToXof(mine.my_share_amount)),
+            })}
           </p>
           {group.status === "open" && (
-            <GroupBuyCountdown target={group.closes_at} offset={offset} prefix="Ferme dans" className="mt-1 text-xs" />
+            <GroupBuyCountdown target={group.closes_at} offset={offset} prefix={t("countdown.closesIn")} className="mt-1 text-xs" />
           )}
           {group.status === "locked" && mine.can_order && (
             <GroupBuyCountdown
               target={mine.order_deadline_at ?? group.order_deadline_at}
               offset={offset}
-              prefix="Encore"
-              suffix="pour commander"
-              expiredLabel="Commandes closes"
+              prefix={t("countdown.still")}
+              suffix={t("countdown.toOrder")}
+              expiredLabel={t("countdown.ordersClosed")}
               className="mt-1 text-xs"
             />
           )}
@@ -231,9 +239,9 @@ function MyGroupRow({
             <GroupBuyCountdown
               target={mine.order_deadline_at ?? group.confirm_deadline_at ?? null}
               offset={offset}
-              prefix="Encore"
-              suffix="pour payer"
-              expiredLabel="Délai de paiement passé"
+              prefix={t("countdown.still")}
+              suffix={t("countdown.toPay")}
+              expiredLabel={t("countdown.payDeadlinePassed")}
               className="mt-1 text-xs"
             />
           )}
@@ -244,8 +252,9 @@ function MyGroupRow({
         <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
           <Wallet size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
           <span>
-            Payez votre part en ligne avant <GroupBuyDeadline at={mine.order_deadline_at ?? group.confirm_deadline_at} offset={offset} />{" "}
-            pour confirmer le prix. Sans paiement, votre place est libérée et cela compte comme un abandon.
+            {t.rich("mine.payFirstNote", {
+              deadline: () => <GroupBuyDeadline at={mine.order_deadline_at ?? group.confirm_deadline_at} offset={offset} />,
+            })}
           </span>
         </p>
       )}
@@ -253,8 +262,9 @@ function MyGroupRow({
         <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800">
           <Clock size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
           <span>
-            Les grosses réservations confirment le prix jusqu’à{" "}
-            <GroupBuyDeadline at={group.confirm_deadline_at} offset={offset} /> ; vous pourrez commander juste après.
+            {t.rich("confirmingWait", {
+              deadline: () => <GroupBuyDeadline at={group.confirm_deadline_at} offset={offset} />,
+            })}
           </span>
         </p>
       )}
@@ -270,10 +280,10 @@ function MyGroupRow({
               <ShoppingBag size={14} aria-hidden="true" />
             )}
             {payFirst
-              ? `Payer ma part en ligne · ${formatCentimes(mine.my_share_amount)}`
+              ? t("actions.payShare", { amount: money.text(centimesToXof(mine.my_share_amount), "pay") })
               : group.delivery_mode === "grouped"
-                ? "Commander pour le groupe"
-                : "Commander ma part"}
+                ? t("actions.orderForGroup")
+                : t("actions.orderMyShare")}
           </Button>
         )}
         {mine.order && (
@@ -281,14 +291,14 @@ function MyGroupRow({
             href={`/track-order?order=${encodeURIComponent(mine.order.id)}`}
             className="inline-flex h-8 items-center rounded-full border-2 border-border px-3 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary"
           >
-            Suivre la commande
+            {t("mine.trackOrder")}
           </Link>
         )}
         <Link
           href={`/groupe/${group.code}`}
           className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-50"
         >
-          Voir le groupe <ArrowRight size={14} aria-hidden="true" />
+          {t("mine.seeGroup")} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
     </li>

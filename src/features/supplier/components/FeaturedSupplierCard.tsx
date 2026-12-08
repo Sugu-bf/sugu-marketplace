@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { MapPin, ArrowRight } from "lucide-react";
 import type { SupplierListItem } from "../models/supplier";
 import { getSectorIcon } from "../utils/sectorIcons";
@@ -11,6 +12,8 @@ interface FeaturedSupplierCardProps {
  * Featured supplier card — clean white card, no rating stars.
  */
 export default function FeaturedSupplierCard({ supplier }: FeaturedSupplierCardProps) {
+  const t = useTranslations("catalog.suppliers.card");
+  const tStore = useTranslations("catalog.stores.card");
   return (
     <div className="flex-shrink-0 w-[260px] sm:w-[280px] rounded-2xl border border-border-light bg-white shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md hover:border-primary/20 group">
       <div className="flex flex-col items-center px-4 pt-5 pb-4">
@@ -22,7 +25,7 @@ export default function FeaturedSupplierCard({ supplier }: FeaturedSupplierCardP
         </div>
 
         <span className="mt-3 rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-[10px] font-bold">
-          Vedette
+          {tStore("featured")}
         </span>
 
         <Link
@@ -44,8 +47,8 @@ export default function FeaturedSupplierCard({ supplier }: FeaturedSupplierCardP
         </div>
 
         <div className="flex items-center justify-center gap-3 text-[11px] text-muted-foreground mt-2">
-          <span>{supplier.totalProducts.toLocaleString("fr-FR")} produits</span>
-          <span>{supplier.totalSales.toLocaleString("fr-FR")} ventes</span>
+          <span>{tStore("products", { count: supplier.totalProducts })}</span>
+          <span>{tStore("sales", { count: supplier.totalSales })}</span>
         </div>
 
         {supplier.sectors.length > 0 && (
@@ -69,7 +72,7 @@ export default function FeaturedSupplierCard({ supplier }: FeaturedSupplierCardP
           href={`/store/${supplier.slug}`}
           className="mt-3 inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:bg-primary-dark"
         >
-          Voir le fournisseur
+          {t("view")}
           <ArrowRight size={12} />
         </Link>
       </div>

@@ -351,10 +351,16 @@ export function isValidationError(error: unknown): boolean {
   return isApiError(error) && error.status === 422;
 }
 
-/** Extract user-friendly error message */
+/**
+ * Marker of an error without a message of its own: useCart shows it as the
+ * translated "unexpected error" text (cart.unexpectedError).
+ */
+export const CART_UNEXPECTED_ERROR = "cart.unexpectedError";
+
+/** Extract user-friendly error message (the API's, or CART_UNEXPECTED_ERROR). */
 export function getCartErrorMessage(error: unknown): string {
   if (isApiError(error)) {
     return error.message;
   }
-  return "Une erreur inattendue est survenue.";
+  return CART_UNEXPECTED_ERROR;
 }

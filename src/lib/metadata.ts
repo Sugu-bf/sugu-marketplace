@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { IS_STAGING, SEO, SITE_NAME, SITE_URL } from "./constants";
 import { DEFAULT_LOCALE, LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
+import frSeo from "../../messages/fr/seo.json";
+import enSeo from "../../messages/en/seo.json";
+
+/** Description par défaut d'une page, dans sa langue (messages/<langue>/seo.json). */
+const DEFAULT_DESCRIPTIONS: Record<Locale, string> = {
+  fr: frSeo.defaultDescription,
+  en: enSeo.defaultDescription,
+};
 
 /** Chemin public d'une page dans une langue (français sans préfixe). */
 export function localizedPath(path: string, locale: Locale): string {
@@ -51,7 +59,7 @@ interface PageMetadataOptions {
  */
 export function createMetadata({
   title,
-  description = SEO.defaultDescription,
+  description,
   path = "/",
   image,
   noIndex = false,
@@ -59,6 +67,7 @@ export function createMetadata({
   type,
   locale = DEFAULT_LOCALE,
 }: PageMetadataOptions): Metadata {
+  description ??= DEFAULT_DESCRIPTIONS[locale] ?? SEO.defaultDescription;
   const url = `${SITE_URL}${localizedPath(path, locale)}`;
   const ogImage = image ?? `${SITE_URL}/feredia-apercu.png`;
   const fullTitle = `${title} | ${SITE_NAME}`;

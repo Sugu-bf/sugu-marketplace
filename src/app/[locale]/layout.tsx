@@ -10,6 +10,7 @@ import { BrandingProvider } from "@/components/BrandingProvider";
 import BrandingHead from "@/components/BrandingHead";
 import { ToastContainer } from "@/features/toast/ToastContainer";
 import { QueryProvider } from "@/lib/query-provider";
+import { CurrencyProvider } from "@/features/currency/CurrencyProvider";
 import { WishlistProvider } from "@/features/wishlist/components/WishlistProvider";
 import { TokenRefreshProvider } from "@/components/TokenRefreshProvider";
 import { ConsentBanner } from "@/features/consent/components/ConsentBanner";
@@ -88,6 +89,7 @@ export default async function RootLayout({
           }}
         />
         <NextIntlClientProvider>
+        <CurrencyProvider>
         <BrandingProvider branding={branding}>
           <QueryProvider>
             <WishlistProvider>
@@ -106,6 +108,7 @@ export default async function RootLayout({
             </WishlistProvider>
           </QueryProvider>
         </BrandingProvider>
+        </CurrencyProvider>
         </NextIntlClientProvider>
       </body>
     </html>

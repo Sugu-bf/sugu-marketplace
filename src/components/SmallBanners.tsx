@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import type { BannerSlide } from "@/features/home";
 
@@ -10,6 +11,7 @@ interface SmallBannersProps {
 }
 
 export default function SmallBanners({ slides }: SmallBannersProps) {
+  const t = useTranslations("home.banners");
   if (!slides || slides.length === 0) return null;
 
   return (
@@ -28,7 +30,7 @@ export default function SmallBanners({ slides }: SmallBannersProps) {
             >
               <Image
                 src={slide.image}
-                alt={slide.alt}
+                alt={slide.alt || t("slideAlt")}
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 640px) 100vw, 33vw"

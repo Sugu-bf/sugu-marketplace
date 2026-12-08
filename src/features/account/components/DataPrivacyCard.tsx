@@ -8,7 +8,9 @@ import {
   Loader2,
   CheckCircle,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button, Input, Modal, OtpInput } from "@/components/ui";
+import { getPathname } from "@/i18n/navigation";
 import { deleteAccount, exportAccountData, sendAccountDeletionCode } from "@/features/account";
 import { clearAuthTokenCookie } from "@/features/auth/services/auth-service";
 import { resetClientSession } from "@/lib/session/reset-client-session";
@@ -26,6 +28,9 @@ interface DataPrivacyCardProps {
  * Client component — handles modals and API calls.
  */
 function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
+  const t = useTranslations("account.dataPrivacy");
+  const tc = useTranslations("account.common");
+  const locale = useLocale();
   // ── Export data state ──
   const [exporting, setExporting] = useState(false);
   const [exportDone, setExportDone] = useState(false);
@@ -52,7 +57,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `sugu-mes-donnees-${new Date().toISOString().split("T")[0]}.json`;
+      link.download = t("exportFileName", { date: new Date().toISOString().split("T")[0] });
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -65,7 +70,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
     } finally {
       setExporting(false);
     }
-  }, []);
+  }, [t]);
 
   // ── Delete account ──
   const openDeleteModal = () => {
@@ -83,10 +88,10 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
       // The account is gone: drop its session cookie and every trace it left
       // in this browser, then start over from home.
       await clearAuthTokenCookie();
-      await resetClientSession("/");
+      await resetClientSession(getPathname({ href: "/", locale }));
     } catch (err) {
       setDeleteError(
-        (err as Error)?.message ?? "Erreur lors de la suppression du compte."
+        (err as Error)?.message ?? t("errors.deleteFailed")
       );
       setCodeAttempt((n) => n + 1);
       setDeleting(false);
@@ -95,7 +100,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
 
   const handleDelete = async () => {
     if (!deletePassword) {
-      setDeleteError("Veuillez entrer votre mot de passe pour confirmer.");
+      setDeleteError(t("errors.passwordRequired"));
       return;
     }
     await deleteWith({ password: deletePassword });
@@ -106,9 +111,9 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
     try {
       setDeleting(true);
       const sent = await sendAccountDeletionCode();
-      setCodeSentTo(sent.destination ?? (sent.channel === "email" ? "votre adresse e-mail" : "votre numéro"));
+      setCodeSentTo(sent.destination ?? (sent.channel === "email" ? t("yourEmail") : t("yourNumber")));
     } catch (err) {
-      setDeleteError((err as Error)?.message ?? "Le code n'a pas pu être envoyé.");
+      setDeleteError((err as Error)?.message ?? t("errors.codeFailed"));
     } finally {
       setDeleting(false);
     }
@@ -118,7 +123,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
     <>
       <div className="rounded-2xl border border-border/80 bg-white shadow-sm p-5 sm:p-6">
         <h2 className="text-base font-bold text-foreground mb-4">
-          Données et confidentialité
+          {t("title")}
         </h2>
         <div className="space-y-3">
           {/* Export data */}
@@ -127,10 +132,10 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               <Download size={16} className="text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  Télécharger mes données
+                  {t("export")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Exportez une copie de vos données personnelles
+                  {t("exportDescription")}
                 </p>
               </div>
             </div>
@@ -142,15 +147,15 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
             >
               {exporting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" /> Export...
+                  <Loader2 size={14} className="animate-spin" /> {t("exporting")}
                 </>
               ) : exportDone ? (
                 <>
-                  <CheckCircle size={14} className="text-success" /> Téléchargé
+                  <CheckCircle size={14} className="text-success" /> {t("exported")}
                 </>
               ) : (
                 <>
-                  <Download size={14} /> Exporter
+                  <Download size={14} /> {t("exportButton")}
                 </>
               )}
             </Button>
@@ -162,10 +167,10 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               <AlertTriangle size={16} className="text-error" />
               <div>
                 <p className="text-sm font-medium text-error">
-                  Supprimer mon compte
+                  {t("delete")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Cette action est irréversible
+                  {t("deleteDescription")}
                 </p>
               </div>
             </div>
@@ -175,7 +180,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               className="border-error text-error hover:bg-error/10"
               onClick={openDeleteModal}
             >
-              <Trash2 size={14} /> Supprimer
+              <Trash2 size={14} /> {tc("delete")}
             </Button>
           </div>
         </div>
@@ -185,7 +190,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
       <Modal
         open={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        title="Supprimer mon compte"
+        title={t("delete")}
         size="md"
       >
         <div className="space-y-4">
@@ -194,12 +199,10 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               <AlertTriangle size={20} className="text-error flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-semibold text-error">
-                  Attention — Action irréversible
+                  {t("warningTitle")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  La suppression de votre compte entraînera la perte définitive
-                  de toutes vos données : commandes, adresses, préférences et
-                  historique. Vous ne pourrez plus récupérer ces informations.
+                  {t("warningBody")}
                 </p>
               </div>
             </div>
@@ -208,23 +211,25 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
           {hasPassword ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Pour confirmer la suppression, veuillez entrer votre mot de passe :
+                {t("passwordPrompt")}
               </p>
 
               <Input
-                label="Mot de passe"
+                label={t("password")}
                 type="password"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Votre mot de passe actuel"
+                placeholder={t("passwordPlaceholder")}
                 disabled={deleting}
               />
             </>
           ) : codeSentTo ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Entrez le code envoyé à <span className="font-semibold text-foreground">{codeSentTo}</span> pour
-                supprimer définitivement votre compte :
+                {t.rich("codePrompt", {
+                  destination: codeSentTo,
+                  strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                })}
               </p>
               <OtpInput
                 key={codeAttempt}
@@ -236,8 +241,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Votre compte n&apos;a pas de mot de passe : pour confirmer, nous vous
-              envoyons un code.
+              {t("noPassword")}
             </p>
           )}
 
@@ -254,7 +258,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               onClick={() => setShowDeleteModal(false)}
               disabled={deleting}
             >
-              Annuler
+              {tc("cancel")}
             </Button>
             {!hasPassword && !codeSentTo && (
               <Button
@@ -265,7 +269,7 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
                 className="bg-error hover:bg-error/90 border-error"
               >
                 {deleting ? <Loader2 size={14} className="animate-spin" /> : null}
-                Recevoir le code
+                {tc("receiveCode")}
               </Button>
             )}
             {hasPassword && (
@@ -278,11 +282,11 @@ function DataPrivacyCard({ hasPassword }: DataPrivacyCardProps) {
               >
                 {deleting ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" /> Suppression...
+                    <Loader2 size={14} className="animate-spin" /> {tc("deleting")}
                   </>
                 ) : (
                   <>
-                    <Trash2 size={14} /> Supprimer définitivement
+                    <Trash2 size={14} /> {t("deleteForever")}
                   </>
                 )}
               </Button>

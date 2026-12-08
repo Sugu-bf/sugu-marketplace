@@ -127,3 +127,22 @@ export function formatAddressLines(address: Address): string[] {
 
   return lines;
 }
+
+/** Clé de traduction (`checkout.addressLabels.*`) des libellés d'adresse connus. */
+export type AddressLabelKey = "home" | "office" | "family" | "other" | "delivery";
+
+const ADDRESS_LABEL_KEYS: Record<string, AddressLabelKey> = {
+  Domicile: "home",
+  Bureau: "office",
+  Famille: "family",
+  Autre: "other",
+  Livraison: "delivery",
+};
+
+/**
+ * Le libellé stocké reste en français (valeur échangée avec l'API) ; seul son
+ * affichage est traduit. Un libellé libre saisi ailleurs n'a pas de clé.
+ */
+export function addressLabelKey(label: string): AddressLabelKey | null {
+  return ADDRESS_LABEL_KEYS[label] ?? null;
+}

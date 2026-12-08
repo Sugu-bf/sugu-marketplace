@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   Menu,
   ChevronRight,
@@ -81,6 +82,8 @@ interface CategoriesMegaMenuProps {
  * Hover-delay managed to avoid accidental close.
  */
 export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuProps) {
+  const t = useTranslations("nav.categories");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [activeCatId, setActiveCatId] = useState<string | null>(
     categories.length > 0 ? categories[0].id : null
@@ -132,12 +135,12 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
         onClick={handleToggle}
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label="Ouvrir le menu des catégories"
+        aria-label={t("openMenu")}
         id="categories-mega-menu-trigger"
       >
         <Menu size={20} />
         <span className="text-sm font-semibold whitespace-nowrap">
-          Toutes les catégories
+          {t("all")}
         </span>
       </button>
 
@@ -162,7 +165,7 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
                 {/* ── Left Sidebar — Category List ── */}
                 <nav
                   className="w-[260px] flex-shrink-0 border-r border-border bg-muted/50 py-2 max-h-[480px] overflow-y-auto scrollbar-hide"
-                  aria-label="Liste des catégories"
+                  aria-label={t("list")}
                 >
                   {categories.map((cat) => {
                     const isActive = cat.id === activeCatId;
@@ -201,7 +204,7 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
                 <div
                   className="flex-1 p-6 max-h-[480px] overflow-y-auto scrollbar-hide"
                   role="tabpanel"
-                  aria-label={`Sous-catégories de ${activeCategory?.name}`}
+                  aria-label={t("subcategoriesOf", { name: activeCategory?.name ?? "" })}
                 >
                   {activeCategory && (
                     <div>
@@ -215,7 +218,7 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
                           className="text-xs font-medium text-primary hover:underline whitespace-nowrap italic"
                           onClick={() => setOpen(false)}
                         >
-                          Parcourir les sélections en vedette
+                          {t("browseFeatured")}
                         </Link>
                       </div>
 
@@ -229,7 +232,7 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
                             href={`/category/${child.slug}`}
                             footer={
                               child.product_count != null
-                                ? `${child.product_count} produits`
+                                ? tCommon("productCount", { count: child.product_count })
                                 : undefined
                             }
                             index={index}
@@ -241,9 +244,9 @@ export default function CategoriesMegaMenu({ categories }: CategoriesMegaMenuPro
 
                         {/* "Voir plus" Link */}
                         <CategoryTile
-                          subtitle="Voir plus"
+                          subtitle={t("seeMore")}
                           href={`/category/${activeCategory.slug}`}
-                          footer="Toutes les sélections"
+                          footer={t("allSelections")}
                           index={(activeCategory.children ?? []).length}
                           size="sm"
                           className="!w-full opacity-90"
