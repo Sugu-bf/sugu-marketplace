@@ -529,12 +529,12 @@ export default function Header() {
               onMouseEnter={() => { if (userTimeout.current) clearTimeout(userTimeout.current); setUserOpen(true); }}
               onMouseLeave={() => { userTimeout.current = setTimeout(() => setUserOpen(false), 200); }}
             >
-              <a
+              <Link
                 href="/account"
                 className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
               >
                 <User size={20} />
-              </a>
+              </Link>
               {userOpen && (
                 <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white shadow-2xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
                   <div className="px-4 py-3 border-b border-gray-100">
@@ -558,12 +558,12 @@ export default function Header() {
                     </a>
                   ))}
                   <div className="px-4 pt-2 pb-1 border-t border-gray-100 mt-1">
-                    <a
+                    <Link
                       href="/login"
                       className="block w-full rounded-xl bg-[#F15412] py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-[#d94a0f] active:scale-95"
                     >
                       Se connecter
-                    </a>
+                    </Link>
                   </div>
                 </div>
               )}
@@ -575,12 +575,12 @@ export default function Header() {
               onMouseEnter={() => { if (wishTimeout.current) clearTimeout(wishTimeout.current); setWishOpen(true); }}
               onMouseLeave={() => { wishTimeout.current = setTimeout(() => setWishOpen(false), 200); }}
             >
-              <a
+              <Link
                 href="/account"
                 className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
               >
                 <Heart size={20} />
-              </a>
+              </Link>
               {wishOpen && (
                 <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white shadow-2xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
                   <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -603,12 +603,12 @@ export default function Header() {
                     </div>
                   ))}
                   <div className="px-4 pt-2 pb-1 border-t border-gray-100 mt-1">
-                    <a
+                    <Link
                       href="/account"
                       className="block w-full rounded-xl border-2 border-[#F15412] py-2 text-center text-sm font-bold text-[#F15412] transition-all duration-200 hover:bg-[#F15412] hover:text-white active:scale-95"
                     >
                       Voir tout
-                    </a>
+                    </Link>
                   </div>
                 </div>
               )}
@@ -620,7 +620,7 @@ export default function Header() {
               onMouseEnter={() => { if (cartTimeout.current) clearTimeout(cartTimeout.current); setCartOpen(true); }}
               onMouseLeave={() => { cartTimeout.current = setTimeout(() => setCartOpen(false), 200); }}
             >
-              <a
+              <Link
                 href="/cart"
                 className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
               >
@@ -628,7 +628,7 @@ export default function Header() {
                 <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#F5C451] text-[9px] font-bold text-gray-900">
                   3
                 </span>
-              </a>
+              </Link>
               {cartOpen && (
                 <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-white shadow-2xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
                   <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -658,12 +658,12 @@ export default function Header() {
                       <span className="text-sm text-gray-500">Sous-total</span>
                       <span className="text-base font-bold text-gray-900">8 000 FCFA</span>
                     </div>
-                    <a
+                    <Link
                       href="/cart"
                       className="block w-full rounded-xl bg-[#F15412] py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-[#d94a0f] active:scale-95"
                     >
                       Voir le panier
-                    </a>
+                    </Link>
                   </div>
                 </div>
               )}
