@@ -47,7 +47,9 @@ export function deriveCurrencyValue(snapshot: CurrencyState): CurrencyContextVal
   };
 }
 
-const CurrencyContext = createContext<CurrencyContextValue>(deriveCurrencyValue(SERVER_STATE));
+const SERVER_VALUE = deriveCurrencyValue(SERVER_STATE);
+
+const CurrencyContext = createContext<CurrencyContextValue>(SERVER_VALUE);
 
 /**
  * Fournit la devise d'affichage. Le rendu serveur et le premier rendu du
@@ -66,7 +68,17 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 }
 
-/** La devise d'affichage ; en dehors du fournisseur : le FCFA seul. */
+const noopSubscribe = () => () => {};
+
+/**
+ * La devise d'affichage ; en dehors du fournisseur : le FCFA seul.
+ *
+ * Pendant l'hydratation, toujours la valeur du rendu serveur : la liste des
+ * devises peut arriver avant qu'une zone <Suspense> (l'en-tête) ait fini de
+ * s'hydrater, et la rendre aussitôt créerait un écart d'hydratation.
+ */
 export function useCurrency(): CurrencyContextValue {
-  return useContext(CurrencyContext);
+  const value = useContext(CurrencyContext);
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  return hydrated ? value : SERVER_VALUE;
 }
