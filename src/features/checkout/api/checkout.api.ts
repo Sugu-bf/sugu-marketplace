@@ -14,6 +14,7 @@
  */
 
 import { api } from "@/lib/api/client";
+import { API_CHECKOUT_MUTATION_TIMEOUT_MS } from "@/lib/api/config";
 import { v1Url } from "@/lib/api/endpoints";
 import { initCsrf } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
@@ -43,7 +44,14 @@ import { withCartTokenHeader } from "@/features/cart/api/cart-token";
 
 // ─── Constants ───────────────────────────────────────────────
 
-const CHECKOUT_TIMEOUT_MS = 15_000; // 15s for checkout operations
+const CHECKOUT_TIMEOUT_MS = 15_000; // 15s for checkout reads and coupons
+
+/**
+ * Opening, updating the session and placing the order: 65 s, longer than the
+ * BFF's 60 s wait for them. At 15 s the browser gave up on orders the server
+ * went on to create (UAT-008).
+ */
+export const CHECKOUT_MUTATION_TIMEOUT_MS = API_CHECKOUT_MUTATION_TIMEOUT_MS;
 
 /**
  * The guest cart token of the request: given by the server page (read from
@@ -101,7 +109,7 @@ export async function updateCheckoutSession(
     {
       body: payload,
       schema: ShowSessionResponseSchema,
-      timeout: CHECKOUT_TIMEOUT_MS,
+      timeout: CHECKOUT_MUTATION_TIMEOUT_MS,
       headers: cartTokenHeaders(),
     }
   );
@@ -129,7 +137,7 @@ export async function createCheckoutSession(
     {
       body: payload,
       schema: CreateSessionResponseSchema,
-      timeout: CHECKOUT_TIMEOUT_MS,
+      timeout: CHECKOUT_MUTATION_TIMEOUT_MS,
       headers: cartTokenHeaders(cartToken, {
         "X-Idempotency-Key": idempotencyKey,
       }),
@@ -246,7 +254,7 @@ export async function placeOrder(
       {
         body: payload,
         schema: PlaceOrderResponseSchema,
-        timeout: CHECKOUT_TIMEOUT_MS,
+        timeout: CHECKOUT_MUTATION_TIMEOUT_MS,
         retries: 0, // NEVER retry POST that creates an order
         headers: cartTokenHeaders(null, {
           "X-Idempotency-Key": idempotencyKey,

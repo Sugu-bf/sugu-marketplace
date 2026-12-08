@@ -3,6 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertBuildEnv } from "./src/lib/env/build-env";
 import { securityHeaders } from "./src/lib/security/security-headers";
+import { imageHostOrigins, imageHostPatterns } from "./src/lib/images/image-hosts";
 
 const privateNoIndexHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
@@ -55,6 +56,7 @@ const nextConfig: NextConfig = {
           reverbHost: process.env.NEXT_PUBLIC_REVERB_HOST,
           reverbPort: process.env.NEXT_PUBLIC_REVERB_PORT,
           reverbScheme: process.env.NEXT_PUBLIC_REVERB_SCHEME,
+          imageOrigins: imageHostOrigins(imageHostPatterns(process.env.NEXT_PUBLIC_IMAGE_HOSTS)),
         }),
       },
       {
@@ -101,25 +103,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sugu.pro",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.feredia.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "api.mysugu.com",
-        pathname: "/**",
-      },
-      { protocol: "https", hostname: "api.myferedia.com", pathname: "/**" },
-      { protocol: "https", hostname: "api-zk47m.myferedia.com", pathname: "/**" },
-    ],
+    // Production hosts plus NEXT_PUBLIC_IMAGE_HOSTS (src/lib/images/image-hosts.ts).
+    // Undeclared hosts are rendered unoptimized by SafeImage instead of
+    // throwing during render (UAT-005).
+    remotePatterns: imageHostPatterns(process.env.NEXT_PUBLIC_IMAGE_HOSTS),
     // AVIF needs next >= 16.4.3: earlier optimizers carry a remote code
     // execution advisory on that encoder path (audit P0-4).
     formats: ["image/avif", "image/webp"],

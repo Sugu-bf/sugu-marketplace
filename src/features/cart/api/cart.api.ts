@@ -32,6 +32,7 @@ import type {
   CartTotalsUI,
 } from "./cart.types";
 import { saveCartToken, withCartTokenHeader } from "./cart-token";
+import { API_CHECKOUT_MUTATION_TIMEOUT_MS } from "@/lib/api/config";
 
 // ─── Mappers ─────────────────────────────────────────────────
 
@@ -71,7 +72,8 @@ function mapTotalsToUI(
     itemCount: totals.item_count,
     qtyTotal: totals.qty_total,
     currency,
-    shippingFree: totals.shipping === 0,
+    // 0 is GetCartAction's placeholder, not free delivery (UAT-007).
+    shippingPending: totals.shipping <= 0,
   };
 }
 
@@ -322,6 +324,8 @@ export async function createCheckoutSession(
     headers: withCartTokenHeader({ "X-Idempotency-Key": idempotencyKey }),
     signal,
     retries: 0,
+    // The session may take more than the default 10 s to open (UAT-008).
+    timeout: API_CHECKOUT_MUTATION_TIMEOUT_MS,
   });
 
   return {

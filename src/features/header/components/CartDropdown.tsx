@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { SafeImage } from "@/components/ui/safe-image";
 import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,13 @@ import {
 } from "@/features/cart/events/cart-storage";
 import { Price } from "@/features/currency/Price";
 
+/** The server's count: the badge shows it and the local preview is dropped. */
+function trustServerCount(count: number, setBadge: (n: number) => void, setItems: (items: CartItemPreview[]) => void) {
+  setBadge(Math.max(0, Math.floor(count)));
+  setItems([]);
+  saveCartItems([]);
+}
+
 interface CartDropdownProps {
   /** Initial badge count from server (or 0). */
   initialCount?: number;
@@ -28,8 +35,10 @@ interface CartDropdownProps {
  * Persistence strategy:
  * 1. Optimistic items stored in localStorage via cart-storage
  * 2. Cart token stored in localStorage (set by addToCart)
- * 3. Backend data takes priority when available
- * 4. Badge count = backend count || localStorage count || initialCount
+ * 3. Backend data takes priority when available — an empty cart included:
+ *    after an order the local preview kept the badge at the ordered count
+ *    while the cart was empty (UAT-017)
+ * 4. Badge count = backend count, else localStorage count, else initialCount
  */
 export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
   const t = useTranslations("nav.cart");
@@ -61,17 +70,16 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
       abortRef.current = new AbortController();
       const result = await fetchCartPreview();
 
-      if (result && result.items.length > 0) {
-        // Backend has real data → use it as source of truth
+      if (result) {
+        // The backend answered: it is the truth, an empty cart included.
         setData(result);
-        setBadgeCount(result.totals?.item_count ?? 0);
-        // Clear optimistic — backend is the truth now
-        setOptimisticItems([]);
-        saveCartItems([]);
-      } else {
-        // Backend returned empty — keep optimistic items
-        setData(result);
+        trustServerCount(
+          result.totals?.item_count ?? result.items.length,
+          setBadgeCount,
+          setOptimisticItems
+        );
       }
+      // No answer (null): keep the optimistic state.
     } catch {
       // Silently fail — keep optimistic state
     } finally {
@@ -79,6 +87,12 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
       setLoading(false);
     }
   }, [fetched]);
+
+  // The listener below is registered once: it calls the latest loadData.
+  const loadDataRef = useRef(loadData);
+  useEffect(() => {
+    loadDataRef.current = loadData;
+  }, [loadData]);
 
   const handleEnter = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -90,9 +104,34 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
     timeoutRef.current = setTimeout(() => setOpen(false), 200);
   }, []);
 
+  // ─── A stored preview is checked against the server ─────
+  // The local preview only bridges the time of a request: one left from
+  // before an order must not keep the badge up (UAT-017).
+  const syncedOnMount = useRef(false);
+  useEffect(() => {
+    if (syncedOnMount.current || getCartItems().length === 0) return;
+    syncedOnMount.current = true;
+    void loadData(true);
+  }, [loadData]);
+
   // ─── Listen for cart-changed events ─────────────────────
   useEffect(() => {
     return onCartChanged((detail) => {
+      // The server's count comes with the event (cart page): take it.
+      if (typeof detail?.count === "number" && Number.isFinite(detail.count)) {
+        trustServerCount(detail.count, setBadgeCount, setOptimisticItems);
+        setFetched(false);
+        return;
+      }
+
+      // An order placed, a line removed or updated, an addition without its
+      // product: read the cart again.
+      if (!detail || detail.action !== "add" || !detail.item) {
+        setFetched(false);
+        void loadDataRef.current(true);
+        return;
+      }
+
       if (detail?.action === "add" && detail.item) {
         // Persist to localStorage
         addCartItem(detail.item);
@@ -206,7 +245,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                 >
                   <div className="relative h-12 w-12 rounded-xl bg-muted flex-shrink-0 overflow-hidden">
                     {item.image ? (
-                      <Image
+                      <SafeImage
                         src={item.image}
                         alt={item.name}
                         fill
@@ -266,7 +305,7 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
                   onClick={() => setOpen(false)}
                 >
                   <div className="relative h-12 w-12 rounded-xl bg-muted flex-shrink-0 overflow-hidden">
-                    <Image
+                    <SafeImage
                       src={item.thumbnail}
                       alt={item.name}
                       fill

@@ -343,6 +343,15 @@ async function executeRequest<T>(
       if (errorData?.meta && typeof errorData.meta === "object") {
         details.meta = errorData.meta as Record<string, unknown>;
       }
+      // Envelopes that name the refusal with `code` and say what exists in
+      // `data`, e.g. CHECKOUT_SESSION_CONVERTED with the order already
+      // placed (UAT-008).
+      if (typeof errorData?.code === "string") {
+        details.code = errorData.code;
+      }
+      if (errorData?.data && typeof errorData.data === "object" && !Array.isArray(errorData.data)) {
+        details.data = errorData.data as Record<string, unknown>;
+      }
       const retryAfter = Number(response.headers.get("Retry-After") ?? errorData?.retry_after);
       if (Number.isFinite(retryAfter) && retryAfter > 0) {
         details.retryAfter = retryAfter;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { SafeImage } from "@/components/ui/safe-image";
 import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -125,7 +125,7 @@ export default function WishlistDropdown() {
                 >
                   <div className="relative h-10 w-10 rounded-lg bg-muted flex-shrink-0 overflow-hidden">
                     {item.image ? (
-                      <Image
+                      <SafeImage
                         src={item.image}
                         alt={item.name}
                         fill

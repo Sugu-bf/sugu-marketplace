@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import { useOrderPolling } from "../hooks/useOrderPolling";
 import { useDeliveryCode } from "../hooks/useDeliveryCode";
 import { canRetryOnlinePayment } from "../models/order";
@@ -79,6 +80,18 @@ export function TrackingLiveWrapper({
   const { deliveries } = useDeliveryCode(orderId, deliveryCodeSignal);
   const attemptFailed =
     order.deliveryIssue === "failed" || (deliveries ?? []).some((d) => d.state === "failed");
+
+  // The code says the parcel was handed over while the tracking still shows
+  // the order on its way (UAT-012): read the order again now instead of
+  // waiting for the next poll, which may be 30 s away or stopped. Once per
+  // handover: the refresh polls on until the order reads delivered.
+  const codeUsed = (deliveries ?? []).some((d) => d.state === "delivered");
+  const refreshedOnHandover = useRef(false);
+  useEffect(() => {
+    if (!codeUsed || order.status === "delivered" || refreshedOnHandover.current) return;
+    refreshedOnHandover.current = true;
+    refresh();
+  }, [codeUsed, order.status, refresh]);
 
   // Determine map status message (a key of `orders.statusMessage`)
   const mapStatusKey = (() => {

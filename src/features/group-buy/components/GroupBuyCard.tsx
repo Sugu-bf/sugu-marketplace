@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { SafeImage } from "@/components/ui/safe-image";
 import { Package, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GroupBuySummary } from "../api/group-buy.schemas";
@@ -14,7 +14,7 @@ export function GroupBuyThumb({ src, alt, className }: { src: string | null; alt
   return (
     <div className={cn("relative flex-shrink-0 overflow-hidden rounded-xl border border-border-light bg-white", className)}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes="96px" className="object-contain p-1.5 mix-blend-multiply" />
+        <SafeImage src={src} alt={alt} fill sizes="96px" className="object-contain p-1.5 mix-blend-multiply" />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-primary-50/60 text-primary/40">
           <Package size={28} aria-hidden="true" />

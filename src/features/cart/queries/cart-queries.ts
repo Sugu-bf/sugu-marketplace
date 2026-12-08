@@ -27,7 +27,7 @@ const EMPTY_CART: CartUI = {
     itemCount: 0,
     qtyTotal: 0,
     currency: "XOF",
-    shippingFree: true,
+    shippingPending: true,
   },
   couponCode: null,
   warnings: [],

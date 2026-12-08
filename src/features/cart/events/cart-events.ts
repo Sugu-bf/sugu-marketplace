@@ -25,6 +25,12 @@ export interface CartChangeDetail {
   action: "add" | "remove" | "update";
   /** Product info for optimistic display in dropdown */
   item?: CartItemPreview;
+  /**
+   * The cart's item count as the server just answered it (totals.item_count).
+   * The header badge takes it as is; without it, an update or a removal makes
+   * the header read the cart again (UAT-017).
+   */
+  count?: number;
 }
 
 /** Emit a cart-changed event. Call after a successful cart mutation. */

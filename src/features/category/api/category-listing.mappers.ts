@@ -10,6 +10,7 @@
  */
 
 import type { ProductListItem } from "@/features/product";
+import { resolveListingPrice } from "@/features/product/utils/listing-price";
 import type { Category, Subcategory } from "../models/category";
 import type {
   ApiCategoryDetail,
@@ -63,14 +64,16 @@ export function mapApiProductToListItem(
     apiProduct.thumbnail ??
     apiProduct.images?.[0]?.url ??
     "";
+  // sale_price, compare_price and the active promotion (UAT-006).
+  const { price, originalPrice, discount } = resolveListingPrice(apiProduct);
 
   return {
     id: apiProduct.id,
     slug: apiProduct.slug,
     name: apiProduct.name,
-    price: apiProduct.sale_price ?? apiProduct.price,
-    originalPrice: apiProduct.compare_price ?? undefined,
-    discount: apiProduct.discount_percent ?? undefined,
+    price,
+    originalPrice: originalPrice ?? undefined,
+    discount: discount ?? undefined,
     thumbnail,
     rating: apiProduct.avg_rating,
     reviewCount: apiProduct.review_count,

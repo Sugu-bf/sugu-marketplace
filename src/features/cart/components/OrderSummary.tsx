@@ -93,21 +93,27 @@ function OrderSummary({
           )}
           <SummaryRow
             label={t("shipping")}
-            value={totals.shippingFree ? t("free") : <Price amountXof={totals.shipping} mode="browse" />}
-            valueClassName={totals.shippingFree ? "text-green-600 font-semibold" : undefined}
-            icon={totals.shippingFree ? <Truck size={14} className="text-green-600" /> : undefined}
+            value={totals.shippingPending ? t("shippingPending") : <Price amountXof={totals.shipping} mode="browse" />}
+            valueClassName={totals.shippingPending ? "text-muted-foreground font-normal" : undefined}
           />
         </div>
 
         {/* Divider */}
         <div className="border-t border-dashed border-border" />
 
-        {/* Total — from backend */}
-        <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-foreground">{t("total")}</span>
-          <span className="text-xl font-bold text-primary sm:text-2xl">
-            <Price amountXof={totals.total} mode="browse" />
-          </span>
+        {/* Total — from backend. Without a delivery rate it is not final. */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="text-base font-bold text-foreground">
+              {totals.shippingPending ? t("totalExcludingShipping") : t("total")}
+            </span>
+            <span className="text-xl font-bold text-primary sm:text-2xl">
+              <Price amountXof={totals.total} mode="browse" />
+            </span>
+          </div>
+          {totals.shippingPending && (
+            <p className="text-xs text-muted-foreground">{t("shippingPendingHint")}</p>
+          )}
         </div>
 
         {/* Coupon code */}

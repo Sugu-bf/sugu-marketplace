@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { ShoppingCart, ArrowRight, Camera, ShoppingBag, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Container, SectionHeader } from "@/components/ui";
@@ -72,7 +73,7 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
           </span>
         )}
         {product.image && !product.image.includes("fallback-product") ? (
-          <Image
+          <SafeImage
             src={product.image}
             alt={product.name}
             fill

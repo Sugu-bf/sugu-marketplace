@@ -76,7 +76,7 @@ const EMPTY_CART: CartUI = {
     itemCount: 0,
     qtyTotal: 0,
     currency: "XOF",
-    shippingFree: true,
+    shippingPending: true,
   },
   couponCode: null,
   warnings: [],
@@ -112,8 +112,8 @@ export function useCart(initialCart: CartUI): UseCartReturn {
 
   const reconcileCart = useCallback((newCart: CartUI) => {
     setCart(newCart);
-    // Notify header
-    emitCartChanged({ action: "update" });
+    // Notify header, with the server's count
+    emitCartChanged({ action: "update", count: newCart.totals.itemCount });
   }, []);
 
   // ─── Refetch ─────────────────────────────────────────────
@@ -124,6 +124,9 @@ export function useCart(initialCart: CartUI): UseCartReturn {
     try {
       const freshCart = await fetchCart();
       setCart(freshCart);
+      // Opening /cart sets the header badge to what the server holds: after
+      // an order it still showed the ordered items (UAT-017).
+      emitCartChanged({ action: "update", count: freshCart.totals.itemCount });
     } catch (err) {
       setError(getCartErrorMessage(err));
     } finally {

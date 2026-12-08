@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
+import { PRODUCT_FALLBACK_IMAGE } from "@/lib/images/image-hosts";
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -38,7 +39,8 @@ interface UseSearchSuggestionsReturn {
 const DEBOUNCE_MS = 200;
 const MIN_QUERY_LENGTH = 2;
 const MAX_RESULTS = 5;
-const FALLBACK_THUMBNAIL = "https://cdn.sugu.pro/s/theme/fallback-product.png";
+// Local placeholder: never a production resource (UAT-005).
+const FALLBACK_THUMBNAIL = PRODUCT_FALLBACK_IMAGE;
 
 // ─── Mapping ─────────────────────────────────────────────────
 

@@ -53,6 +53,15 @@ export const API_TIMEOUT_MS = 10_000;
  */
 export const API_SERVER_TIMEOUT_MS = 5_000;
 
+/**
+ * Timeout of the checkout mutations (open a session, update it, place the
+ * order). Above the BFF's own wait for them (CHECKOUT_UPSTREAM_TIMEOUT_MS,
+ * 60 s, src/lib/server/upstream-timeout.ts) so the browser receives the BFF's
+ * answer instead of abandoning an order the server is still creating
+ * (UAT-008).
+ */
+export const API_CHECKOUT_MUTATION_TIMEOUT_MS = 65_000;
+
 /** Max retries for idempotent requests (GET/HEAD) in the browser */
 export const API_MAX_RETRIES = 2;
 

@@ -23,6 +23,8 @@ export interface SecurityHeadersEnv {
   reverbHost?: string;
   reverbPort?: string;
   reverbScheme?: string;
+  /** Image origins next.config declares (src/lib/images/image-hosts.ts). */
+  imageOrigins?: string[];
 }
 
 export interface HeaderEntry {
@@ -64,6 +66,12 @@ function reverbSource(env: SecurityHeadersEnv): string | null {
   return `${secure ? "wss" : "ws"}://${host}${portSuffix}`;
 }
 
+/** The CDNs plus the declared image origins, without duplicates or the API. */
+function imageSources(extra: string[] | undefined, api: string | null): string[] {
+  const valid = (extra ?? []).filter((value) => /^https?:\/\/[^\s;,'"]+$/.test(value));
+  return [...new Set([...CDN_ORIGINS, ...valid])].filter((value) => value !== api);
+}
+
 export function contentSecurityPolicy(env: SecurityHeadersEnv): string {
   const api = origin(env.apiBaseUrl);
   const reverb = reverbSource(env);
@@ -84,7 +92,17 @@ export function contentSecurityPolicy(env: SecurityHeadersEnv): string {
       ),
     ],
     ["style-src", sources("'self'", "'unsafe-inline'", GOOGLE_IDENTITY)],
-    ["img-src", sources("'self'", "data:", "blob:", ...CDN_ORIGINS, api, META_PIXEL_ENDPOINT)],
+    [
+      "img-src",
+      sources(
+        "'self'",
+        "data:",
+        "blob:",
+        ...imageSources(env.imageOrigins, api),
+        api,
+        META_PIXEL_ENDPOINT,
+      ),
+    ],
     ["font-src", "'self' data:"],
     [
       "connect-src",

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { ShoppingCart, Camera, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
@@ -36,7 +36,7 @@ function ProductRow({ product, index }: { product: ProductColumnItem; index: num
       {/* Thumbnail */}
       <div className="flex-shrink-0 w-[52px] h-[52px] rounded-xl bg-white border border-border-light/60 flex items-center justify-center overflow-hidden relative">
         {hasImage ? (
-          <Image
+          <SafeImage
             src={product.image!}
             alt={product.name}
             fill
@@ -175,7 +175,7 @@ export default function TrendingStoresSecond({
             <Link href={weeklyDeal.slug ? `/product/${weeklyDeal.slug}` : "#"} className="block">
               <div className="relative w-full aspect-square rounded-2xl bg-white border border-border-light/60 flex items-center justify-center mb-4 overflow-hidden shadow-xs">
                 {hasWeeklyImage ? (
-                  <Image
+                  <SafeImage
                     src={weeklyDeal.image!}
                     alt={weeklyDeal.name}
                     fill

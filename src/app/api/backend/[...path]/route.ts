@@ -4,6 +4,7 @@ import { API_BASE_URL } from "@/lib/api/config";
 import { clientIpHeaders } from "@/lib/server/client-ip";
 import { readCappedBody } from "@/lib/server/read-capped-body";
 import { isSameOriginRequest } from "@/lib/server/same-origin";
+import { upstreamTimeoutMs } from "@/lib/server/upstream-timeout";
 import {
   AUTH_TOKEN_COOKIE,
   AUTH_TOKEN_EXPIRES_COOKIE,
@@ -15,9 +16,6 @@ import {
 type RouteContext = {
   params: Promise<{ path?: string[] }>;
 };
-
-/** Laravel has this long to answer; the visitor leaving aborts the call too. */
-const UPSTREAM_TIMEOUT_MS = 15_000;
 
 /** A JSON (or form) body: far above any real payload of the site. */
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -259,7 +257,7 @@ async function relay(
     body,
     cache: "no-store",
     redirect: "manual",
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
+    signal: AbortSignal.any([request.signal, AbortSignal.timeout(upstreamTimeoutMs(method, path))]),
   });
 
   const headers = copyResponseHeaders(upstream);

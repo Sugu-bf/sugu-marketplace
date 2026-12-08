@@ -10,9 +10,9 @@ import {
   ordersPageHref,
 } from "@/features/account";
 import { Eye, Package, CreditCard, Truck, CheckCircle2, Banknote, ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Price } from "@/features/currency/Price";
+import { SafeImage } from "@/components/ui/safe-image";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -197,7 +197,7 @@ export default async function OrdersPage({
                     <div key={i} className="flex items-center gap-2 lg:gap-3">
                       <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg bg-muted lg:h-10 lg:w-10">
                         {item.image ? (
-                          <Image src={item.image} alt={item.name} fill className="object-contain p-1" sizes="40px" />
+                          <SafeImage src={item.image} alt={item.name} fill className="object-contain p-1" sizes="40px" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                             <Package size={16} />

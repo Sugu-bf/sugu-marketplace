@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api";
 import { Button, Badge, buttonVariants } from "@/components/ui";
@@ -220,7 +220,7 @@ function TrackingOrderSummary({
             <div key={item.id} className="flex items-center gap-3">
               <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
                 {item.image ? (
-                  <Image
+                  <SafeImage
                     src={item.image}
                     alt={item.name}
                     fill
