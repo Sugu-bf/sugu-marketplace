@@ -46,7 +46,7 @@ export function ProductListItem({ product }: ProductListItemProps) {
           {product.compare_price &&
             product.compare_price > product.price && (
               <span className="text-[10px] line-through text-primary">
-                <Price amountXof={product.compare_price} mode="browse" single />
+                <Price amountXof={product.compare_price} mode="browse" />
               </span>
             )}
         </div>

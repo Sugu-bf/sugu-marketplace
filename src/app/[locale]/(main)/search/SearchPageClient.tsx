@@ -761,7 +761,7 @@ function SearchListItem({ product }: { product: SearchProductItem }) {
           </span>
           {hasDiscount && (
             <span className="text-xs line-through text-muted-foreground">
-              <Price amountXof={product.originalPrice!} mode="browse" single />
+              <Price amountXof={product.originalPrice!} mode="browse" />
             </span>
           )}
         </div>

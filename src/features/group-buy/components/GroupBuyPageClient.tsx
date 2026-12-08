@@ -255,7 +255,7 @@ export function GroupBuyPageClient({ initial, isSignedIn, refCode, justLaunched,
             <span className="text-sm text-foreground/60">{t("perUnit")}</span>
             {discounted && (
               <>
-                <span className="text-sm text-foreground/50 line-through"><Price amountXof={centimesToXof(group.base_unit_price)} mode="browse" single /></span>
+                <span className="text-sm text-foreground/50 line-through"><Price amountXof={centimesToXof(group.base_unit_price)} mode="browse" /></span>
                 <Badge variant="success" size="sm" pill>
                   {t("saving", { percent: Math.round(group.saving_percent) })}
                 </Badge>

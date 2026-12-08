@@ -27,7 +27,7 @@ function ProductPricing({ product }: ProductPricingProps) {
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">{t("regular")}</span>
             <span className="text-muted-foreground line-through">
-              <Price amountXof={product.originalPrice!} mode="browse" single />
+              <Price amountXof={product.originalPrice!} mode="browse" />
             </span>
           </div>
         )}

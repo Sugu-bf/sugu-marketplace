@@ -147,7 +147,7 @@ function ProductCard({ product, showSaleBadge, className }: ProductCardProps) {
           </span>
           {hasDiscount && (
             <span className="text-xs text-muted-foreground line-through">
-              <Price amountXof={product.originalPrice!} mode="browse" single />
+              <Price amountXof={product.originalPrice!} mode="browse" />
             </span>
           )}
           {hasDiscount && product.discount ? (

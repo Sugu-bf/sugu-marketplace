@@ -715,7 +715,7 @@ function CategoryListItem({ product }: { product: ProductListItem }) {
           </span>
           {hasDiscount && (
             <span className="text-xs line-through text-muted-foreground">
-              <Price amountXof={product.originalPrice!} mode="browse" single />
+              <Price amountXof={product.originalPrice!} mode="browse" />
             </span>
           )}
         </div>

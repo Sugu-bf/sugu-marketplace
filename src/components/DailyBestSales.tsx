@@ -99,7 +99,7 @@ function ProductCard({ product, index }: { product: DailyBestSaleProduct; index:
           </span>
           {product.originalPrice > product.price && (
             <span className="text-xs text-muted-foreground line-through">
-              <Price amountXof={product.originalPrice} mode="browse" single />
+              <Price amountXof={product.originalPrice} mode="browse" />
             </span>
           )}
         </div>

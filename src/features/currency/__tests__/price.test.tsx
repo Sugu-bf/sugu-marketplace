@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
  * <Price> : le FCFA reste la monnaie payée. En XOF rien ne change ; avec
- * une autre devise proposée, l'équivalent « ≈ » vient en premier en
- * navigation et en second au paiement. Le rendu serveur est toujours en FCFA.
+ * une autre devise proposée, seul l'équivalent « ≈ » s'affiche, sans FCFA
+ * à côté. Le rendu serveur est toujours en FCFA.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
@@ -67,7 +67,7 @@ describe("Price", () => {
     expect(container.querySelector("[title]")).toBeNull();
   });
 
-  it("browse mode: the equivalent first, FCFA second, with the indicative mention", async () => {
+  it("shows the converted amount alone, with the indicative mention", async () => {
     setCookie("USD");
     const { container } = renderPrice(<p><Price amountXof={12_500} mode="browse" /></p>);
     const wrapper = await waitFor(() => {
@@ -75,14 +75,15 @@ describe("Price", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    const [primary, secondary] = Array.from(wrapper.children) as HTMLElement[];
+    const [primary] = Array.from(wrapper.children) as HTMLElement[];
     expect(norm(primary.textContent)).toBe("≈ 22,25 $");
-    expect(norm(secondary.textContent)).toBe("12 500 F CFA");
+    expect(norm(wrapper.textContent)).not.toContain("CFA ");
+    expect(norm(container.textContent)).not.toMatch(/12 500/);
     expect(wrapper).toHaveAttribute("title", "Montant indicatif, payé en FCFA");
     expect(screen.getByText(/Montant indicatif, payé en FCFA/)).toHaveClass("sr-only");
   });
 
-  it("pay mode: FCFA first, the equivalent second", async () => {
+  it("pay mode: the converted amount alone too", async () => {
     setCookie("EUR");
     const { container } = renderPrice(<p><Price amountXof={655_957} mode="pay" /></p>);
     const wrapper = await waitFor(() => {
@@ -90,9 +91,9 @@ describe("Price", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    const [primary, secondary] = Array.from(wrapper.children) as HTMLElement[];
-    expect(norm(primary.textContent)).toBe("655 957 F CFA");
-    expect(norm(secondary.textContent)).toBe("≈ 1 000,00 €");
+    const [primary] = Array.from(wrapper.children) as HTMLElement[];
+    expect(norm(primary.textContent)).toBe("≈ 1 000,00 €");
+    expect(norm(container.textContent)).not.toMatch(/655 957/);
   });
 
   it("falls back to FCFA when the chosen currency is not offered", async () => {
@@ -151,7 +152,7 @@ describe("Price", () => {
 });
 
 describe("useMoney", () => {
-  it("gives one text for sentences and labels, in the mode's order", async () => {
+  it("gives the converted text alone for sentences and labels", async () => {
     setCookie("USD");
     let money: ReturnType<typeof useMoney> | null = null;
     function Probe() {
@@ -160,8 +161,7 @@ describe("useMoney", () => {
     }
     renderPrice(<Probe />);
     await waitFor(() => expect(money?.converted).toBe(true));
-    expect(norm(money!.text(12_500))).toBe("≈ 22,25 $ (12 500 F CFA)");
-    expect(norm(money!.text(12_500, "pay"))).toBe("12 500 F CFA (≈ 22,25 $)");
-    expect(norm(money!.xof(12_500))).toBe("12 500 F CFA");
+    expect(norm(money!.text(12_500))).toBe("≈ 22,25 $");
+    expect(norm(money!.text(12_500, "pay"))).toBe("≈ 22,25 $");
   });
 });

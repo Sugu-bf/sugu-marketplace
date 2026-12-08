@@ -108,7 +108,7 @@ function CartItemCard({ line, onUpdateQuantity, onRemove, isUpdating = false, is
             </span>
             {hasDiscount && (
               <span className="text-xs text-muted-foreground line-through">
-                <Price amountXof={line.compareAtPrice!} mode="browse" single />
+                <Price amountXof={line.compareAtPrice!} mode="browse" />
               </span>
             )}
           </div>

@@ -56,7 +56,7 @@ function ProductRow({ product, index }: { product: ProductColumnItem; index: num
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-sm font-bold text-foreground"><Price amountXof={product.price} mode="browse" /></span>
           {product.originalPrice && (
-            <span className="text-xs text-muted-foreground line-through"><Price amountXof={product.originalPrice} mode="browse" single /></span>
+            <span className="text-xs text-muted-foreground line-through"><Price amountXof={product.originalPrice} mode="browse" /></span>
           )}
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function TrendingStoresSecond({
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-lg font-bold text-primary"><Price amountXof={weeklyDeal.price} mode="browse" /></span>
                 {weeklyDeal.originalPrice && (
-                  <span className="text-sm text-muted-foreground line-through"><Price amountXof={weeklyDeal.originalPrice} mode="browse" single /></span>
+                  <span className="text-sm text-muted-foreground line-through"><Price amountXof={weeklyDeal.originalPrice} mode="browse" /></span>
                 )}
               </div>
             </Link>

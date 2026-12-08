@@ -66,7 +66,7 @@ export function GroupBuyCard({ group, offset = 0, className }: GroupBuyCardProps
           <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
             <span className="text-base font-bold text-primary"><Price amountXof={centimesToXof(group.current_unit_price)} mode="browse" /></span>
             {discounted && (
-              <span className="text-xs text-foreground/50 line-through"><Price amountXof={centimesToXof(group.base_unit_price)} mode="browse" single /></span>
+              <span className="text-xs text-foreground/50 line-through"><Price amountXof={centimesToXof(group.base_unit_price)} mode="browse" /></span>
             )}
           </div>
         </div>
