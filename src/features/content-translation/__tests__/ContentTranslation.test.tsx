@@ -71,7 +71,7 @@ describe("machine translation transparency", () => {
     expect(container.querySelector("[lang]")).toBeNull();
   });
 
-  it("puts the notice under the product title", async () => {
+  it("shows the translated product title with no notice (terms of use, 4.3)", () => {
     setTestLocale("en");
     const product = {
       id: 1,
@@ -91,7 +91,8 @@ describe("machine translation transparency", () => {
       </ContentTranslationProvider>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Show original" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Riz parfumé");
+    expect(screen.queryByRole("button", { name: "Show original" })).toBeNull();
+    expect(screen.queryByText(/Automatically translated/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Scented rice");
   });
 });

@@ -164,7 +164,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? pageUrl(`/store/${product.vendorSlug}`)
     : pageUrl("/");
 
-  // Machine translation: "Automatically translated · Show original".
+  // Machine translation: the page shows the translated text, with no notice
+  // (terms of use, 4.3).
   const translationState = product._api?.content_translation;
 
   const categorySlug =

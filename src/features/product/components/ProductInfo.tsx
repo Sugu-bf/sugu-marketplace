@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Badge, StarRating } from "@/components/ui";
 import { Store, CheckCircle, Leaf } from "lucide-react";
 import type { Product } from "@/features/product";
-import { TranslatableText, TranslationNotice } from "@/features/content-translation";
+import { TranslatableText } from "@/features/content-translation";
 
 interface ProductInfoProps {
   product: Product;
@@ -56,9 +56,8 @@ function ProductInfo({ product, originalName }: ProductInfoProps) {
         <TranslatableText text={product.name} original={originalName} />
       </h1>
 
-      {/* "Automatically translated · Show original" (machine translation only) */}
-      <TranslationNotice />
-
+      {/* No "Automatically translated" notice on the product page (decision
+          2026-12-10): the terms of use, 4.3, say listings may be machine-translated. */}
       {/* Rating */}
       <StarRating
         rating={product.rating}
