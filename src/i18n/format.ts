@@ -45,10 +45,8 @@ export function formatMoney(amount: number, { locale, currency = DEFAULT_CURRENC
 
 // ─── Devise d'affichage (équivalent indicatif) ───────────────
 // Le FCFA reste la monnaie de compte et de paiement : une autre devise ne
-// sert qu'à afficher un équivalent « ≈ ». Voir docs/CURRENCIES.md (backend).
+// sert qu'à afficher un équivalent approximatif. Voir docs/CURRENCIES.md (backend).
 
-/** Préfixe d'un montant converti (indicatif). */
-export const APPROX_PREFIX = "≈";
 
 /**
  * Montant XOF converti dans une devise : `rate` = unités de la devise pour
@@ -71,8 +69,8 @@ export interface ConvertedMoneyOptions extends FormatOptions {
 }
 
 /**
- * L'équivalent indicatif d'un montant XOF : « ≈ 15,20 $ » en français,
- * « ≈ $15.20 » en anglais. En XOF (taux 1), le montant FCFA sans préfixe.
+ * L'équivalent indicatif d'un montant XOF : « 15,20 $ » en français,
+ * « $15.20 » en anglais. En XOF (taux 1), le montant FCFA sans préfixe.
  */
 export function formatConvertedMoney(amountXof: number, { locale, currency, rate, decimals = 2 }: ConvertedMoneyOptions): string {
   if (currency === DEFAULT_CURRENCY) return formatMoney(amountXof, { locale });
@@ -91,7 +89,9 @@ export function formatConvertedMoney(amountXof: number, { locale, currency, rate
     // Code inconnu d'Intl : le nombre suivi du code.
     text = `${formatNumber(value, { locale }, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`;
   }
-  return `${APPROX_PREFIX} ${text}`;
+  // Sans « ≈ » (décision du 2026-12-10) : les CGU (6.1) disent que le
+  // montant converti est approximatif et que le prix réel est en FCFA.
+  return text;
 }
 
 export function formatDate(

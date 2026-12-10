@@ -1,7 +1,7 @@
 {
-  "indicative": "Montant indicatif, payé en FCFA",
+  "indicative": "Montant approximatif ; le prix réel est en FCFA.",
   "switcher": {
     "label": "Devise d'affichage",
-    "hint": "Les prix restent payés en FCFA ; la devise choisie n'affiche qu'un équivalent indicatif."
+    "hint": "Les prix restent payés en FCFA, le prix réel ; la devise choisie n’affiche qu’un montant approximatif."
   }
 }

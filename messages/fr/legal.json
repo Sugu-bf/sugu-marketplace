@@ -1037,7 +1037,7 @@
       "title": "Prix et paiements",
       "currency": {
         "title": "6.1 Monnaie",
-        "p1": "Tous les prix sont affichés et facturés en <b>Franc CFA (XOF)</b>, monnaie commune ayant cours légal dans l'ensemble des 8 États membres de l''<b>Union Économique et Monétaire Ouest-Africaine (UEMOA)</b>, émise par la BCEAO."
+        "p1": "Tous les prix sont fixés et facturés en <b>Franc CFA (XOF)</b>, monnaie commune ayant cours légal dans l'ensemble des 8 États membres de l''<b>Union Économique et Monétaire Ouest-Africaine (UEMOA)</b>, émise par la BCEAO. Lorsque l’utilisateur choisit une autre devise d’affichage (dollar, euro, naira, etc.), les montants convertis sont fournis <b>à titre indicatif et approximatif</b>, d’après un taux de change mis à jour régulièrement : <b>le prix réel est le prix en FCFA</b>, seul montant facturé et payé."
       },
       "methods": {
         "title": "6.2 Modes de paiement",

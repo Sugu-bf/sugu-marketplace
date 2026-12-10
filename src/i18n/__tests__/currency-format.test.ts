@@ -34,11 +34,11 @@ describe("convertFromXof", () => {
 });
 
 describe("formatConvertedMoney", () => {
-  it("prefixes the indicative amount with ≈ in the screen's language", () => {
-    expect(nbsp(formatConvertedMoney(12_500, { locale: "fr", currency: "USD", rate: 0.00178, decimals: 2 }))).toBe("≈ 22,25 $");
-    expect(nbsp(formatConvertedMoney(12_500, { locale: "en", currency: "USD", rate: 0.00178, decimals: 2 }))).toBe("≈ $22.25");
+  it("writes the approximate amount without any prefix in the screen's language", () => {
+    expect(nbsp(formatConvertedMoney(12_500, { locale: "fr", currency: "USD", rate: 0.00178, decimals: 2 }))).toBe("22,25 $");
+    expect(nbsp(formatConvertedMoney(12_500, { locale: "en", currency: "USD", rate: 0.00178, decimals: 2 }))).toBe("$22.25");
     expect(nbsp(formatConvertedMoney(655_957, { locale: "fr", currency: "EUR", rate: EUR_RATE, decimals: 2 }))).toBe(
-      "≈ 1 000,00 €",
+      "1 000,00 €",
     );
   });
 

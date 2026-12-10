@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * <Price> : le FCFA reste la monnaie payée. En XOF rien ne change ; avec
- * une autre devise proposée, seul l'équivalent « ≈ » s'affiche, sans FCFA
+ * une autre devise proposée, seul le montant converti s'affiche, sans FCFA
  * à côté. Le rendu serveur est toujours en FCFA.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,11 +76,11 @@ describe("Price", () => {
       return el as HTMLElement;
     });
     const [primary] = Array.from(wrapper.children) as HTMLElement[];
-    expect(norm(primary.textContent)).toBe("≈ 22,25 $");
+    expect(norm(primary.textContent)).toBe("22,25 $");
     expect(norm(wrapper.textContent)).not.toContain("CFA ");
     expect(norm(container.textContent)).not.toMatch(/12 500/);
-    expect(wrapper).toHaveAttribute("title", "Montant indicatif, payé en FCFA");
-    expect(screen.getByText(/Montant indicatif, payé en FCFA/)).toHaveClass("sr-only");
+    expect(wrapper).toHaveAttribute("title", "Montant approximatif ; le prix réel est en FCFA.");
+    expect(screen.getByText(/Montant approximatif ; le prix réel est en FCFA./)).toHaveClass("sr-only");
   });
 
   it("pay mode: the converted amount alone too", async () => {
@@ -92,7 +92,7 @@ describe("Price", () => {
       return el as HTMLElement;
     });
     const [primary] = Array.from(wrapper.children) as HTMLElement[];
-    expect(norm(primary.textContent)).toBe("≈ 1 000,00 €");
+    expect(norm(primary.textContent)).toBe("1 000,00 €");
     expect(norm(container.textContent)).not.toMatch(/655 957/);
   });
 
@@ -132,7 +132,7 @@ describe("Price", () => {
     setCookie("NGN");
     const { container } = renderPrice(<p><Price amountXof={1000} /></p>);
     await waitFor(() => expect(container.querySelector("[data-price-mode=browse]")).not.toBeNull());
-    expect(norm(container.textContent)).toContain("≈ 2 600,00 ₦");
+    expect(norm(container.textContent)).toContain("2 600,00 ₦");
     expect(apiGet).not.toHaveBeenCalled();
   });
 
@@ -161,7 +161,7 @@ describe("useMoney", () => {
     }
     renderPrice(<Probe />);
     await waitFor(() => expect(money?.converted).toBe(true));
-    expect(norm(money!.text(12_500))).toBe("≈ 22,25 $");
-    expect(norm(money!.text(12_500, "pay"))).toBe("≈ 22,25 $");
+    expect(norm(money!.text(12_500))).toBe("22,25 $");
+    expect(norm(money!.text(12_500, "pay"))).toBe("22,25 $");
   });
 });

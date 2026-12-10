@@ -19,7 +19,7 @@ export type PriceMode = "browse" | "pay";
 export interface Money {
   /** Le montant FCFA, toujours (« 12 500 F CFA »), pour les métadonnées. */
   xof: string;
-  /** L'équivalent indicatif (« ≈ 15,20 $ »), ou null en FCFA. */
+  /** L'équivalent indicatif (« 15,20 $ »), ou null en FCFA. */
   approx: string | null;
   /** Le seul texte affiché : l'équivalent si une devise est choisie, sinon le FCFA. */
   primary: string;
@@ -31,7 +31,7 @@ export interface UseMoney {
   currency: string;
   /** Les textes d'un montant XOF. */
   money: (amountXof: number, mode?: PriceMode) => Money;
-  /** Le texte affiché, pour une phrase ou un libellé : « ≈ 15,20 $ » ou « 12 500 F CFA ». */
+  /** Le texte affiché, pour une phrase ou un libellé : « 15,20 $ » ou « 12 500 F CFA ». */
   text: (amountXof: number, mode?: PriceMode) => string;
   /** « Montant indicatif, payé en FCFA » (traduit). */
   indicativeLabel: string;
@@ -83,7 +83,7 @@ export interface PriceProps {
 /**
  * Le seul composant d'affichage d'un prix. En FCFA (choix par défaut), rend
  * exactement le texte d'avant : « 12 500 F CFA ». Avec une autre devise,
- * rend le montant converti seul (« ≈ 19,07 $ »), avec la mention « Montant
+ * rend le montant converti seul (« 19,07 $ »), avec la mention « Montant
  * indicatif, payé en FCFA » en info-bulle et pour les lecteurs d'écran.
  */
 export function Price({ amountXof, mode = "browse", className, sign = "" }: PriceProps) {

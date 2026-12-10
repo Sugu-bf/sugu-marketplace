@@ -1037,7 +1037,7 @@
       "title": "Prices and payments",
       "currency": {
         "title": "6.1 Currency",
-        "p1": "All prices are displayed and invoiced in <b>CFA francs (XOF)</b>, the common currency that is legal tender in all 8 member States of the <b>West African Economic and Monetary Union (WAEMU / UEMOA)</b>, issued by the BCEAO."
+        "p1": "All prices are set and invoiced in <b>CFA francs (XOF)</b>, the common currency that is legal tender in all 8 member States of the <b>West African Economic and Monetary Union (WAEMU / UEMOA)</b>, issued by the BCEAO. When the user chooses another display currency (dollar, euro, naira, etc.), converted amounts are given <b>for information only and are approximate</b>, based on a regularly updated exchange rate: <b>the real price is the price in FCFA</b>, the only amount invoiced and paid."
       },
       "methods": {
         "title": "6.2 Payment methods",
