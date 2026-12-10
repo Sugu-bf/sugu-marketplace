@@ -55,6 +55,15 @@ export interface ChatMessage {
   created_at: string;
 }
 
+// ── Attachments: what the API takes ──
+
+/** 2 MB per file, as SupportChatServiceContract::ATTACHMENT_MAX_KB. */
+export const SUPPORT_CHAT_MAX_FILE_SIZE = 2 * 1024 * 1024;
+/** Files per message. */
+export const SUPPORT_CHAT_MAX_FILES = 5;
+/** The file picker offers only what the API takes. */
+export const SUPPORT_CHAT_ACCEPTED_TYPES = ".jpeg,.jpg,.png,.gif,.webp,.pdf,.doc,.docx";
+
 // ── Realtime (private channel support.chat.customer.{userId}) ──
 
 /** `.support.message.created` — a message was written in a support chat. */
@@ -208,6 +217,14 @@ export async function markRead(
     method: "POST",
     body: { last_read_message_id: lastReadMessageId },
   });
+}
+
+/**
+ * Tell the agent the buyer is typing. Best-effort, and limited by the API
+ * to 10 a minute: the caller sends it at most every few seconds.
+ */
+export async function sendTyping(conversationId: string): Promise<void> {
+  await apiFetch(`/me/support-chat/${conversationId}/typing`, { method: "POST" });
 }
 
 /**

@@ -1,23 +1,30 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, type ChangeEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ArrowLeft, ChevronRight, History, Loader2, Paperclip, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/i18n/format";
 import { getAuthUser } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
 import { useEchoChannel } from "@/lib/messaging/hooks/useEchoChannel";
-import { attachmentUrl, safeHref, safeSrc, safeFilename } from "@/features/messaging/security";
+import { attachmentUrl, isAllowedMime, safeHref, safeSrc, safeFilename } from "@/features/messaging/security";
 import { newClientMessageId, draftSignature } from "@/features/messaging/client-message-id";
+import { SystemEventBubble } from "@/features/messaging/components/SystemEventBubble";
 import type { MessagingTranslator } from "@/features/messaging/contact-policy";
 import { useSupportChatLauncher } from "./launcher";
 import {
   startChat,
   getActiveChat,
+  getChatHistory,
   getMessages,
   sendMessage,
+  sendTyping,
   markRead,
   endChat as endChatApi,
+  SUPPORT_CHAT_ACCEPTED_TYPES,
+  SUPPORT_CHAT_MAX_FILES,
+  SUPPORT_CHAT_MAX_FILE_SIZE,
   type ChatConversation,
   type ChatMessage,
   type SupportMessageCreatedPayload,
@@ -29,6 +36,18 @@ import {
 const FALLBACK_POLL_MS = 30_000;
 /** An agent's « écrit… » fades when no new signal comes. */
 const TYPING_TIMEOUT_MS = 3_000;
+/** The buyer's « écrit… » goes to the agent at most this often (API: 10/min). */
+const TYPING_SEND_INTERVAL_MS = 6_000;
+/** Past chats listed at once: the most recent ones. */
+const HISTORY_PAGE_SIZE = 20;
+
+type FileRejection = "size" | "type" | "count";
+
+function formatFileSize(bytes: number, locale: string): string {
+  const mb = bytes / (1024 * 1024);
+  if (mb < 1) return `${Math.max(1, Math.round(bytes / 1024))} ${locale === "fr" ? "Ko" : "KB"}`;
+  return `${mb.toLocaleString(locale, { maximumFractionDigits: 1 })} ${locale === "fr" ? "Mo" : "MB"}`;
+}
 
 function errorMessage(err: unknown, t: MessagingTranslator): string {
   if (isSignedOut(err)) return t("supportChat.signInToWrite");
@@ -54,6 +73,12 @@ function useSupportChat(isOpen: boolean) {
     null
   );
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Older messages than the first one shown are still on the server.
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  // The buyer's past chats, once asked for (null: not read yet).
+  const [history, setHistory] = useState<ChatConversation[] | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The last failure was a missing session: the widget offers to sign in.
@@ -66,9 +91,11 @@ function useSupportChat(isOpen: boolean) {
   // What the socket callbacks (bound once per channel) read.
   const conversationRef = useRef(conversation);
   const isOpenRef = useRef(isOpen);
+  const messagesRef = useRef(messages);
   useEffect(() => {
     conversationRef.current = conversation;
     isOpenRef.current = isOpen;
+    messagesRef.current = messages;
   });
 
   useEffect(() => () => clearTimeout(typingTimerRef.current), []);
@@ -102,6 +129,7 @@ function useSupportChat(isOpen: boolean) {
         const result = await getMessages(chat.id);
         const list = result.messages.reverse();
         setMessages(list);
+        setHasMore(result.has_more);
         markSeen(chat.id, list);
       }
     } catch {
@@ -167,6 +195,7 @@ function useSupportChat(isOpen: boolean) {
       setConversation(chat);
       const result = await getMessages(chat.id);
       setMessages(result.messages.reverse());
+      setHasMore(result.has_more);
     } catch (err: unknown) {
       fail(err);
     } finally {
@@ -174,13 +203,67 @@ function useSupportChat(isOpen: boolean) {
     }
   }, [clearError, fail]);
 
+  // The messages before the first one shown, put above it.
+  const loadOlder = useCallback(async () => {
+    const current = conversationRef.current;
+    const oldest = messagesRef.current[0];
+    if (!current || !oldest) return;
+    setLoadingOlder(true);
+    try {
+      const result = await getMessages(current.id, oldest.id);
+      if (conversationRef.current?.id !== current.id) return;
+      const older = result.messages.reverse();
+      setMessages((prev) => {
+        const existingIds = new Set(prev.map((m) => m.id));
+        return [...older.filter((m) => !existingIds.has(m.id)), ...prev];
+      });
+      setHasMore(result.has_more);
+    } catch (err: unknown) {
+      fail(err);
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [fail]);
+
+  // The buyer's past chats (the first page: the most recent ones).
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    clearError();
+    try {
+      const result = await getChatHistory(1, HISTORY_PAGE_SIZE);
+      setHistory(result.data);
+    } catch (err: unknown) {
+      fail(err);
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [clearError, fail]);
+
+  // Read a past chat. An ended one is shown as it was, without a composer.
+  const openPastChat = useCallback(async (chat: ChatConversation) => {
+    setIsLoading(true);
+    clearError();
+    try {
+      const result = await getMessages(chat.id);
+      const list = result.messages.reverse();
+      setConversation(chat);
+      setMessages(list);
+      setHasMore(result.has_more);
+      markSeen(chat.id, list);
+    } catch (err: unknown) {
+      fail(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [clearError, fail, markSeen]);
+
   // Send message, with the identifier chosen for it. True once it has gone.
   const send = useCallback(
-    async (body: string, clientMessageId: string): Promise<boolean> => {
+    async (body: string, clientMessageId: string, files: File[] = []): Promise<boolean> => {
       if (!conversation) return false;
       clearError();
       try {
-        const msg = await sendMessage(conversation.id, body, clientMessageId);
+        const msg = await sendMessage(conversation.id, body, clientMessageId, files.length > 0 ? files : undefined);
         // The socket may have brought it in already.
         setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
         return true;
@@ -209,6 +292,7 @@ function useSupportChat(isOpen: boolean) {
   const reset = useCallback(() => {
     setConversation(null);
     setMessages([]);
+    setHasMore(false);
     clearError();
   }, [clearError]);
 
@@ -274,11 +358,18 @@ function useSupportChat(isOpen: boolean) {
   return {
     conversation,
     messages,
+    hasMore,
+    loadingOlder,
+    history,
+    historyLoading,
     isLoading,
     error,
     signedOut,
     typingName: chatActive ? typingName : null,
     loadActiveChat,
+    loadOlder,
+    loadHistory,
+    openPastChat,
     start,
     send,
     end,
@@ -300,12 +391,22 @@ export default function SupportChatWidget() {
   // null until the buyer types: the page's suggestion shows meanwhile.
   const [subject, setSubject] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
+  // Files to send with the next message (checked here, checked again by the API).
+  const [files, setFiles] = useState<File[]>([]);
+  const [rejectedFiles, setRejectedFiles] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  // Without a chat: the start form, or the list of past chats.
+  const [view, setView] = useState<"start" | "history">("start");
   // The identifier of the message being sent, kept until it has gone: sent
   // again after a failure, it is the same message for the server.
   const draftRef = useRef<{ id: string; signature: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  // Where the reader was when older messages were asked for: kept in place.
+  const keepScrollRef = useRef<{ chatId: string; firstId: string; height: number; top: number } | null>(null);
+  const lastTypingSentRef = useRef(0);
 
   const chat = useSupportChat(isOpen);
   const { loadActiveChat } = chat;
@@ -322,10 +423,83 @@ export default function SupportChatWidget() {
     }
   }, [isOpen, loadActiveChat]);
 
-  // Auto-scroll to bottom
-  useEffect(() => {
+  // New messages: down to the last one. Older ones put above: the reader
+  // stays on the message they were reading.
+  useLayoutEffect(() => {
+    const kept = keepScrollRef.current;
+    const box = scrollRef.current;
+    if (kept && box) {
+      const first = chat.messages[0];
+      if (chat.conversation?.id !== kept.chatId) {
+        keepScrollRef.current = null;
+      } else if (first && first.id !== kept.firstId) {
+        keepScrollRef.current = null;
+        box.scrollTop = box.scrollHeight - kept.height + kept.top;
+        return;
+      }
+    }
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chat.messages]);
+  }, [chat.messages, chat.conversation?.id]);
+
+  const handleLoadOlder = () => {
+    const box = scrollRef.current;
+    const first = chat.messages[0];
+    if (!box || !first || !chat.conversation || chat.loadingOlder) return;
+    keepScrollRef.current = { chatId: chat.conversation.id, firstId: first.id, height: box.scrollHeight, top: box.scrollTop };
+    void chat.loadOlder();
+  };
+
+  const showHistory = () => {
+    setView("history");
+    void chat.loadHistory();
+  };
+
+  const startNewChat = () => {
+    chat.reset();
+    setView("start");
+  };
+
+  // The agent sees « écrit… »: told at most every few seconds.
+  const notifyTyping = () => {
+    const current = chat.conversation;
+    if (!current || current.chat_status === "ended") return;
+    const now = Date.now();
+    if (now - lastTypingSentRef.current < TYPING_SEND_INTERVAL_MS) return;
+    lastTypingSentRef.current = now;
+    sendTyping(current.id).catch(() => {
+      // Best-effort: a lost signal changes nothing.
+    });
+  };
+
+  // A file left out is said, with why: never dropped without a word.
+  const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files ?? []);
+    const accepted: File[] = [];
+    const reasons = new Set<FileRejection>();
+    for (const file of picked) {
+      if (!isAllowedMime(file)) reasons.add("type");
+      else if (file.size > SUPPORT_CHAT_MAX_FILE_SIZE) reasons.add("size");
+      else if (files.length + accepted.length >= SUPPORT_CHAT_MAX_FILES) reasons.add("count");
+      else accepted.push(file);
+    }
+    if (reasons.size > 0) {
+      const parts: string[] = [];
+      if (reasons.has("type")) parts.push(t("rejected.type"));
+      if (reasons.has("size")) parts.push(t("rejected.size"));
+      if (reasons.has("count")) parts.push(t("rejected.count", { max: SUPPORT_CHAT_MAX_FILES }));
+      setRejectedFiles(t("rejected.summary", { reasons: parts.join(", ") }));
+    } else {
+      setRejectedFiles(null);
+    }
+    setFiles((prev) => [...prev, ...accepted]);
+    // Picking the same file again must fire a change again.
+    e.target.value = "";
+  };
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setRejectedFiles(null);
+  };
 
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -333,24 +507,29 @@ export default function SupportChatWidget() {
     setSubject(null);
   };
 
+  const canSend = (messageInput.trim().length > 0 || files.length > 0) && !isSending;
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const conversationId = chat.conversation?.id;
-    if (!messageInput.trim() || isSending || !conversationId) return;
-    const text = messageInput;
-    const signature = draftSignature(conversationId, text, []);
+    if (!canSend || !conversationId) return;
+    const text = messageInput.trim() ? messageInput : "";
+    const sentFiles = files;
+    const signature = draftSignature(conversationId, text, sentFiles);
     if (!draftRef.current || draftRef.current.signature !== signature) {
       draftRef.current = { id: newClientMessageId(), signature };
     }
 
     setIsSending(true);
-    const sent = await chat.send(text, draftRef.current.id);
+    const sent = await chat.send(text, draftRef.current.id, sentFiles);
     setIsSending(false);
-    // Gone: the field empties (unless more was typed meanwhile). Failed:
-    // the text stays, and sending it again is safe.
+    // Gone: the field and the files empty (unless more was added meanwhile).
+    // Failed: they stay, and sending them again is safe.
     if (sent) {
       draftRef.current = null;
-      setMessageInput((current) => (current === text ? "" : current));
+      setMessageInput((current) => (current === messageInput ? "" : current));
+      setFiles((current) => (current === sentFiles ? [] : current));
+      setRejectedFiles(null);
     }
     inputRef.current?.focus();
   };
@@ -500,8 +679,75 @@ export default function SupportChatWidget() {
 
           {/* Content Area */}
           <div className="flex-1 flex flex-col bg-gray-50 overflow-hidden">
+            {/* Past chats — asked for from the start form */}
+            {!chat.conversation && view === "history" && (
+              <div className="flex-1 flex flex-col overflow-hidden">
+                <div className="flex-shrink-0 flex items-center gap-2 px-3 py-2.5 border-b border-gray-200 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setView("start")}
+                    aria-label={t("history.back")}
+                    className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                  </button>
+                  <h4 className="text-sm font-semibold text-gray-900">{t("history.title")}</h4>
+                </div>
+                <div className="flex-1 overflow-y-auto">
+                  {chat.historyLoading && (
+                    <div className="flex justify-center py-8 text-gray-400">
+                      <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                    </div>
+                  )}
+                  {!chat.historyLoading && chat.history?.length === 0 && (
+                    <p className="px-6 py-8 text-center text-xs text-gray-500">{t("history.empty")}</p>
+                  )}
+                  {!chat.historyLoading && chat.history && chat.history.length > 0 && (
+                    <ul className="divide-y divide-gray-200">
+                      {chat.history.map((past) => (
+                        <li key={past.id}>
+                          <button
+                            type="button"
+                            onClick={() => void chat.openPastChat(past)}
+                            disabled={chat.isLoading}
+                            aria-label={t("history.openOne", { date: formatDate(past.created_at, { locale }, { day: "numeric", month: "long", year: "numeric" }) })}
+                            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white transition-colors disabled:opacity-50"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium text-gray-900">
+                                {past.subject || t("history.noSubject")}
+                              </p>
+                              <p className="truncate text-xs text-gray-500">
+                                {formatDate(past.created_at, { locale }, { day: "numeric", month: "short", year: "numeric" })}
+                                {" · "}
+                                {past.chat_status_label}
+                              </p>
+                              {past.last_message?.body && (
+                                <p className="truncate text-xs text-gray-400 mt-0.5">{past.last_message.body}</p>
+                              )}
+                            </div>
+                            <ChevronRight size={16} className="flex-shrink-0 text-gray-400" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {chat.error && (
+                    <p role="alert" className="px-4 py-2 text-center text-xs text-red-500">{chat.error}</p>
+                  )}
+                  {chat.signedOut && (
+                    <p className="text-center">
+                      <Link href={loginHref()} className="text-xs font-medium text-orange-600 underline underline-offset-2">
+                        {t("signIn")}
+                      </Link>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Start Form — whenever no chat is open */}
-            {!chat.conversation && (
+            {!chat.conversation && view === "start" && (
               <div className="flex-1 flex flex-col items-center justify-center p-6">
                 <div
                   className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
@@ -559,14 +805,40 @@ export default function SupportChatWidget() {
                     {t("signIn")}
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={showHistory}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-orange-600 transition-colors"
+                >
+                  <History size={14} aria-hidden="true" />
+                  {t("history.open")}
+                </button>
               </div>
             )}
 
             {/* Messages View */}
             {chat.conversation && (
               <>
-                <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-                  {chat.messages.map((msg) => (
+                <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+                  {/* Older messages, on demand */}
+                  {chat.hasMore && (
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={handleLoadOlder}
+                        disabled={chat.loadingOlder}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-orange-600 hover:bg-orange-50 transition-colors disabled:opacity-50"
+                      >
+                        {chat.loadingOlder && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
+                        {t("loadOlder")}
+                      </button>
+                    </div>
+                  )}
+                  {chat.messages.map((msg) =>
+                    msg.message_type === "system_event" ? (
+                      // What happened in the chat (an agent joined…): not a message.
+                      <SystemEventBubble key={msg.id} body={msg.body} />
+                    ) : (
                     <div
                       key={msg.id}
                       className={`flex ${msg.is_own ? "justify-end" : "justify-start"}`}
@@ -595,7 +867,8 @@ export default function SupportChatWidget() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    )
+                  )}
 
                   {/* Waiting indicator */}
                   {chat.conversation.chat_status === "waiting_agent" &&
@@ -647,14 +920,57 @@ export default function SupportChatWidget() {
                 {/* Composer */}
                 {isActive && (
                   <div className="flex-shrink-0 border-t border-gray-200 bg-white p-3">
+                    {/* Files to send with the message */}
+                    {files.length > 0 && (
+                      <ul className="mb-2 flex flex-col gap-1">
+                        {files.map((file, index) => (
+                          <li key={`${file.name}-${index}`} className="flex items-center gap-2 rounded-lg bg-gray-100 px-2.5 py-1">
+                            <Paperclip size={12} className="flex-shrink-0 text-gray-400" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 truncate text-xs text-gray-700">{safeFilename(file.name)}</span>
+                            <span className="flex-shrink-0 text-[10px] text-gray-400 tabular-nums">{formatFileSize(file.size, locale)}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index)}
+                              aria-label={t("removeFile", { name: file.name })}
+                              className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-700"
+                            >
+                              <X size={12} aria-hidden="true" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <form
                       onSubmit={handleSend}
                       className="flex items-end gap-2"
                     >
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isSending || files.length >= SUPPORT_CHAT_MAX_FILES}
+                        aria-label={t("attachFile")}
+                        title={t("attachFile")}
+                        className="p-2.5 rounded-xl text-gray-500 hover:text-orange-600 hover:bg-orange-50 transition-colors disabled:opacity-40"
+                      >
+                        <Paperclip size={18} aria-hidden="true" />
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={SUPPORT_CHAT_ACCEPTED_TYPES}
+                        multiple
+                        onChange={handleFileSelect}
+                        className="hidden"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      />
                       <textarea
                         ref={inputRef}
                         value={messageInput}
-                        onChange={(e) => setMessageInput(e.target.value)}
+                        onChange={(e) => {
+                          setMessageInput(e.target.value);
+                          notifyTyping();
+                        }}
                         onKeyDown={handleKeyDown}
                         placeholder={t("messagePlaceholder")}
                         rows={1}
@@ -662,7 +978,7 @@ export default function SupportChatWidget() {
                       />
                       <button
                         type="submit"
-                        disabled={!messageInput.trim() || isSending}
+                        disabled={!canSend}
                         aria-label={t("send")}
                         className="p-2.5 rounded-xl text-white transition-all disabled:opacity-40"
                         style={{
@@ -685,6 +1001,9 @@ export default function SupportChatWidget() {
                         </svg>
                       </button>
                     </form>
+                    {rejectedFiles && (
+                      <p role="status" className="text-red-500 text-[10px] mt-1">{rejectedFiles}</p>
+                    )}
                     {chat.error && (
                       <p role="alert" className="text-red-500 text-[10px] mt-1">
                         {chat.error}
@@ -707,7 +1026,7 @@ export default function SupportChatWidget() {
                     <button
                       type="button"
                       // The ended chat leaves the window: the start form shows.
-                      onClick={chat.reset}
+                      onClick={startNewChat}
                       className="px-4 py-2 text-sm font-medium text-orange-600 hover:bg-orange-50 rounded-xl transition-colors"
                     >
                       {t("newChat")}
