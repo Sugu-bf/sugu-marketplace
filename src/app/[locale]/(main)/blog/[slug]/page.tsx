@@ -17,7 +17,6 @@ import {
   ContentTranslationProvider,
   TranslatableHtml,
   TranslatableText,
-  TranslationNotice,
   contentIndexing,
   machineTranslation,
   originalField,
@@ -267,8 +266,6 @@ export default async function BlogPostPage({ params }: PageProps) {
               </div>
             </header>
           )}
-
-          <TranslationNotice className="mb-6" />
 
           <TranslatableHtml
             className="prose prose-lg max-w-none

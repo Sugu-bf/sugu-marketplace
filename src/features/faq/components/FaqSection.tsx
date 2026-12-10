@@ -6,15 +6,14 @@ import type { FaqItem } from "@/features/faq";
 import { FaqAccordion, FaqSearch } from "@/features/faq/components/FaqAccordion";
 import {
   ContentTranslationProvider,
-  TranslationNotice,
   machineTranslation,
   parseContentTranslation,
   type MachineTranslation,
 } from "@/features/content-translation";
 
 /**
- * One notice for the whole list: shown when at least one answer is a machine
- * translation; "Show original" switches every such question and answer.
+ * The machine translation of the list, if any answer has one. No notice is
+ * shown (decision 2026-12-10, terms of use 4.3): the translated text only.
  */
 function listTranslation(items: FaqItem[]): MachineTranslation | null {
   let found: MachineTranslation | null = null;
@@ -62,8 +61,6 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
   return (
     <ContentTranslationProvider translation={translation}>
     <div className="space-y-6">
-      <TranslationNotice />
-
       {/* Search */}
       <FaqSearch value={search} onChange={setSearch} />
 

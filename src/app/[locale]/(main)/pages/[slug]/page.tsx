@@ -13,7 +13,6 @@ import {
   ContentTranslationProvider,
   TranslatableHtml,
   TranslatableText,
-  TranslationNotice,
   contentIndexing,
   machineTranslation,
   originalField,
@@ -165,8 +164,6 @@ export default async function CmsPage({ params }: PageProps) {
             <TranslatableText text={page.title} original={originalTitle} />
           </h1>
         )}
-
-        <TranslationNotice className="mb-6" />
 
         {/* Render sanitized HTML content */}
         <TranslatableHtml

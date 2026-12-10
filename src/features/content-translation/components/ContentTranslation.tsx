@@ -48,7 +48,11 @@ export function ContentTranslationProvider({
   );
 }
 
-/** "Automatically translated (original: Français) · Show original". */
+/**
+ * "Automatically translated (original: Français) · Show original".
+ * Not placed on any page since 2026-12-10 (terms of use 4.3): kept for a
+ * screen that would need it again.
+ */
 export function TranslationNotice({ className }: { className?: string }) {
   const t = useTranslations("common.contentTranslation");
   const context = useContentTranslation();
