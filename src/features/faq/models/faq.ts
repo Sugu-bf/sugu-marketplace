@@ -15,6 +15,11 @@ export const FaqItemSchema = z.object({
   answer: z.string(), // pre-sanitized HTML from backend
   category: FaqCategorySchema.nullable(),
   sort_order: z.number(),
+  /**
+   * Translation state (question / answer), raw: read with
+   * parseContentTranslation (the FAQ response is not validated at runtime).
+   */
+  content_translation: z.unknown().optional(),
 });
 
 // ─── FAQ API Response ────────────────────────────────────────

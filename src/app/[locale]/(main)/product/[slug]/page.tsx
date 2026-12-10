@@ -15,6 +15,12 @@ import { ProductActions } from "@/features/product/components/ProductActions";
 import { ProductDetailTabs } from "@/features/product/components/ProductDetailTabs";
 import { RelatedProducts } from "@/features/product/components/RelatedProducts";
 import { FacebookPixel } from "@/components/analytics/FacebookPixel";
+import {
+  ContentTranslationProvider,
+  contentIndexing,
+  machineTranslation,
+  originalField,
+} from "@/features/content-translation";
 
 // ─── Caching ─────────────────────────────────────────────────
 //
@@ -84,6 +90,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const retailerItemId =
     product._api?.sku || String(product._api?.id ?? product.id);
 
+  // Served in a language the product has no translation for: noindex
+  // (follow). Translated: hreflang between the original and this language.
+  const indexing = contentIndexing(product._api?.content_translation, locale);
+
   return {
     // P1 — standard Next.js metadata (og:type stays "website" here;
     //      actual og:type=product is injected below via `other`)
@@ -93,6 +103,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       path: `/product/${slug}`,
       image: ogImage,
       locale,
+      noIndex: indexing.noIndex,
+      alternateLocales: indexing.alternateLocales,
     }),
 
     // P1 + P2 — inject og:type=product and all product:* tags via `other`
@@ -152,11 +164,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? pageUrl(`/store/${product.vendorSlug}`)
     : pageUrl("/");
 
+  // Machine translation: "Automatically translated · Show original".
+  const translationState = product._api?.content_translation;
+
   const categorySlug =
     product._api?.category?.slug ??
     product.categoryName.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-");
 
   return (
+    <ContentTranslationProvider translation={machineTranslation(translationState)}>
     <main className="pb-12">
       {/* P3 — Facebook Pixel: ViewContent event */}
       {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
@@ -188,7 +204,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
           {/* Right — Product Details */}
           <div className="space-y-6">
-            <ProductInfo product={product} />
+            <ProductInfo product={product} originalName={originalField(translationState, "name")} />
             <ProductActions
               product={product}
               apiData={product._api ?? undefined}
@@ -199,7 +215,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* Product Tabs */}
       <Container className="py-8 border-t border-border-light">
-        <ProductDetailTabs product={product} slug={slug} descriptionHtml={product._api?.description_html} />
+        <ProductDetailTabs
+          product={product}
+          slug={slug}
+          descriptionHtml={product._api?.description_html}
+          originalDescription={{
+            html: originalField(translationState, "description_html"),
+            text: originalField(translationState, "short_description"),
+          }}
+        />
       </Container>
 
       {/* Related Products */}
@@ -282,5 +306,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }}
       />
     </main>
+    </ContentTranslationProvider>
   );
 }

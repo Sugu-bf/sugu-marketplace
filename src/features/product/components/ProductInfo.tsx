@@ -3,16 +3,19 @@ import { Link } from "@/i18n/navigation";
 import { Badge, StarRating } from "@/components/ui";
 import { Store, CheckCircle, Leaf } from "lucide-react";
 import type { Product } from "@/features/product";
+import { TranslatableText, TranslationNotice } from "@/features/content-translation";
 
 interface ProductInfoProps {
   product: Product;
+  /** Name in its original language, for "Show original" (machine translation). */
+  originalName?: string | null;
 }
 
 /**
  * Product info header — badges, title, rating, and vendor.
  * Server Component — purely presentational.
  */
-function ProductInfo({ product }: ProductInfoProps) {
+function ProductInfo({ product, originalName }: ProductInfoProps) {
   const t = useTranslations("catalog.product.info");
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const inStock = product.stock > 0;
@@ -50,8 +53,11 @@ function ProductInfo({ product }: ProductInfoProps) {
 
       {/* Title */}
       <h1 className="text-2xl font-bold text-foreground sm:text-3xl leading-tight">
-        {product.name}
+        <TranslatableText text={product.name} original={originalName} />
       </h1>
+
+      {/* "Automatically translated · Show original" (machine translation only) */}
+      <TranslationNotice />
 
       {/* Rating */}
       <StarRating

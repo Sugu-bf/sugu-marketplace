@@ -64,7 +64,7 @@ RUN npm run build
 # ============================================================
 # Stage 3: Production Runner
 # ============================================================
-# Runtime secrets are never build arguments: SUGU_EDGE_SECRET (and
+# Runtime secrets are never build arguments: SUGU_EDGE_SECRET, REVALIDATE_SECRET (and
 # TRUSTED_PROXIES_EXTRA) are set as runtime variables (see .env.example).
 FROM node:22-alpine AS runner
 WORKDIR /app

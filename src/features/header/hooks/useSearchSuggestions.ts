@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
+import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { PRODUCT_FALLBACK_IMAGE } from "@/lib/images/image-hosts";
 
 // ─── Types ───────────────────────────────────────────────────
@@ -117,11 +118,10 @@ export function useSearchSuggestions(query: string): UseSearchSuggestionsReturn 
         });
         const url = `${API_BASE_URL}/api/v1/web-products?${params}`;
 
+        // In the page's language: product names come back translated.
         const res = await fetch(url, {
           signal: controller.signal,
-          headers: {
-            Accept: "application/json",
-          },
+          headers: contentLocaleHeaders(document.documentElement.lang),
         });
 
         if (!res.ok) {

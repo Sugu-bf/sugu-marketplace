@@ -37,7 +37,7 @@ function expectNothingInvented(container: HTMLElement) {
 
 describe("help centre", () => {
   it("shows the support address and the chat, nothing invented", async () => {
-    const { container } = render(await HelpCenterPage());
+    const { container } = render(await HelpCenterPage({ params: Promise.resolve({ locale: "fr" as const }) }));
 
     expectNothingInvented(container);
     expect(screen.getByRole("link", { name: /support@sugu\.pro/ })).toHaveAttribute("href", "mailto:support@sugu.pro");

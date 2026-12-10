@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { ContentTranslationSchema } from "@/features/content-translation/model";
 
 // ─── Shared sub-schemas ──────────────────────────────────────
 
@@ -174,6 +175,12 @@ export const ApiProductDetailSchema = z.object({
   shipping: ApiShippingSchema.optional(),
   rating: ApiRatingSchema,
   seo: ApiSeoSchema.optional(),
+  /**
+   * Translation state of name / short_description / description_html
+   * (backend docs/CONTENT_TRANSLATIONS.md §4). Optional, and a malformed
+   * block is dropped rather than failing the whole product page.
+   */
+  content_translation: ContentTranslationSchema.nullable().optional().catch(null),
 });
 
 // ─── API Response Wrappers ───────────────────────────────────

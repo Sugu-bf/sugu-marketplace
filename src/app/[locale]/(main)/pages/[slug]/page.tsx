@@ -3,10 +3,22 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { formatDate } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
-import { localizedPath } from "@/lib/metadata";
+import { languageAlternates, localizedPath } from "@/lib/metadata";
 import { SITE_URL, SEO } from "@/lib/constants";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { contentLocaleHeaders } from "@/lib/api/content-locale";
+import { CacheTags } from "@/lib/api/cache";
+import {
+  ContentTranslationProvider,
+  TranslatableHtml,
+  TranslatableText,
+  TranslationNotice,
+  contentIndexing,
+  machineTranslation,
+  originalField,
+  parseContentTranslation,
+} from "@/features/content-translation";
 
 interface CmsPageData {
   id: string;
@@ -29,6 +41,8 @@ interface CmsPageData {
   } | null;
   content_format: string;
   content: string;
+  /** Translation state (title / content), see features/content-translation. */
+  content_translation?: unknown;
 }
 
 interface CmsApiResponse {
@@ -40,9 +54,12 @@ interface CmsApiResponse {
  * The page, or null when the API says it does not exist. Any other failure
  * throws: a passing outage must not be served (and cached) as a 404.
  */
-async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
+async function fetchCmsPage(slug: string, locale: Locale): Promise<CmsPageData | null> {
+  // In the page's language: one cached copy per language (headers are part
+  // of the data cache key).
   const res = await fetch(publicUrl(`pages/${encodeURIComponent(slug)}`), {
-    next: { revalidate: 300 }, // ISR: revalidate every 5 minutes
+    headers: contentLocaleHeaders(locale),
+    next: { revalidate: 300, tags: [CacheTags.cmsPage(slug)] }, // ISR: revalidate every 5 minutes
     signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
@@ -57,13 +74,16 @@ type MetadataProps = { params: Promise<{ slug: string; locale: Locale }> };
 
 export async function generateMetadata({ params }: MetadataProps): Promise<Metadata> {
   const { slug, locale } = await params;
-  const page = await fetchCmsPage(slug);
+  const page = await fetchCmsPage(slug, locale);
 
   if (!page) {
     const t = await getTranslations({ locale, namespace: "content.cms" });
     return { title: t("notFound") };
   }
-  const pageUrl = `${SITE_URL}${localizedPath(`/pages/${page.slug}`, locale)}`;
+  const pagePath = `/pages/${page.slug}`;
+  const pageUrl = `${SITE_URL}${localizedPath(pagePath, locale)}`;
+  // Not translated into this language: noindex, follow (no canonical either).
+  const indexing = contentIndexing(parseContentTranslation(page.content_translation), locale);
 
   const title = page.seo.title || page.title;
   const description = page.seo.description || SEO.defaultDescription;
@@ -71,10 +91,16 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
   return {
     title,
     description,
-    robots: page.seo.noindex ? { index: false, follow: false } : undefined,
+    robots: page.seo.noindex
+      ? { index: false, follow: false }
+      : indexing.noIndex
+        ? { index: false, follow: true }
+        : undefined,
     alternates: page.seo.canonical_url
       ? { canonical: page.seo.canonical_url }
-      : { canonical: pageUrl },
+      : indexing.noIndex
+        ? undefined
+        : { canonical: pageUrl, languages: languageAlternates(pagePath, indexing.alternateLocales) },
     openGraph: {
       title,
       description,
@@ -100,13 +126,17 @@ type PageProps = { params: Promise<{ slug: string; locale: Locale }> };
 export default async function CmsPage({ params }: PageProps) {
   const { slug, locale } = await params;
   const t = await getTranslations({ locale, namespace: "content.cms" });
-  const page = await fetchCmsPage(slug);
+  const page = await fetchCmsPage(slug, locale);
 
   if (!page) {
     notFound();
   }
 
+  const translationState = parseContentTranslation(page.content_translation);
+  const originalTitle = originalField(translationState, "title");
+
   return (
+    <ContentTranslationProvider translation={machineTranslation(translationState)}>
     <article className="min-h-screen">
       {/* Hero Image */}
       {page.hero && (
@@ -121,7 +151,7 @@ export default async function CmsPage({ params }: PageProps) {
           <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12">
             <div className="max-w-4xl mx-auto">
               <h1 className="text-3xl md:text-5xl font-bold text-white drop-shadow-lg">
-                {page.title}
+                <TranslatableText text={page.title} original={originalTitle} />
               </h1>
             </div>
           </div>
@@ -132,12 +162,14 @@ export default async function CmsPage({ params }: PageProps) {
       <div className="max-w-4xl mx-auto px-4 py-8 md:py-16">
         {!page.hero && (
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
-            {page.title}
+            <TranslatableText text={page.title} original={originalTitle} />
           </h1>
         )}
 
+        <TranslationNotice className="mb-6" />
+
         {/* Render sanitized HTML content */}
-        <div
+        <TranslatableHtml
           className="prose prose-lg prose-gray max-w-none
             prose-headings:font-bold prose-headings:text-gray-900
             prose-p:text-gray-700 prose-p:leading-relaxed
@@ -146,7 +178,9 @@ export default async function CmsPage({ params }: PageProps) {
             prose-blockquote:border-l-orange-500 prose-blockquote:bg-orange-50/50 prose-blockquote:py-1
             prose-table:border prose-th:bg-gray-50
             prose-code:bg-gray-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm"
-          dangerouslySetInnerHTML={{ __html: page.content }}
+          html={page.content}
+          // Sanitized by the backend like the translation, rendered the same way.
+          originalHtml={originalField(translationState, "content")}
         />
       </div>
 
@@ -161,5 +195,6 @@ export default async function CmsPage({ params }: PageProps) {
         </div>
       )}
     </article>
+    </ContentTranslationProvider>
   );
 }

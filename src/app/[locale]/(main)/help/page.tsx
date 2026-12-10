@@ -15,9 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return createMetadata({ title: t("title"), description: t("description"), path: "/help", locale });
 }
 
-export default async function HelpCenterPage() {
-  const t = await getTranslations("content.help");
-  const faqItems = await queryFaqItems();
+export default async function HelpCenterPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "content.help" });
+  const faqItems = await queryFaqItems(locale);
   const categories = groupFaqsByCategory(faqItems);
 
   // FAQ JSON-LD, rendered with the page so crawlers read it without running scripts

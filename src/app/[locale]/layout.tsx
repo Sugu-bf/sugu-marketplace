@@ -74,7 +74,7 @@ export default async function RootLayout({
   if (!isLocale(locale)) notFound();
 
   // Fetch branding data at the server level (ISR cached)
-  const branding = await fetchBranding();
+  const branding = await fetchBranding(locale);
 
   return (
     <html lang={locale} dir={LOCALE_META[locale].dir} suppressHydrationWarning>

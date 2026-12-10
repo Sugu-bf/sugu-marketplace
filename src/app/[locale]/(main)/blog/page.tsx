@@ -8,6 +8,8 @@ import { Newspaper, Search, Clock, X } from "lucide-react";
 import { createMetadata, localizedPath } from "@/lib/metadata";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { contentLocaleHeaders } from "@/lib/api/content-locale";
+import { CacheTags } from "@/lib/api/cache";
 import { Container, Breadcrumb } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -51,11 +53,14 @@ interface BlogListResponse {
 // ─── Data Fetching ───────────────────────────────────────
 
 async function fetchPosts(
+  locale: Locale,
   params: Record<string, string> = {}
 ): Promise<BlogListResponse | null> {
   try {
+    // In the page's language (titles and excerpts are translated content).
     const res = await fetch(publicUrl("blog/posts", params), {
-      next: { revalidate: 300 },
+      headers: contentLocaleHeaders(locale),
+      next: { revalidate: 300, tags: [CacheTags.blogPosts()] },
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
     });
     if (!res.ok) return null;
@@ -65,10 +70,11 @@ async function fetchPosts(
   }
 }
 
-async function fetchCategories(): Promise<BlogCategory[]> {
+async function fetchCategories(locale: Locale): Promise<BlogCategory[]> {
   try {
     const res = await fetch(publicUrl("blog/categories"), {
-      next: { revalidate: 600 },
+      headers: contentLocaleHeaders(locale),
+      next: { revalidate: 600, tags: [CacheTags.blogCategories()] },
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
     });
     if (!res.ok) return [];
@@ -145,8 +151,8 @@ export default async function BlogIndexPage({ params: routeParams, searchParams 
   if (q) fetchParams.q = q;
 
   const [postsData, categories] = await Promise.all([
-    fetchPosts(fetchParams),
-    fetchCategories(),
+    fetchPosts(locale, fetchParams),
+    fetchCategories(locale),
   ]);
 
   const posts = postsData?.items ?? [];

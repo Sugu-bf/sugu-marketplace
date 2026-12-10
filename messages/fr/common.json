@@ -4,6 +4,11 @@
     "switchTo": "Passer à : {language}",
     "current": "Langue actuelle : {language}"
   },
+  "contentTranslation": {
+    "notice": "Traduit automatiquement (original : {language})",
+    "showingOriginal": "Texte original ({language})",
+    "showOriginal": "Voir l'original"
+  },
   "learnMore": "En savoir plus",
   "viewAll": "Voir tout",
   "productCount": "{count, plural, one {# produit} other {# produits}}",

@@ -41,7 +41,7 @@ describe("public content URLs", () => {
   it("fetches the FAQ under /api/v1/public, with a timeout", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ faqs: [] }));
 
-    await queryFaqItems("livraison");
+    await queryFaqItems("fr", "livraison");
 
     expect(calledUrl()).toBe(`${API_BASE_URL}/api/v1/public/help/faqs?category=livraison`);
     expect(calledInit().signal).toBeInstanceOf(AbortSignal);
@@ -79,5 +79,85 @@ describe("public content URLs", () => {
 
     await expect(blogPostMetadata({ params: Promise.resolve({ slug: "x", locale: "fr" as const }) })).rejects.toThrow();
     await expect(cmsPageMetadata({ params: Promise.resolve({ slug: "x", locale: "fr" as const }) })).rejects.toThrow();
+  });
+});
+
+describe("public content language", () => {
+  function sentHeaders(call = 0): Headers {
+    return new Headers((fetchMock.mock.calls[call][1] as RequestInit).headers);
+  }
+
+  it("asks every content read in the page's language", async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ message: "Not found" }, 404));
+
+    await queryFaqItems("en");
+    await fetchBranding("en");
+    await blogPostMetadata({ params: Promise.resolve({ slug: "x", locale: "en" as const }) });
+    await cmsPageMetadata({ params: Promise.resolve({ slug: "x", locale: "en" as const }) });
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    for (let call = 0; call < 4; call++) {
+      expect(sentHeaders(call).get("X-Locale")).toBe("en");
+      expect(sentHeaders(call).get("Accept-Language")).toBe("en");
+    }
+  });
+
+  it("tags the cached reads so the backend can revalidate them", async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ message: "Not found" }, 404));
+
+    await blogPostMetadata({ params: Promise.resolve({ slug: "hello", locale: "fr" as const }) });
+    await cmsPageMetadata({ params: Promise.resolve({ slug: "cgv", locale: "fr" as const }) });
+
+    const tags = (call: number) =>
+      (fetchMock.mock.calls[call][1] as { next?: { tags?: string[] } }).next?.tags;
+    expect(tags(0)).toContain("blog-post:hello");
+    expect(tags(1)).toContain("cms-page:cgv");
+  });
+});
+
+describe("indexing of translated content", () => {
+  function post(contentTranslation: unknown) {
+    return {
+      post: {
+        id: "1",
+        title: "Hello",
+        slug: "hello",
+        published_at: "2026-12-01T00:00:00Z",
+        updated_at: "2026-12-01T00:00:00Z",
+        excerpt: null,
+        reading_time: null,
+        seo: { title: "", description: null, noindex: false, canonical_url: null, og_image_url: null },
+        cover: null,
+        categories: [],
+        tags: [],
+        author: null,
+        content_format: "html",
+        content: "<p>Hello</p>",
+        content_translation: contentTranslation,
+      },
+    };
+  }
+
+  it("does not index a post served untranslated in another language", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(post({ locale: "en", source_locale: "fr", translated: false, machine: false })),
+    );
+
+    const metadata = await blogPostMetadata({ params: Promise.resolve({ slug: "hello", locale: "en" as const }) });
+
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates).toBeUndefined();
+  });
+
+  it("links a translated post to its original with hreflang", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(post({ locale: "en", source_locale: "fr", translated: true, machine: true, original: { title: "Bonjour" } })),
+    );
+
+    const metadata = await blogPostMetadata({ params: Promise.resolve({ slug: "hello", locale: "en" as const }) });
+
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates?.canonical).toMatch(/\/en\/blog\/hello$/);
+    expect(Object.keys(metadata.alternates?.languages ?? {})).toEqual(["fr", "en", "x-default"]);
   });
 });

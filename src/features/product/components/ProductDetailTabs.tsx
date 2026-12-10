@@ -8,6 +8,7 @@ import { CheckCircle, Star } from "lucide-react";
 import type { Product } from "@/features/product";
 import { fetchProductReviews, type ApiReview } from "@/features/product";
 import { formatDescriptionHtml } from "../utils/description-html";
+import { TranslatableHtml } from "@/features/content-translation";
 
 interface ProductTabsProps {
   product: Product;
@@ -15,6 +16,11 @@ interface ProductTabsProps {
   slug?: string;
   /** Pre-rendered HTML description from backend */
   descriptionHtml?: string;
+  /**
+   * Original-language description of a machine-translated product (shown by
+   * "Show original"): `description_html`, else `short_description`.
+   */
+  originalDescription?: { html?: string | null; text?: string | null };
 }
 
 /**
@@ -23,7 +29,7 @@ interface ProductTabsProps {
  * Reviews are loaded from the real API when the Reviews tab is first opened.
  * Description and Specifications are rendered from product data.
  */
-function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps) {
+function ProductDetailTabs({ product, slug, descriptionHtml, originalDescription }: ProductTabsProps) {
   const t = useTranslations("catalog.product.tabs");
   const locale = useLocale();
   const [reviews, setReviews] = useState<ApiReview[]>([]);
@@ -70,15 +76,20 @@ function ProductDetailTabs({ product, slug, descriptionHtml }: ProductTabsProps)
 
   // Sanitized HTML of the API, or else the plain-text description, escaped
   const formattedDescriptionHtml = formatDescriptionHtml(descriptionHtml, product.description);
+  // The original goes through the very same sanitizer as the translation.
+  const formattedOriginalHtml = originalDescription
+    ? formatDescriptionHtml(originalDescription.html, originalDescription.text ?? "")
+    : "";
 
   const tabs = [
     {
       id: "description",
       label: t("description"),
       content: (
-        <div
+        <TranslatableHtml
           className="prose prose-sm max-w-none text-muted-foreground leading-relaxed [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-2xl [&_img]:my-4 [&_img]:shadow-sm [&_img]:border [&_img]:border-border/80 [&_img]:bg-white [&_img]:p-2 [&_img]:object-contain [&_a]:text-primary [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:align-top [&_td]:border [&_td]:border-border [&_td]:px-2.5 [&_td]:py-1.5 [&_td]:align-top"
-          dangerouslySetInnerHTML={{ __html: formattedDescriptionHtml }}
+          html={formattedDescriptionHtml}
+          originalHtml={formattedOriginalHtml || null}
         />
       ),
     },

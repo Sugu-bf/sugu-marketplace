@@ -5,6 +5,12 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { FaqItem } from "@/features/faq";
+import {
+  TranslatableHtml,
+  TranslatableText,
+  originalField,
+  parseContentTranslation,
+} from "@/features/content-translation";
 
 // ─── FaqAccordion ────────────────────────────────────────────
 
@@ -21,6 +27,9 @@ function FaqAccordion({ items }: FaqAccordionProps) {
     <div className="space-y-2">
       {items.map((faq) => {
         const isOpen = openId === faq.id;
+        // Original question / answer of a machine translation ("Show original").
+        const state = parseContentTranslation(faq.content_translation);
+        const original = state?.translated && state.machine ? state : null;
         return (
           <div
             key={faq.id}
@@ -36,7 +45,11 @@ function FaqAccordion({ items }: FaqAccordionProps) {
               aria-expanded={isOpen}
             >
               <span className={cn("text-sm font-medium", isOpen ? "text-primary font-semibold" : "text-foreground")}>
-                {faq.question}
+                <TranslatableText
+                  text={faq.question}
+                  original={originalField(original, "question")}
+                  lang={original?.source_locale}
+                />
               </span>
               <ChevronDown
                 size={16}
@@ -52,10 +65,12 @@ function FaqAccordion({ items }: FaqAccordionProps) {
                 isOpen ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"
               )}
             >
-              {/* Answer is pre-sanitized HTML from the backend — safe to render */}
-              <div
+              {/* Answer (and its original) is pre-sanitized HTML from the backend — safe to render */}
+              <TranslatableHtml
                 className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{ __html: faq.answer }}
+                html={faq.answer}
+                originalHtml={originalField(original, "answer")}
+                lang={original?.source_locale}
               />
             </div>
           </div>

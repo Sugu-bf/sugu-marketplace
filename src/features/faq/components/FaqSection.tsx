@@ -4,6 +4,28 @@ import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import type { FaqItem } from "@/features/faq";
 import { FaqAccordion, FaqSearch } from "@/features/faq/components/FaqAccordion";
+import {
+  ContentTranslationProvider,
+  TranslationNotice,
+  machineTranslation,
+  parseContentTranslation,
+  type MachineTranslation,
+} from "@/features/content-translation";
+
+/**
+ * One notice for the whole list: shown when at least one answer is a machine
+ * translation; "Show original" switches every such question and answer.
+ */
+function listTranslation(items: FaqItem[]): MachineTranslation | null {
+  let found: MachineTranslation | null = null;
+  for (const item of items) {
+    const translation = machineTranslation(parseContentTranslation(item.content_translation));
+    if (!translation) continue;
+    if (translation.canShowOriginal) return translation;
+    found ??= translation;
+  }
+  return found;
+}
 
 interface FaqSectionProps {
   items: FaqItem[];
@@ -35,9 +57,13 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
   }, [search, categories]);
 
   const totalResults = filteredCategories.reduce((sum, cat) => sum + cat.items.length, 0);
+  const translation = useMemo(() => listTranslation(items), [items]);
 
   return (
+    <ContentTranslationProvider translation={translation}>
     <div className="space-y-6">
+      <TranslationNotice />
+
       {/* Search */}
       <FaqSearch value={search} onChange={setSearch} />
 
@@ -68,5 +94,6 @@ export function FaqSection({ items, categories }: FaqSectionProps) {
         )
       )}
     </div>
+    </ContentTranslationProvider>
   );
 }

@@ -4,6 +4,19 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertBuildEnv } from "./src/lib/env/build-env";
 import { securityHeaders } from "./src/lib/security/security-headers";
 import { imageHostOrigins, imageHostPatterns } from "./src/lib/images/image-hosts";
+import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales";
+
+/**
+ * Every public form of a route: French without prefix (/product/x), the other
+ * languages under theirs (/en/product/x), see src/i18n/routing.ts. A header
+ * rule written for "/product/:slug*" alone missed /en/product/….
+ */
+const PREFIXED_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+function localizedSources(source: string): string[] {
+  if (PREFIXED_LOCALES.length === 0 || source.startsWith("/api/")) return [source];
+  const prefix = `/:locale(${PREFIXED_LOCALES.join("|")})`;
+  return [source, source === "/" ? prefix : `${prefix}${source}`];
+}
 
 const privateNoIndexHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
@@ -59,9 +72,9 @@ const nextConfig: NextConfig = {
           imageOrigins: imageHostOrigins(imageHostPatterns(process.env.NEXT_PUBLIC_IMAGE_HOSTS)),
         }),
       },
-      {
+      ...localizedSources("/").map((source) => ({
         // Homepage — ISR 60s + stale-while-revalidate 5 min
-        source: "/",
+        source,
         headers: [
           {
             key: "Cache-Control",
@@ -72,22 +85,22 @@ const nextConfig: NextConfig = {
             value: "public, max-age=60, stale-while-revalidate=300",
           },
         ],
-      },
-      {
+      })),
+      ...localizedSources("/product/:slug*").map((source) => ({
         // Product pages — ISR 120s + stale-while-revalidate 10 min
         // Must match CACHE_TTL = 120 in ProductDetailService.php
         // Cache-Control only: Next.js replaces it per response (no-store on an
         // error). CDN-Cache-Control / Surrogate-Control would be sent on 404
         // and 500 too, and the CDN kept an outage as a cached 404.
-        source: "/product/:slug*",
+        source,
         headers: [
           {
             key: "Cache-Control",
             value: "public, s-maxage=120, stale-while-revalidate=600",
           },
         ],
-      },
-      ...privateRoutePatterns.map((source) => ({
+      })),
+      ...privateRoutePatterns.flatMap(localizedSources).map((source) => ({
         source,
         headers: privateNoIndexHeaders,
       })),

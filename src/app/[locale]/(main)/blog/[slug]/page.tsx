@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
-import { localizedPath } from "@/lib/metadata";
+import { languageAlternates, localizedPath } from "@/lib/metadata";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -11,6 +11,18 @@ import { SITE_URL, SEO } from "@/lib/constants";
 import { publisherJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { contentLocaleHeaders } from "@/lib/api/content-locale";
+import { CacheTags } from "@/lib/api/cache";
+import {
+  ContentTranslationProvider,
+  TranslatableHtml,
+  TranslatableText,
+  TranslationNotice,
+  contentIndexing,
+  machineTranslation,
+  originalField,
+  parseContentTranslation,
+} from "@/features/content-translation";
 import { Container, Breadcrumb } from "@/components/ui";
 
 // ─── Types ───────────────────────────────────────────────
@@ -41,6 +53,8 @@ interface BlogPostData {
   author: { name: string } | null;
   content_format: string;
   content: string;
+  /** Translation state (title / excerpt / content), see features/content-translation. */
+  content_translation?: unknown;
 }
 
 interface BlogPostResponse {
@@ -53,9 +67,12 @@ interface BlogPostResponse {
  * The post, or null when the API says it does not exist. Any other failure
  * throws: a passing outage must not be served (and cached) as a 404.
  */
-async function fetchPost(slug: string): Promise<BlogPostData | null> {
+async function fetchPost(slug: string, locale: Locale): Promise<BlogPostData | null> {
+  // In the page's language: one cached copy per language (headers are part
+  // of the data cache key).
   const res = await fetch(publicUrl(`blog/posts/${encodeURIComponent(slug)}`), {
-    next: { revalidate: 300 },
+    headers: contentLocaleHeaders(locale),
+    next: { revalidate: 300, tags: [CacheTags.blogPost(slug), CacheTags.blogPosts()] },
     signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
@@ -76,13 +93,16 @@ export async function generateMetadata({
   params,
 }: MetadataProps): Promise<Metadata> {
   const { slug, locale } = await params;
-  const post = await fetchPost(slug);
+  const post = await fetchPost(slug, locale);
 
   if (!post) {
     const t = await getTranslations({ locale, namespace: "content.blog" });
     return { title: t("notFound") };
   }
-  const postUrl = `${SITE_URL}${localizedPath(`/blog/${post.slug}`, locale)}`;
+  const postPath = `/blog/${post.slug}`;
+  const postUrl = `${SITE_URL}${localizedPath(postPath, locale)}`;
+  // Not translated into this language: noindex, follow (no canonical either).
+  const indexing = contentIndexing(parseContentTranslation(post.content_translation), locale);
 
   const title = post.seo.title || post.title;
   const description =
@@ -91,10 +111,16 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots: post.seo.noindex ? { index: false, follow: false } : undefined,
+    robots: post.seo.noindex
+      ? { index: false, follow: false }
+      : indexing.noIndex
+        ? { index: false, follow: true }
+        : undefined,
     alternates: post.seo.canonical_url
       ? { canonical: post.seo.canonical_url }
-      : { canonical: postUrl },
+      : indexing.noIndex
+        ? undefined
+        : { canonical: postUrl, languages: languageAlternates(postPath, indexing.alternateLocales) },
     openGraph: {
       title,
       description,
@@ -133,13 +159,17 @@ type PageProps = { params: Promise<{ slug: string; locale: Locale }> };
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug, locale } = await params;
   const t = await getTranslations({ locale, namespace: "content.blog" });
-  const post = await fetchPost(slug);
+  const post = await fetchPost(slug, locale);
 
   if (!post) {
     notFound();
   }
 
+  const translationState = parseContentTranslation(post.content_translation);
+  const originalTitle = originalField(translationState, "title");
+
   return (
+    <ContentTranslationProvider translation={machineTranslation(translationState)}>
     <article className="min-h-screen bg-background">
       <Container className="py-3">
         <Breadcrumb
@@ -178,7 +208,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </div>
               )}
               <h1 className="max-w-3xl text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight drop-shadow-sm">
-                {post.title}
+                <TranslatableText text={post.title} original={originalTitle} />
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/85">
                 {post.author && (
@@ -217,7 +247,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </div>
               )}
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground leading-tight">
-                {post.title}
+                <TranslatableText text={post.title} original={originalTitle} />
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 {post.author && (
@@ -238,7 +268,9 @@ export default async function BlogPostPage({ params }: PageProps) {
             </header>
           )}
 
-          <div
+          <TranslationNotice className="mb-6" />
+
+          <TranslatableHtml
             className="prose prose-lg max-w-none
               prose-headings:font-bold prose-headings:text-foreground
               prose-p:text-foreground/80 prose-p:leading-relaxed
@@ -248,7 +280,9 @@ export default async function BlogPostPage({ params }: PageProps) {
               prose-th:bg-muted
               prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
               prose-li:marker:text-primary"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            html={post.content}
+            // Sanitized by the backend like the translation, rendered the same way.
+            originalHtml={originalField(translationState, "content")}
           />
 
           {post.tags.length > 0 && (
@@ -305,5 +339,6 @@ export default async function BlogPostPage({ params }: PageProps) {
         }}
       />
     </article>
+    </ContentTranslationProvider>
   );
 }

@@ -1,12 +1,16 @@
 import type { BrandingData, MarketplaceConfig } from "./branding.types";
 import { API_CONTENT_TIMEOUT_MS } from "./api/config";
 import { publicUrl } from "./api/endpoints";
+import { CacheTags } from "./api/cache";
+import { contentLocaleHeaders } from "./api/content-locale";
+import { DEFAULT_LOCALE, normalizeLocale } from "@/i18n/locales";
 
 // ─── Configuration ───────────────────────────────────────────
 const BRANDING_ENDPOINT = publicUrl("marketplace-config");
 
 /** In-memory cache for SSR deduplication within the same request lifecycle */
 let cachedBranding: BrandingData | null = null;
+let cachedLocale: string | null = null;
 let cachedAt = 0;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes client-side
 
@@ -63,11 +67,13 @@ export const BRANDING_FALLBACK: BrandingData = {
  * - Client-side: uses in-memory cache with TTL
  * - NEVER throws: always returns fallback on error
  */
-export async function fetchBranding(): Promise<BrandingData> {
-  // Client-side cache hit
+export async function fetchBranding(locale: string = DEFAULT_LOCALE): Promise<BrandingData> {
+  const lang = normalizeLocale(locale) ?? DEFAULT_LOCALE;
+  // Client-side cache hit (same language only: tagline and announcement are content)
   if (
     typeof window !== "undefined" &&
     cachedBranding &&
+    cachedLocale === lang &&
     Date.now() - cachedAt < CACHE_TTL_MS
   ) {
     return cachedBranding;
@@ -75,12 +81,10 @@ export async function fetchBranding(): Promise<BrandingData> {
 
   try {
     const res = await fetch(BRANDING_ENDPOINT, {
-      next: { revalidate: 300 }, // 5 min ISR cache for SSR
+      next: { revalidate: 300, tags: [CacheTags.branding()] }, // 5 min ISR cache for SSR
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
-      headers: {
-        Accept: "application/json",
-        "Accept-Language": "fr",
-      },
+      // In the page's language; one cached copy per language.
+      headers: contentLocaleHeaders(lang),
     });
 
     if (!res.ok) {
@@ -100,6 +104,7 @@ export async function fetchBranding(): Promise<BrandingData> {
 
     // Update client-side cache
     cachedBranding = branding;
+    cachedLocale = lang;
     cachedAt = Date.now();
 
     return branding;

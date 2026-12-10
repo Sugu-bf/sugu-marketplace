@@ -16,11 +16,21 @@ export function localizedPath(path: string, locale: Locale): string {
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }
 
-/** Les balises hreflang d'une page : une URL par langue + x-default. */
-export function languageAlternates(path: string): Record<string, string> {
+/**
+ * Les balises hreflang d'une page : une URL par langue + x-default.
+ *
+ * `locales` restreint aux langues où la page existe vraiment (contenu
+ * traduit : l'original et cette traduction). x-default reste la langue par
+ * défaut quand elle en fait partie, sinon la première de la liste.
+ */
+export function languageAlternates(
+  path: string,
+  locales: readonly Locale[] = LOCALES,
+): Record<string, string> {
   const languages: Record<string, string> = {};
-  for (const locale of LOCALES) languages[locale] = `${SITE_URL}${localizedPath(path, locale)}`;
-  languages["x-default"] = `${SITE_URL}${localizedPath(path, DEFAULT_LOCALE)}`;
+  for (const locale of locales) languages[locale] = `${SITE_URL}${localizedPath(path, locale)}`;
+  const fallback = locales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : locales[0];
+  if (fallback) languages["x-default"] = `${SITE_URL}${localizedPath(path, fallback)}`;
   return languages;
 }
 
@@ -45,6 +55,11 @@ interface PageMetadataOptions {
   type?: "website" | "article";
   /** Langue de la page (défaut : français). Donne l'URL, og:locale et hreflang. */
   locale?: Locale;
+  /**
+   * Langues annoncées en hreflang (défaut : toutes). Un contenu traduit ne
+   * relie que les langues où il existe (voir contentIndexing).
+   */
+  alternateLocales?: readonly Locale[];
 }
 
 /**
@@ -66,6 +81,7 @@ export function createMetadata({
   canonicalUrl,
   type,
   locale = DEFAULT_LOCALE,
+  alternateLocales = LOCALES,
 }: PageMetadataOptions): Metadata {
   description ??= DEFAULT_DESCRIPTIONS[locale] ?? SEO.defaultDescription;
   const url = `${SITE_URL}${localizedPath(path, locale)}`;
@@ -85,7 +101,7 @@ export function createMetadata({
       ? undefined
       : canonicalUrl
         ? { canonical: canonicalUrl }
-        : { canonical: url, languages: languageAlternates(path) },
+        : { canonical: url, languages: languageAlternates(path, alternateLocales) },
     openGraph: {
       title: fullTitle,
       description,

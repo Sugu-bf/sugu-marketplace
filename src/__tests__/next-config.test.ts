@@ -54,6 +54,30 @@ describe("next.config", () => {
     );
   });
 
+  it("applies the content cache rules to every language prefix", async () => {
+    const rules = await nextConfig.headers!();
+    const cacheControl = (source: string) =>
+      rules
+        .find((rule) => rule.source === source)
+        ?.headers.find((entry) => entry.key === "Cache-Control")?.value;
+
+    expect(cacheControl("/product/:slug*")).toBe("public, s-maxage=120, stale-while-revalidate=600");
+    expect(cacheControl("/:locale(en)/product/:slug*")).toBe(cacheControl("/product/:slug*"));
+    expect(cacheControl("/:locale(en)")).toBe(cacheControl("/"));
+  });
+
+  it("keeps the private pages out of the index in every language", async () => {
+    const rules = await nextConfig.headers!();
+    const noIndexed = rules
+      .filter((rule) => rule.headers.some((entry) => entry.key === "X-Robots-Tag") && !rule.has)
+      .map((rule) => rule.source);
+
+    expect(noIndexed).toEqual(expect.arrayContaining(["/account/:path*", "/:locale(en)/account/:path*", "/:locale(en)/checkout/:path*"]));
+    // The API has no language prefix.
+    expect(noIndexed).toContain("/api/:path*");
+    expect(noIndexed).not.toContain("/:locale(en)/api/:path*");
+  });
+
   it("fixes the coming-soon flag at build time, off unless explicitly on", () => {
     expect(nextConfig.env?.COMING_SOON_ENABLED).toBe(
       process.env.COMING_SOON_ENABLED === "true" ? "true" : "false",

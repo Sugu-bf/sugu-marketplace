@@ -1,19 +1,23 @@
 import type { FaqItem, FaqApiResponse } from "../models/faq";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { contentLocaleHeaders } from "@/lib/api/content-locale";
+import { CacheTags } from "@/lib/api/cache";
 
 /**
- * Fetch FAQ items from the backend API.
+ * Fetch FAQ items from the backend API, in the page's language.
  * Falls back to empty array if API fails.
  * Results are grouped by category on the backend and returned flat.
  */
 export async function queryFaqItems(
+  locale: string,
   categorySlug?: string
 ): Promise<FaqItem[]> {
   try {
     const res = await fetch(publicUrl("help/faqs", { category: categorySlug }), {
-      headers: { Accept: "application/json" },
-      next: { revalidate: 600 }, // ISR: revalidate every 10min (matches backend cache)
+      // One cached copy per language: headers are part of the data cache key.
+      headers: contentLocaleHeaders(locale),
+      next: { revalidate: 600, tags: [CacheTags.faqs()] }, // ISR: revalidate every 10min (matches backend cache)
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
     });
 
