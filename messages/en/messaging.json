@@ -134,7 +134,24 @@
     "agentTyping": "{name} is typing…",
     "messagePlaceholder": "Your message...",
     "send": "Send",
-    "newChat": "Start a new chat"
+    "newChat": "Start a new chat",
+    "attachFile": "Attach a file",
+    "removeFile": "Remove {name}",
+    "rejected": {
+      "summary": "File not added: {reasons}.",
+      "type": "type not accepted (images, PDF, Word)",
+      "size": "over 2 MB",
+      "count": "more than {max} files"
+    },
+    "loadOlder": "Show earlier messages",
+    "history": {
+      "open": "My past conversations",
+      "title": "Past conversations",
+      "back": "Back",
+      "empty": "No conversations yet.",
+      "noSubject": "No subject",
+      "openOne": "Open the conversation of {date}"
+    }
   },
   "supportPage": {
     "meta": {

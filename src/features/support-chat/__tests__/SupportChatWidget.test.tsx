@@ -30,11 +30,16 @@ vi.mock("../api", () => ({
   sendMessage: vi.fn(),
   markRead: vi.fn(async () => {}),
   endChat: vi.fn(),
+  sendTyping: vi.fn(async () => {}),
+  getChatHistory: vi.fn(),
+  SUPPORT_CHAT_MAX_FILE_SIZE: 2 * 1024 * 1024,
+  SUPPORT_CHAT_MAX_FILES: 5,
+  SUPPORT_CHAT_ACCEPTED_TYPES: ".jpeg,.jpg,.png,.gif,.webp,.pdf,.doc,.docx",
 }));
 
 import SupportChatWidget from "../SupportChatWidget";
 import { openSupportChat, useSupportChatLauncher } from "../launcher";
-import { getActiveChat, getMessages, sendMessage, startChat, type ChatConversation, type ChatMessage } from "../api";
+import { getActiveChat, getChatHistory, getMessages, sendMessage, sendTyping, startChat, type ChatConversation, type ChatMessage } from "../api";
 import { ApiError } from "@/lib/api/errors";
 
 const USER = "01jkqz3m5baxnp9c7hd2fewyu1";
@@ -89,6 +94,8 @@ beforeEach(() => {
   vi.mocked(getMessages).mockReset().mockResolvedValue({ messages: [message(MSG, "Bonjour, je regarde votre commande.")], has_more: false });
   vi.mocked(startChat).mockReset();
   vi.mocked(sendMessage).mockReset();
+  vi.mocked(sendTyping).mockClear();
+  vi.mocked(getChatHistory).mockReset();
 });
 
 afterEach(() => {
@@ -177,7 +184,8 @@ describe("SupportChatWidget — sending without duplicates", () => {
     fireEvent.change(field(), { target: { value: "Merci" } });
     await sendNow();
 
-    expect(sendMessage).toHaveBeenCalledWith(CHAT, "Merci", expect.stringMatching(UUID_V4));
+    // A text alone carries no files.
+    expect(sendMessage).toHaveBeenCalledWith(CHAT, "Merci", expect.stringMatching(UUID_V4), undefined);
     expect(field().value).toBe("");
     expect(screen.getByText("Merci")).toBeInTheDocument();
   });
@@ -362,5 +370,118 @@ describe("SupportChatWidget — attachments and a new chat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Démarrer un nouveau chat" }));
 
     expect(screen.getByRole("button", { name: "Démarrer le chat" })).toBeInTheDocument();
+  });
+});
+
+describe("SupportChatWidget — lot 1: files, typing, older messages, history", () => {
+  const fileInput = () => document.querySelector('input[type="file"]') as HTMLInputElement;
+  const field = () => screen.getByPlaceholderText("Votre message...") as HTMLTextAreaElement;
+  const pick = (...files: File[]) => fireEvent.change(fileInput(), { target: { files } });
+
+  it("refuses a file over 2 MB, says why, and sends nothing with it", async () => {
+    await openWidget();
+
+    pick(new File([new Uint8Array(2 * 1024 * 1024 + 1)], "scan.pdf", { type: "application/pdf" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("plus de 2 Mo");
+    expect(screen.queryByText("scan.pdf")).toBeNull();
+    expect(screen.getByRole("button", { name: "Envoyer" })).toBeDisabled();
+  });
+
+  it("refuses a type the API does not take", async () => {
+    await openWidget();
+
+    pick(new File(["x"], "virus.exe", { type: "application/x-msdownload" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("type non accepté");
+  });
+
+  it("sends a file of 2 MB or less, even without text, then empties the list", async () => {
+    vi.mocked(sendMessage).mockResolvedValue(message("01jkqz3m5baxnp9c7hd2fewys8", "", { is_own: true }));
+    await openWidget();
+    const photo = new File([new Uint8Array(1024)], "colis.png", { type: "image/png" });
+
+    pick(photo);
+    expect(screen.getByText("colis.png")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    await flush();
+
+    expect(sendMessage).toHaveBeenCalledWith(CHAT, "", expect.any(String), [photo]);
+    expect(screen.queryByText("colis.png")).toBeNull();
+  });
+
+  it("lets a picked file be taken back before sending", async () => {
+    await openWidget();
+    pick(new File(["x"], "bon.pdf", { type: "application/pdf" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Retirer bon.pdf" }));
+
+    expect(screen.queryByText("bon.pdf")).toBeNull();
+  });
+
+  it("tells the agent the buyer is typing, at most every 6 s", async () => {
+    await openWidget();
+
+    fireEvent.change(field(), { target: { value: "M" } });
+    fireEvent.change(field(), { target: { value: "Mo" } });
+    expect(sendTyping).toHaveBeenCalledTimes(1);
+    expect(sendTyping).toHaveBeenCalledWith(CHAT);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    fireEvent.change(field(), { target: { value: "Mon" } });
+    expect(sendTyping).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows what happened in the chat as an event, not as a message", async () => {
+    vi.mocked(getMessages).mockResolvedValue({
+      messages: [message(MSG, "Fatou a rejoint la conversation", { message_type: "system_event", sender_type: "admin" })],
+      has_more: false,
+    });
+    await openWidget();
+
+    const event = screen.getByText("Fatou a rejoint la conversation");
+    expect(event.closest(".rounded-full")).not.toBeNull();
+    // No sender line, no bubble.
+    expect(screen.queryByText(/^Fatou ·/)).toBeNull();
+  });
+
+  it("loads the earlier messages on demand, above the first one", async () => {
+    const older = "01jkqz3m5baxnp9c7hd2fewyr0";
+    vi.mocked(getMessages)
+      .mockResolvedValueOnce({ messages: [message(MSG, "Votre colis est parti.")], has_more: true })
+      .mockResolvedValueOnce({ messages: [message(older, "Je regarde.")], has_more: false });
+    await openWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Voir les messages précédents" }));
+    await flush();
+
+    expect(getMessages).toHaveBeenLastCalledWith(CHAT, MSG);
+    const texts = Array.from(document.querySelectorAll("#support-chat-window p.whitespace-pre-wrap")).map((p) => p.textContent);
+    expect(texts).toEqual(["Je regarde.", "Votre colis est parti."]);
+    expect(screen.queryByRole("button", { name: "Voir les messages précédents" })).toBeNull();
+  });
+
+  it("lists the past chats and opens one, read-only", async () => {
+    const past = "01jkqz3m5baxnp9c7hd2fewyp1";
+    vi.mocked(getActiveChat).mockResolvedValue(null);
+    vi.mocked(getChatHistory).mockResolvedValue({
+      data: [chat({ id: past, chat_status: "ended", chat_status_label: "Terminé", subject: "Retour d'un article" })],
+      meta: { total: 1 },
+    });
+    vi.mocked(getMessages).mockResolvedValue({ messages: [message(MSG, "C'est réglé.")], has_more: false });
+    await openWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mes conversations précédentes" }));
+    await flush();
+    fireEvent.click(screen.getByText("Retour d'un article"));
+    await flush();
+
+    expect(getMessages).toHaveBeenLastCalledWith(past);
+    expect(screen.getByText("C'est réglé.")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Votre message...")).toBeNull();
+    expect(screen.getByRole("button", { name: "Démarrer un nouveau chat" })).toBeInTheDocument();
   });
 });

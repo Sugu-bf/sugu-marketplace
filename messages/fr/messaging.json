@@ -134,7 +134,24 @@
     "agentTyping": "{name} écrit…",
     "messagePlaceholder": "Votre message...",
     "send": "Envoyer",
-    "newChat": "Démarrer un nouveau chat"
+    "newChat": "Démarrer un nouveau chat",
+    "attachFile": "Joindre un fichier",
+    "removeFile": "Retirer {name}",
+    "rejected": {
+      "summary": "Fichier non ajouté : {reasons}.",
+      "type": "type non accepté (images, PDF, Word)",
+      "size": "plus de 2 Mo",
+      "count": "plus de {max} fichiers"
+    },
+    "loadOlder": "Voir les messages précédents",
+    "history": {
+      "open": "Mes conversations précédentes",
+      "title": "Conversations précédentes",
+      "back": "Retour",
+      "empty": "Aucune conversation pour le moment.",
+      "noSubject": "Sans sujet",
+      "openOne": "Ouvrir la conversation du {date}"
+    }
   },
   "supportPage": {
     "meta": {
