@@ -15,7 +15,7 @@ import {
   LayoutGrid,
   LogOut,
   MessageSquare,
-} from "lucide-react";
+} from "@/components/icons";
 import { Container } from "@/components/ui";
 import styles from "./header.module.css";
 import RegionalPreferences from "./RegionalPreferences";

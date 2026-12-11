@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import type { ProductCardMetadata } from "@/lib/messaging/types";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";

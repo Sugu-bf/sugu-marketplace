@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeft, ShoppingBag, Trash2, AlertCircle, RefreshCw } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Trash2, AlertCircle, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/ui";
 import type { CartUI } from "@/features/cart";
 import { useCart } from "@/features/cart";

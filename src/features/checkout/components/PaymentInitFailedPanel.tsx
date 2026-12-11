@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { AlertCircle, CreditCard, Loader2, Package } from "lucide-react";
+import { AlertCircle, CreditCard, Loader2, Package } from "@/components/icons";
 import { Button, buttonVariants } from "@/components/ui";
 import { isApiError } from "@/lib/api/errors";
 import { retryOrderPayment } from "@/features/payment/api/payment.api";

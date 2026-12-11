@@ -8,7 +8,7 @@ import { queryAccountPageData } from "@/features/account";
 import { PersonalInfoCard } from "@/features/account/components/PersonalInfoCard";
 import { SecurityCard } from "@/features/account/components/SecurityCard";
 import { PreferencesCard } from "@/features/account/components/PreferencesCard";
-import { Lock, ShieldCheck, Mail } from "lucide-react";
+import { Lock, ShieldCheck, Mail } from "@/components/icons";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

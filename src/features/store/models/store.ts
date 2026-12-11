@@ -6,7 +6,7 @@ export const StoreCategorySchema = z.object({
   name: z.string(),
   slug: z.string(),
   productCount: z.number(),
-  icon: z.string().optional(), // emoji ou lucide icon name
+  icon: z.string().optional(), // nom d'icône (cf. categoryIcons)
 });
 
 // ─── Store Review ───────────────────────────────────────

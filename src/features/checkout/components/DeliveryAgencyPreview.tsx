@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Truck, Star } from "lucide-react";
+import { Truck, Star } from "@/components/icons";
 import type { DeliveryAgency } from "@/features/checkout";
 
 interface DeliveryAgencyPreviewProps {

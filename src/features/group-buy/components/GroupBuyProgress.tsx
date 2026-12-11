@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import type { GroupBuyTier } from "../api/group-buy.schemas";
 import { centimesToXof } from "../lib/group-buy-format";

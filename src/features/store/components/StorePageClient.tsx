@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Search, ChevronDown, LayoutGrid, List, PackageSearch, Loader2 } from "lucide-react";
+import { Search, ChevronDown, LayoutGrid, List, PackageSearch, Loader2 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ProductCard } from "@/components/ui";
 import type { ProductListItem } from "@/features/product";

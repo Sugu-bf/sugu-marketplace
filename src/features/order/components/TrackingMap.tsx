@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Truck, MapPin } from "lucide-react";
+import { Truck, MapPin } from "@/components/icons";
 
 interface TrackingMapProps {
   className?: string;

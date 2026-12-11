@@ -24,7 +24,7 @@ import {
   Truck,
   Users,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge, Button, Modal, QuantitySelector } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/features/toast/toast-store";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock } from "lucide-react";
+import { Clock } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useSecondClock } from "@/lib/hydration";
 import { formatRemaining } from "../lib/group-buy-format";

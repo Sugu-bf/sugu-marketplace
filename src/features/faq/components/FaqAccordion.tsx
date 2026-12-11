@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Search } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import type { FaqItem } from "@/features/faq";
 import {

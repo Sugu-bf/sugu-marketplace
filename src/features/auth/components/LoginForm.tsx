@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { AuthMethodTabs } from "./AuthMethodTabs";
 import { CountryCodeSelector } from "./CountryCodeSelector";

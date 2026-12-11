@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Languages } from "lucide-react";
+import { Languages } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { sourceLanguageName, type MachineTranslation } from "../model";
 

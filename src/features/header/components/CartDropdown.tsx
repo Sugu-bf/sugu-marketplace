@@ -5,7 +5,7 @@ import styles from "./header.module.css";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { fetchCartPreview, type CartPreviewData } from "../api/header.api";

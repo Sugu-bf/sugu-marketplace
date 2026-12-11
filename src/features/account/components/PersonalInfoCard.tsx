@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, Pencil, Loader2, Smartphone } from "lucide-react";
+import { CheckCircle2, Pencil, Loader2, Smartphone } from "@/components/icons";
 import { Button, Input, Modal, OtpInput } from "@/components/ui";
 import { updateProfile, sendPhoneChangeCode, confirmPhoneChange } from "@/features/account";
 import type { UserProfile } from "@/features/account";

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Star, Package } from "lucide-react";
+import { Star, Package } from "@/components/icons";
 import type { BulkPriceTier } from "@/features/product";
 import { Price } from "@/features/currency/Price";
 

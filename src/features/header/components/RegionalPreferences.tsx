@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { ChevronDown, Globe } from "lucide-react";
+import { ChevronDown, Globe } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
 import { usePathname, useRouter } from "@/i18n/navigation";

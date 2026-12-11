@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/icons";
 import { useCallback, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";

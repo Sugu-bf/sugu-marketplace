@@ -8,7 +8,7 @@ import { ProductCardBubble } from "./ProductCardBubble";
 import { SystemEventBubble } from "./SystemEventBubble";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { X, Paperclip, ShieldCheck } from "lucide-react";
+import { X, Paperclip, ShieldCheck } from "@/components/icons";
 import { safeSrc, safeHref, safeFilename, attachmentUrl } from "../security";
 import { messageMaskedKinds } from "../contact-policy";
 

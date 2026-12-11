@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ShoppingBag, TrendingDown, Users } from "lucide-react";
+import { ShoppingBag, TrendingDown, Users } from "@/components/icons";
 import { Breadcrumb, Container } from "@/components/ui";
 import { ServiceUnavailable } from "@/components/ServiceUnavailable";
 import { createMetadata } from "@/lib/metadata";

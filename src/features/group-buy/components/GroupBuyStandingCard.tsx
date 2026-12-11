@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Ban, CircleCheck, Gauge, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
+import { Ban, CircleCheck, Gauge, ShieldAlert, ShieldCheck, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { MyGroupBuyStanding } from "../api/group-buy.schemas";

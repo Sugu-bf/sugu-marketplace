@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Ban, Gauge, Globe, Link2, Loader2, ShieldAlert, Users, Wallet } from "lucide-react";
+import { ArrowRight, Ban, Gauge, Globe, Link2, Loader2, ShieldAlert, Users, Wallet } from "@/components/icons";
 import { Button, Modal, QuantitySelector } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { fetchMyGroupBuyStanding, launchGroupBuy } from "../api/group-buy.api";

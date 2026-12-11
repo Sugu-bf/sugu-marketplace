@@ -9,7 +9,7 @@ import {
   parseOrdersPage,
   ordersPageHref,
 } from "@/features/account";
-import { Eye, Package, CreditCard, Truck, CheckCircle2, Banknote, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, Package, CreditCard, Truck, CheckCircle2, Banknote, ChevronLeft, ChevronRight } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { Price } from "@/features/currency/Price";
 import { SafeImage } from "@/components/ui/safe-image";

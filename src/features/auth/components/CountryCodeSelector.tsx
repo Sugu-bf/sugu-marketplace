@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { DEFAULT_LOCALE, intlLocale } from "@/i18n/locales";
 import type { CountryCode } from "../models/auth";

@@ -14,7 +14,7 @@
  */
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { ProductCard } from "@/components/ui/product-card";
 import { hasAuthSession } from "@/features/auth/services/auth-service";

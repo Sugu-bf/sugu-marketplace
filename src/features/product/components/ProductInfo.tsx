@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge, StarRating } from "@/components/ui";
-import { Store, CheckCircle, Leaf } from "lucide-react";
+import { Store, CheckCircle, Leaf } from "@/components/icons";
 import type { Product } from "@/features/product";
 import { TranslatableText } from "@/features/content-translation";
 

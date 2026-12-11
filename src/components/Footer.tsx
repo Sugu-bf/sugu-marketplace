@@ -11,7 +11,7 @@ import {
   Mail,
   ArrowUp,
   ChevronDown,
-} from "lucide-react";
+} from "@/components/icons";
 import { CONTACT } from "@/lib/constants";
 
 /** Labels are keys of nav.footer (translated at render). */

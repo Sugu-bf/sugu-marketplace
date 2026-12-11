@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Lock, Shield, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Lock, Shield, Eye, EyeOff, Loader2 } from "@/components/icons";
 import { Button, Badge, Input, Modal } from "@/components/ui";
 import { changePassword } from "@/features/account";
 import type { SecurityInfo } from "@/features/account";

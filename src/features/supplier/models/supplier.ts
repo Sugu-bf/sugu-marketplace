@@ -3,7 +3,7 @@ import { z } from "zod";
 // ─── Supplier Sector (inside the supplier) ───────────────
 export const SupplierSectorSchema = z.object({
   name: z.string(),
-  icon: z.string().optional(), // Lucide icon name
+  icon: z.string().optional(), // nom d'icône (cf. sectorIcons)
 });
 
 // ─── Supplier List Item (for /fournisseurs listing page) ──

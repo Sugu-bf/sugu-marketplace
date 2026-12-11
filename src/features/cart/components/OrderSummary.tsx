@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
-import { Lock, Smartphone, Truck, RotateCcw, Tag, X, Loader2 } from "lucide-react";
+import { Lock, Smartphone, Truck, RotateCcw, Tag, X, Loader2 } from "@/components/icons";
 import { Price } from "@/features/currency/Price";
 import type { CartTotalsUI } from "@/features/cart";
 import { CART_UNEXPECTED_ERROR } from "../api/cart.api";

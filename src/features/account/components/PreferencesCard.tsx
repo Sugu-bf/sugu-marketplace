@@ -10,7 +10,7 @@ import { chooseCurrency } from "@/features/currency/currency-preference";
 import { useCurrency } from "@/features/currency/CurrencyProvider";
 import { currencyOptionLabel } from "@/features/currency/CurrencySwitcher";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
-import { Globe, Coins } from "lucide-react";
+import { Globe, Coins } from "@/components/icons";
 import { updatePreferences } from "@/features/account";
 import type { UserPreferences } from "@/features/account";
 

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Truck, Zap, Store } from "lucide-react";
+import { Truck, Zap, Store } from "@/components/icons";
 import { Price } from "@/features/currency/Price";
 import type { ShippingMethod } from "@/features/checkout";
 

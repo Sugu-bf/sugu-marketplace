@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Languages } from "lucide-react";
+import { Languages } from "@/components/icons";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";

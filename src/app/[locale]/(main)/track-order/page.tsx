@@ -3,7 +3,7 @@ import { Container, Breadcrumb } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
 import { queryTrackedOrder } from "@/features/order";
 import { TrackingLiveWrapper } from "@/features/order/components/TrackingLiveWrapper";
-import { Lock, Truck, ShieldCheck, AlertTriangle, Search } from "lucide-react";
+import { Lock, Truck, ShieldCheck, AlertTriangle, Search } from "@/components/icons";
 import { isApiError, type ApiErrorCode } from "@/lib/api";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";

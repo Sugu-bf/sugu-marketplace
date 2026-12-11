@@ -22,7 +22,7 @@ import {
   MessageCircle,
   Undo2,
   RefreshCw,
-} from "lucide-react";
+} from "@/components/icons";
 import { useStartCourierConversation } from "@/features/messaging/hooks";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
 import { openSupportChat } from "@/features/support-chat/launcher";

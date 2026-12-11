@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import type { AuthMethod } from "../models/auth";
 

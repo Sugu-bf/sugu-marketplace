@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Globe } from "lucide-react";
+import { Globe } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";

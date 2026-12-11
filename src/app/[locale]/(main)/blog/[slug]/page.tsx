@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/locales";
 import { languageAlternates, localizedPath } from "@/lib/metadata";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock } from "lucide-react";
+import { ArrowLeft, Clock } from "@/components/icons";
 import { SITE_URL, SEO } from "@/lib/constants";
 import { publisherJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";

@@ -2,7 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import { calculateTimeLeft } from "@/components/ui/countdown-timer";

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/i18n/format";
-import { Bell, ArrowLeft, User, Store, Shirt, Hash, MapPin, Locate, MessageCircle, Mail, Globe, Briefcase, BadgeCheck, ShieldCheck, Smartphone, CheckCircle2 } from "lucide-react";
+import { Bell, ArrowLeft, User, Store, Shirt, Hash, MapPin, Locate, MessageCircle, Mail, Globe, Briefcase, BadgeCheck, ShieldCheck, Smartphone, CheckCircle2 } from "@/components/icons";
 import s from "./ComingSoon.module.css";
 import { API_BASE_URL } from "@/lib/api/config";
 import { trackPixel } from "@/features/consent/meta-pixel";

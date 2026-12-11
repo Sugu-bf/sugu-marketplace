@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useCallback, useMemo, useSyncExternalStore } from "react";
-import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, ShieldCheck } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useMessages,

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";
 import { QuantitySelector } from "@/components/ui";
-import { Trash2, Loader2 } from "lucide-react";
+import { Trash2, Loader2 } from "@/components/icons";
 import type { CartLineUI } from "@/features/cart";
 import { Price } from "@/features/currency/Price";
 

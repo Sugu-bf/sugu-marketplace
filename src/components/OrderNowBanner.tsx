@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/i18n/format";
 import { Container, ProductCard } from "@/components/ui";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./header.module.css";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { buildSupplierListingUrl } from "@/features/supplier/utils/queryState";

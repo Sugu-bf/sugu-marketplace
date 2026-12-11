@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/i18n/format";
 import { Tabs } from "@/components/ui";
-import { CheckCircle, Star } from "lucide-react";
+import { CheckCircle, Star } from "@/components/icons";
 import type { Product } from "@/features/product";
 import { fetchProductReviews, type ApiReview } from "@/features/product";
 import { formatDescriptionHtml } from "../utils/description-html";

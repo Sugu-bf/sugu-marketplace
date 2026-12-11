@@ -2,7 +2,7 @@
 
 import { Fragment, useId, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Coins } from "lucide-react";
+import { ChevronDown, Coins } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "./CurrencyProvider";
 import type { CurrencyInfo } from "./currency-store";

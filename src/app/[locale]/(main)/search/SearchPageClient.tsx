@@ -13,7 +13,7 @@ import {
   Search,
   Loader2,
   AlertTriangle,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ProductCard, Pagination, Badge } from "@/components/ui";
 import type {

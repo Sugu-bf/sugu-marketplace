@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { fetchGroupBuyOpenCount } from "../api/group-buy.api";
 
 interface GroupBuyNavLinkProps {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "@/components/icons";
 import { formatDate, formatMoney } from "@/i18n/format";
 import { Price } from "@/features/currency/Price";
 

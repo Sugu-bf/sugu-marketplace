@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, type ChangeEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ChevronRight, History, Loader2, Paperclip, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, History, Loader2, Paperclip, X } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/i18n/format";
 import { getAuthUser } from "@/lib/api/auth";

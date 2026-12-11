@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
 import type { Locale } from "@/i18n/locales";
 import { Breadcrumb, Button } from "@/components/ui";
-import { Tag, ShoppingCart } from "lucide-react";
+import { Tag, ShoppingCart } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {

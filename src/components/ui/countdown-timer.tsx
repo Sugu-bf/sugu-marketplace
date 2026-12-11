@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useSecondClock } from "@/lib/hydration";
-import { Clock } from "lucide-react";
+import { Clock } from "@/components/icons";
 import { useTranslations } from "next-intl";
 
 interface CountdownTimerProps {

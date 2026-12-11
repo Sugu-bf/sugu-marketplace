@@ -18,7 +18,7 @@ import { ConversationList } from "./ConversationList";
 import { ChatRoom } from "./ChatRoom";
 import { ContactPanel } from "./ContactPanel";
 import { useIsDesktop } from "../use-is-desktop";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "@/components/icons";
 import { useTranslations } from "next-intl";
 
 interface MessagingPageProps {

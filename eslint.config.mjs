@@ -2,6 +2,18 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+const MOCK_IMPORT_PATTERNS = [
+  {
+    group: ["**/mocks", "**/mocks/**"],
+    message: "Mocks are for tests only: production code reads the API and shows an empty state.",
+  },
+];
+
+const ICON_IMPORT_RULES = [
+  { name: "lucide-react", message: "Importer les icônes depuis @/components/icons." },
+  { name: "@hugeicons/core-free-icons", message: "Exposer l'icône dans @/components/icons puis l'importer de là." },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -53,15 +65,30 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
-            {
-              group: ["**/mocks", "**/mocks/**"],
-              message: "Mocks are for tests only: production code reads the API and shows an empty state.",
-            },
-          ],
+          // Icônes : une seule source, `@/components/icons` (Hugeicons).
+          paths: ICON_IMPORT_RULES,
+          patterns: MOCK_IMPORT_PATTERNS,
         },
       ],
     },
+  },
+  {
+    // Encore sur lucide-react : fichiers du chantier parallèle (auth, pages
+    // légales), à basculer quand il sera terminé.
+    files: [
+      "src/features/auth/components/GoogleSignInButton.tsx",
+      "src/app/[[]locale]/(main)/conditions-generales/page.tsx",
+      "src/app/[[]locale]/(main)/politique-anti-fraude/page.tsx",
+      "src/app/[[]locale]/(main)/politique-de-confidentialite/page.tsx",
+      "src/app/[[]locale]/(main)/politique-livraison-retours/page.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: MOCK_IMPORT_PATTERNS }],
+    },
+  },
+  {
+    files: ["src/components/icons/**"],
+    rules: { "no-restricted-imports": "off" },
   },
 ]);
 

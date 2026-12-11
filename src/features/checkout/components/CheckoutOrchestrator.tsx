@@ -11,7 +11,7 @@ import { AddressPreview } from "./AddressPreview";
 import { AddressModal } from "./AddressModal";
 import { CheckoutOrderSummary } from "./CheckoutOrderSummary";
 import { PaymentInitFailedPanel } from "./PaymentInitFailedPanel";
-import { Package, MapPin, Plus, Loader2, AlertTriangle, ClipboardList } from "lucide-react";
+import { Package, MapPin, Plus, Loader2, AlertTriangle, ClipboardList } from "@/components/icons";
 import { Button } from "@/components/ui";
 import type {
   CheckoutSessionApi,

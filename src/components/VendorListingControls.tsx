@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {

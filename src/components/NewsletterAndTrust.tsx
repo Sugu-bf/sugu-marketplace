@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Truck, Award, ShieldCheck, Headphones, Loader2, CheckCircle } from "lucide-react";
+import { Truck, Award, ShieldCheck, Headphones, Loader2, CheckCircle } from "@/components/icons";
 import { Container } from "@/components/ui";
 import { subscribeNewsletter } from "@/features/home";
 import type { TrustBadge } from "@/features/home";

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
-import { RefreshCw, ServerCrash } from "lucide-react";
+import { RefreshCw, ServerCrash } from "@/components/icons";
 
 interface OrdersErrorProps {
   error: Error & { digest?: string };

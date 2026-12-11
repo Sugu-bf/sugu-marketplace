@@ -7,7 +7,7 @@ import { formatNumber } from "@/i18n/format";
 import { Button, QuantitySelector } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
-import { ShoppingCart, Zap, Truck, RotateCcw, ShieldCheck, Loader2, XCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ShoppingCart, Zap, Truck, RotateCcw, ShieldCheck, Loader2, XCircle, AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { ContactSellerButton } from "@/features/messaging/components/ContactSellerButton";
 import { GroupBuyOfferPanel } from "@/features/group-buy/components/GroupBuyOfferPanel";
 import { Price, useMoney } from "@/features/currency/Price";

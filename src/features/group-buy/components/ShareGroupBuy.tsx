@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, MessageCircle, Share2 } from "lucide-react";
+import { Check, Copy, MessageCircle, Share2 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useIsHydrated } from "@/lib/hydration";
 import { useToast } from "@/features/toast/toast-store";

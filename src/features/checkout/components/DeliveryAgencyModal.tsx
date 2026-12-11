@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui";
-import { Star, Check } from "lucide-react";
+import { Star, Check } from "@/components/icons";
 import type { DeliveryAgency } from "@/features/checkout";
 
 interface DeliveryAgencyModalProps {

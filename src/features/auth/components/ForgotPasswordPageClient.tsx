@@ -13,7 +13,7 @@ import {
   EyeOff,
   Check,
   KeyRound,
-} from "lucide-react";
+} from "@/components/icons";
 import { OtpInput } from "@/components/ui";
 import { isApiError } from "@/lib/api/errors";
 import { PASSWORD_MIN_LENGTH, passwordPolicyError } from "../models/password-policy";

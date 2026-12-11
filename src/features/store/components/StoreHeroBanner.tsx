@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { MapPin, Star, CalendarDays } from "lucide-react";
+import { MapPin, Star, CalendarDays } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import { formatNumber } from "@/i18n/format";

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Star, ArrowRight, MapPin } from "lucide-react";
+import { Star, ArrowRight, MapPin } from "@/components/icons";
 import type { StoreListItem } from "../models/store";
 import { getCategoryIcon } from "../utils/categoryIcons";
 
@@ -75,7 +75,7 @@ export default function FeaturedStoreCard({ store }: FeaturedStoreCardProps) {
           <span>{t("sales", { count: store.totalSales })}</span>
         </div>
 
-        {/* Category pills with Lucide icons */}
+        {/* Category pills with icons */}
         <div className="mt-2 flex flex-wrap justify-center gap-1.5">
           {store.categories.map((cat) => {
             const Icon = getCategoryIcon(cat.icon);

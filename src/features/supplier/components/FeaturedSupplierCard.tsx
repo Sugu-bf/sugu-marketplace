@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight } from "@/components/icons";
 import type { SupplierListItem } from "../models/supplier";
 import { getSectorIcon } from "../utils/sectorIcons";
 

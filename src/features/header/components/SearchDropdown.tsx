@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { Store, X, Trash2, Sparkles, Loader2, Search, ArrowRight } from "lucide-react";
+import { Store, X, Trash2, Sparkles, Loader2, Search, ArrowRight } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { SafeImage } from "@/components/ui/safe-image";

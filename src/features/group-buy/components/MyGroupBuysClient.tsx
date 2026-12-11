@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, Loader2, PiggyBank, Rocket, ShoppingBag, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowRight, Clock, Loader2, PiggyBank, Rocket, ShoppingBag, UserPlus, Users, Wallet } from "@/components/icons";
 import { Badge, Button, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/features/toast/toast-store";

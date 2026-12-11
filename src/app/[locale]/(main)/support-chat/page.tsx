@@ -6,7 +6,7 @@ import { Container, Breadcrumb, buttonVariants } from "@/components/ui";
 import { SupportChatWidget } from "@/features/support-chat";
 import { OpenSupportChatButton } from "@/features/support-chat/OpenSupportChatButton";
 import { cn } from "@/lib/utils";
-import { Headphones, BookOpen } from "lucide-react";
+import { Headphones, BookOpen } from "@/components/icons";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;

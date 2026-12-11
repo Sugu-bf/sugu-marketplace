@@ -15,7 +15,7 @@ import {
   ChevronRight,
   Sparkles,
   Calendar,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui";
 import {
   fetchNotifications,

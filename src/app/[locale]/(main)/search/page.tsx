@@ -1,4 +1,4 @@
-import { ArrowRight, Store } from "lucide-react";
+import { ArrowRight, Store } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { fetchSupplierMatches } from "@/features/supplier/api/supplier.api";
 import { buildSupplierListingUrl } from "@/features/supplier/utils/queryState";

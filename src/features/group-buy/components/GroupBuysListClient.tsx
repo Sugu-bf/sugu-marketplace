@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Loader2, Search, Users } from "lucide-react";
+import { Loader2, Search, Users } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { fetchGroupBuys, type GroupBuySort } from "../api/group-buy.api";

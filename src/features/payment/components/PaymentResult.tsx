@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { buttonVariants } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useMoney } from "@/features/currency/Price";

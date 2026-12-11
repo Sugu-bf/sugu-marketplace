@@ -12,7 +12,7 @@ import {
   Lock,
   RefreshCw,
   WifiOff,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDeliveryCode } from "../hooks/useDeliveryCode";
 import type { DeliveryCodeEntry } from "../models/delivery-code";

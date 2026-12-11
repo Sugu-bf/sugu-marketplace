@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar, Clock } from "@/components/icons";
 
 interface EstimatedDeliveryCardProps {
   estimatedDate: string;

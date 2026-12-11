@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Loader2, PackageX, Undo2 } from "lucide-react";
+import { CheckCircle2, Loader2, PackageX, Undo2 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api";
 import { Button, Modal, QuantitySelector, Textarea } from "@/components/ui";

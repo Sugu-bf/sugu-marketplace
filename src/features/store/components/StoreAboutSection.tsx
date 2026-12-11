@@ -13,8 +13,8 @@ import {
   Youtube,
   Twitter,
   Linkedin,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { StarRating } from "@/components/ui";
 import type { Store } from "../models/store";
@@ -24,7 +24,7 @@ interface StoreAboutSectionProps {
 }
 
 /** label: a brand name, or null for the translated "website" text. */
-const SOCIAL: Record<Store["socialLinks"][number]["network"], { label: string | null; icon: LucideIcon }> = {
+const SOCIAL: Record<Store["socialLinks"][number]["network"], { label: string | null; icon: AppIcon }> = {
   website: { label: null, icon: Globe },
   whatsapp: { label: "WhatsApp", icon: MessageCircle },
   facebook: { label: "Facebook", icon: Facebook },

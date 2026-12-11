@@ -13,7 +13,7 @@ import {
   Trash2,
   Star,
   Loader2,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button, Badge, Input, Modal } from "@/components/ui";
 import {
   createAddress,

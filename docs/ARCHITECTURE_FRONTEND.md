@@ -33,7 +33,7 @@
 | **Tailwind CSS v4**      | Styles utilitaires                         |
 | **tailwind-merge + clsx**| Classe CSS sans conflits (`cn()`)          |
 | **class-variance-authority (CVA)** | Variants de composants           |
-| **lucide-react**         | Icônes                                     |
+| **@hugeicons/react**     | Icônes (via `@/components/icons`)        |
 | **framer-motion**        | Animations (chargement lazy si lourd)      |
 | **zustand**              | State client minimal (cart, UI)            |
 | **@tanstack/react-query**| Préparé pour les appels API futurs         |

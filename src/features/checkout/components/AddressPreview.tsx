@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
-import { MapPin, Phone, Home, Briefcase, Users, Crosshair } from "lucide-react";
+import { MapPin, Phone, Home, Briefcase, Users, Crosshair } from "@/components/icons";
 import type { Address } from "@/features/account";
 import { addressLabelKey, formatAddressLines } from "../utils/address";
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, TrendingDown, Users } from "lucide-react";
+import { ArrowRight, TrendingDown, Users } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { fetchGroupBuyOffer } from "../api/group-buy.api";
 import { clockOffsetFrom, nextStepLabel, centimesToXof } from "../lib/group-buy-format";

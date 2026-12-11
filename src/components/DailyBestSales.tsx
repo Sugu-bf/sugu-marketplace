@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { SafeImage } from "@/components/ui/safe-image";
-import { ShoppingCart, ArrowRight, Camera, ShoppingBag, Loader2 } from "lucide-react";
+import { ShoppingCart, ArrowRight, Camera, ShoppingBag, Loader2 } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Container, SectionHeader } from "@/components/ui";
 import { addToCart } from "@/features/home";

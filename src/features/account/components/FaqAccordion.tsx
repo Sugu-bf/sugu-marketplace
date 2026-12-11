@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 import type { FaqItem } from "@/features/account";
 
 interface FaqAccordionProps {

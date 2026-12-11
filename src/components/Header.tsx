@@ -28,7 +28,7 @@ import {
   MapPin,
   Ticket,
   Truck,
-} from "lucide-react";
+} from "@/components/icons";
 
 /* ── Search data (will come from API later) ── */
 const initialRecentSearches = [

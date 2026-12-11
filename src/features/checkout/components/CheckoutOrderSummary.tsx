@@ -6,7 +6,7 @@ import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
-import { ArrowRight, Lock, ShieldCheck, Truck, Tag, X, Smartphone, Loader2, Banknote, Wallet, Users } from "lucide-react";
+import { ArrowRight, Lock, ShieldCheck, Truck, Tag, X, Smartphone, Loader2, Banknote, Wallet, Users } from "@/components/icons";
 import { Price } from "@/features/currency/Price";
 import { Badge } from "@/components/ui";
 import type { OrderSummaryItem } from "@/features/checkout";

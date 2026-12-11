@@ -9,7 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Tag,
-} from "lucide-react";
+} from "@/components/icons";
 import styles from "./header.module.css";
 import { cn } from "@/lib/utils";
 import { CategoryTile } from "@/components/ui";
@@ -22,13 +22,13 @@ import type { HeaderCategory } from "../api/header.schemas";
  * Généré via https://codepen.io/sosuke/pen/Pjoqqp
  * Pour #ea580c (orange-600): brightness(0) + filtre couleur
  */
-const LUCIDE_SVG_FILTER =
+const CATEGORY_ICON_FILTER =
   "brightness(0) saturate(100%) invert(38%) sepia(87%) saturate(600%) hue-rotate(5deg) brightness(98%) contrast(97%)";
 
 /**
  * Affiche l'icône d'une catégorie :
  * - icon_url (SVG R2 CDN) → <img> avec filtre CSS couleur
- * - fallback → icône Lucide <Tag>
+ * - fallback → icône <Tag>
  */
 function CategoryIcon({
   iconUrl,
@@ -52,7 +52,7 @@ function CategoryIcon({
         width={size}
         height={size}
         className={cn("flex-shrink-0", className)}
-        style={{ filter: LUCIDE_SVG_FILTER }}
+        style={{ filter: CATEGORY_ICON_FILTER }}
         onError={() => setImgError(true)}
       />
     );

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Truck, Package, MapPin, Phone, Star, Calendar } from "lucide-react";
+import { Truck, Package, MapPin, Phone, Star, Calendar } from "@/components/icons";
 import { Button } from "@/components/ui";
 import type { DeliveryDriver } from "@/features/order";
 import type { TrackedShipment } from "../models/order";

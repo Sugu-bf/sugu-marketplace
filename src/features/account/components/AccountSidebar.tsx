@@ -16,7 +16,7 @@ import {
   LogOut,
   CheckCircle2,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import { logout } from "@/lib/api/auth";
 import { resetClientSession } from "@/lib/session/reset-client-session";
 import type { UserProfile } from "@/features/account";

@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { queryFaqItems, groupFaqsByCategory } from "@/features/faq";
 import { FaqSection } from "@/features/faq/components/FaqSection";
 import { cn } from "@/lib/utils";
-import { Headphones, Mail } from "lucide-react";
+import { Headphones, Mail } from "@/components/icons";
 import { faqPageJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {

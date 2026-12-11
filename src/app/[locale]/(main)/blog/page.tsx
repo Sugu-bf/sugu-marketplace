@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDate as formatLocaleDate } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
 import Image from "next/image";
-import { Newspaper, Search, Clock, X } from "lucide-react";
+import { Newspaper, Search, Clock, X } from "@/components/icons";
 import { createMetadata, localizedPath } from "@/lib/metadata";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";

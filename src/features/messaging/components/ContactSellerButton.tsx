@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { MessageCircle, Loader2 } from "lucide-react";
+import { MessageCircle, Loader2 } from "@/components/icons";
 import { startConversation } from "@/features/messaging/api";
 import { useToast } from "@/features/toast/toast-store";
 import { isApiError } from "@/lib/api/errors";

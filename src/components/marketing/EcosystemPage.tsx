@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "@/components/icons";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getTranslations } from "next-intl/server";
 import { SITE_URL } from "@/lib/constants";

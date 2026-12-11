@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   Loader2,
   CheckCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Input, Modal, OtpInput } from "@/components/ui";
 import { getPathname } from "@/i18n/navigation";

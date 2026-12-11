@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Star,
   PackageSearch,
-} from "lucide-react";
+} from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
 import { cn } from "@/lib/utils";

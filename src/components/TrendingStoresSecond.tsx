@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
-import { ShoppingCart, Camera, Loader2 } from "lucide-react";
+import { ShoppingCart, Camera, Loader2 } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import { addToCart } from "@/features/home";

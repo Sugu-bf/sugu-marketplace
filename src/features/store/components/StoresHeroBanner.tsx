@@ -1,4 +1,4 @@
-import { Store } from "lucide-react";
+import { Store } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 

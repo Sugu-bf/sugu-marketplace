@@ -15,7 +15,7 @@ import {
   Phone,
   Crosshair,
   Loader2,
-} from "lucide-react";
+} from "@/components/icons";
 import type { Address } from "@/features/account";
 import { ADDRESS_LABELS, DEFAULT_ADDRESS_LABEL } from "@/lib/constants";
 import { addressLabelKey, formatAddressLines, type AddressDraft } from "../utils/address";

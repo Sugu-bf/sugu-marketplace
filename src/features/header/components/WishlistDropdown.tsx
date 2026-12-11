@@ -5,7 +5,7 @@ import styles from "./header.module.css";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { fetchWishlistPreview, type WishlistPreviewData } from "../api/header.api";

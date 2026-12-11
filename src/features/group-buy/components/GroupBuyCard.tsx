@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
-import { Package, Users } from "lucide-react";
+import { Package, Users } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import type { GroupBuySummary } from "../api/group-buy.schemas";
 import { nextStepLabel, centimesToXof } from "../lib/group-buy-format";

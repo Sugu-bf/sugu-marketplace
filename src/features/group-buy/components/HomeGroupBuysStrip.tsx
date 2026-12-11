@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { Container, ScrollArrows, SectionHeader, ViewAllButton } from "@/components/ui";
 import { fetchGroupBuys } from "../api/group-buy.api";
 import type { GroupBuyListResponse } from "../api/group-buy.schemas";

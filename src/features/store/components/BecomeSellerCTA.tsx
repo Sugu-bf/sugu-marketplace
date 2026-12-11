@@ -1,4 +1,4 @@
-import { ArrowRight, Store } from "lucide-react";
+import { ArrowRight, Store } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
