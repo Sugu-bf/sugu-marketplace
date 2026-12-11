@@ -1,13 +1,12 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import ferediaLogo from "../../../../public/feredia-logo.png";
 
 function FerediaLogo() {
   return (
     <Image
-      src="/feredia-logo.png"
-      alt="Feredia — Le plaisir de vendre"
-      width={1360}
-      height={440}
+      src={ferediaLogo}
+      alt="Feredia"
       sizes="(min-width: 1024px) 272px, 208px"
       className="h-auto w-full"
       preload
