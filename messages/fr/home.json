@@ -84,6 +84,10 @@
   },
   "banners": {
     "heroAlt": "Bannière principale",
+    "carousel": "À la une",
+    "show": "Afficher la bannière {number} sur {total} — {title}",
+    "pause": "Mettre le défilement en pause",
+    "play": "Reprendre le défilement",
     "slideAlt": "Bannière"
   },
   "fresh": {

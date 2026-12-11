@@ -11,7 +11,7 @@ import ShopByBrands from "@/components/ShopByBrands";
 import DailyBestSales from "@/components/DailyBestSales";
 import {
   queryBannerSlides,
-  queryHeroBanner,
+  queryHeroBanners,
   queryCategoryPills,
   queryFreshCategories,
   queryPromotionalDeals,
@@ -64,7 +64,7 @@ export default async function HomePage() {
   // ─── Data fetching (SSR) — all requests in parallel ─────────
   const [
     bannerSlides,
-    heroBanner,
+    heroBanners,
     categoryPills,
     freshCategories,
     bestSellerProducts,
@@ -83,7 +83,7 @@ export default async function HomePage() {
     openGroupBuys,
   ] = await Promise.all([
     queryBannerSlides(),
-    queryHeroBanner(),
+    queryHeroBanners(),
     queryCategoryPills(),
     queryFreshCategories(),
     queryFeaturedProducts(HOME_RECOMMENDED_SLICES.bestSeller.limit),
@@ -108,7 +108,7 @@ export default async function HomePage() {
       <h1 className="sr-only">{t("heading")}</h1>
 
       {/* SECTION 1: Main Hero Banner */}
-      {heroBanner && <HeroBanners heroBanner={heroBanner} />}
+      {heroBanners.length > 0 && <HeroBanners banners={heroBanners} />}
 
       {/* SECTION 3: Category Pills */}
       {categoryPills.length > 0 && <CategoryBar categories={categoryPills} />}

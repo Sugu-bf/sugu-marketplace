@@ -10,6 +10,7 @@ export const BannerSlideSchema = z.object({
 });
 
 export const HeroBannerSchema = z.object({
+  id: z.string(),
   image: z.string(),
   alt: z.string(),
   href: z.string().optional(),

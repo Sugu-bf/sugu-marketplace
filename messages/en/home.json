@@ -84,6 +84,10 @@
   },
   "banners": {
     "heroAlt": "Main banner",
+    "carousel": "Highlights",
+    "show": "Show banner {number} of {total} — {title}",
+    "pause": "Pause slideshow",
+    "play": "Resume slideshow",
     "slideAlt": "Banner"
   },
   "fresh": {

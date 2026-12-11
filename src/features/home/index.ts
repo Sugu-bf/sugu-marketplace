@@ -18,7 +18,7 @@ export type {
 // ─── Queries ─────────────────────────────────────────────────
 export {
   queryBannerSlides,
-  queryHeroBanner,
+  queryHeroBanners,
   queryCategoryPills,
   queryFreshCategories,
   queryPromotionalDeals,

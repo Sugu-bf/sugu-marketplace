@@ -22,7 +22,7 @@ import type { ProductListItem } from "@/features/product";
  */
 export interface HomeRepository {
   getBannerSlides(): Promise<BannerSlide[]>;
-  getHeroBanner(): Promise<HeroBanner | null>;
+  getHeroBanners(): Promise<HeroBanner[]>;
   getCategoryPills(): Promise<CategoryPill[]>;
   getFreshCategories(): Promise<FreshCategory[]>;
   getPromotionalDeals(): Promise<PromotionalDeal[]>;

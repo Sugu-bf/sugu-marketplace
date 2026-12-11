@@ -25,7 +25,21 @@ vi.mock("@/features/home/api/home.api", async (importOriginal) => ({
 }));
 
 import { ApiHomeService } from "../services/api-home-service";
+import { fetchBannerSlot } from "../api/home.api";
 import { TRUST_BADGES } from "../content/trust-badges";
+
+it("keeps the hero slot's order, skips missing images and resolves each link", async () => {
+  vi.mocked(fetchBannerSlot).mockResolvedValueOnce([
+    { id: "second", media: { url: "/rice.webp", alt: "Rice" }, cta_url: "/category/food" },
+    { id: "empty", media: null },
+    { id: "first", media: { url: "/shop.webp" }, title: "Shop", cta_url: "javascript:alert(1)" },
+  ]);
+  expect(await new ApiHomeService().getHeroBanners()).toEqual([
+    { id: "second", image: "/rice.webp", alt: "Rice", href: "/category/food" },
+    { id: "first", image: "/shop.webp", alt: "Shop", href: "/search" },
+  ]);
+  expect(fetchBannerSlot).toHaveBeenCalledWith("marketplace.home.hero");
+});
 
 describe("home page without API content", () => {
   const service = new ApiHomeService();
@@ -33,6 +47,7 @@ describe("home page without API content", () => {
   it("returns empty lists, never stand-in products or banners", async () => {
     const lists = await Promise.all([
       service.getBannerSlides(),
+      service.getHeroBanners(),
       service.getCategoryPills(),
       service.getFreshCategories(),
       service.getPromotionalDeals(),
@@ -52,7 +67,6 @@ describe("home page without API content", () => {
   });
 
   it("returns no card, so no offer is made up", async () => {
-    expect(await service.getHeroBanner()).toBeNull();
     expect(await service.getDailyDealCard()).toBeNull();
     expect(await service.getDailyBestSalesPromo()).toBeNull();
     expect(await service.getWeeklyDeal()).toBeNull();

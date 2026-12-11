@@ -10,6 +10,7 @@
  */
 
 import type { HomeRepository } from "../repositories/home-repository";
+import { normalizeImageSrc } from "@/lib/images/image-hosts";
 import type {
   BannerSlide,
   HeroBanner,
@@ -72,14 +73,6 @@ function bannerItemToSlide(item: ApiBannerItem, index: number): BannerSlide {
     id: Number(item.id) || index + 1,
     image: item.media?.url ?? "/banners/placeholder.png",
     // Empty: the page gives its own (translated) alternative text.
-    alt: item.media?.alt ?? item.title ?? "",
-    href: resolveHomeHref(item.cta_url, "/search"),
-  };
-}
-
-function bannerItemToHero(item: ApiBannerItem): HeroBanner {
-  return {
-    image: item.media?.url ?? "/banners/placeholder.png",
     alt: item.media?.alt ?? item.title ?? "",
     href: resolveHomeHref(item.cta_url, "/search"),
   };
@@ -183,9 +176,18 @@ export class ApiHomeService implements HomeRepository {
     return items.map(bannerItemToSlide);
   }
 
-  async getHeroBanner(): Promise<HeroBanner | null> {
+  async getHeroBanners(): Promise<HeroBanner[]> {
     const items = await fetchBannerSlot("marketplace.home.hero");
-    return items.length > 0 ? bannerItemToHero(items[0]) : null;
+    return items.flatMap((item) => {
+      const image = normalizeImageSrc(item.media?.url);
+      if (!image) return [];
+      return [{
+        id: String(item.id),
+        image,
+        alt: item.media?.alt?.trim() || item.title || "",
+        href: resolveHomeHref(item.cta_url),
+      }];
+    });
   }
 
   async getCategoryPills(): Promise<CategoryPill[]> {

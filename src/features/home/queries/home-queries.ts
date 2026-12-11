@@ -37,11 +37,11 @@ export async function queryBannerSlides(): Promise<BannerSlide[]> {
 }
 
 /**
- * Hero banner (single large image).
+ * Hero carousel, starting with the API's pick for today.
  * Cache: frequent (2 min) — same cache as banner slides.
  */
-export async function queryHeroBanner(): Promise<HeroBanner | null> {
-  return homeService.getHeroBanner();
+export async function queryHeroBanners(): Promise<HeroBanner[]> {
+  return homeService.getHeroBanners();
 }
 
 /**
