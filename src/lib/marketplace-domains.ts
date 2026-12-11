@@ -20,11 +20,11 @@ export function marketplaceUrl(value: string): string {
   return "https://" + host + value.slice(origin[0].length);
 }
 
-/** Public editorial text only (CMS, FAQ, blog, branding and product descriptions). */
+/** Public text and business contacts only. Do not apply to account identities. */
 export function marketplaceCopy(value: string): string {
   return value
     .replace(/(^|[\s"'>=(])((?:https?:)?\/\/[^\s"'<>]+)/gi, (_, prefix, url) => prefix + marketplaceUrl(url))
-    .replace(/(^|[\s"'>(:]|mailto:)(support|fraude|dpo)@sugu\.pro(?![\w-]|\.[\w-])/gi, "$1$2@feredia.com")
+    .replace(/(^|[\s"'>(:]|mailto:)(contact|support|fraude|dpo)@sugu\.pro(?![\w-]|\.[\w-])/gi, "$1$2@feredia.com")
     .replace(/(^|[\s"'>(])([a-z0-9.-]*sugu\.pro)(?=$|[\s<"')/,!?]|\.(?:\s|$))/gi,
       (_, prefix, host) => prefix + (legacyHosts.get(host.toLowerCase()) ?? host));
 }

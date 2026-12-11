@@ -9,6 +9,8 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { queryAllStores } from "@/features/store/queries/store-queries";
+import { VendorContactSchema } from "@/features/store/api/store.schemas";
+import { SupplierVendorContactSchema } from "@/features/supplier/api/supplier.schemas";
 import { queryAllSuppliers } from "@/features/supplier/queries/supplier-queries";
 import { buildSupplierListingUrl, parseSupplierSearchParams } from "@/features/supplier/utils/queryState";
 
@@ -36,6 +38,20 @@ const page = (hasMore: boolean) => ({
   items: [vendorCard],
   facets: { rating: [] },
   meta: { limit: 12, next_cursor: hasMore ? "eyJpZCI6IjAxIn0" : null, has_more: hasMore },
+});
+
+describe("public vendor contact", () => {
+  it.each([
+    ["contact@sugu.pro", "contact@feredia.com"],
+    ["seller@sugu.pro", "seller@sugu.pro"],
+    ["contact@sugu.pro.example.org", "contact@sugu.pro.example.org"],
+    ["contact@example.org", "contact@example.org"],
+    ["", ""],
+  ])("maps only the marketplace mailbox in %s", (email, expected) => {
+    const contact = { ...vendorCard.contact, city: "", country: "", email };
+    expect(VendorContactSchema.parse(contact).email).toBe(expected);
+    expect(SupplierVendorContactSchema.parse(contact).email).toBe(expected);
+  });
 });
 
 beforeEach(() => {

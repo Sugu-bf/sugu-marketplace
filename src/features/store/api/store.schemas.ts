@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { marketplaceCopy } from "@/lib/marketplace-domains";
 
 // ─── Vendor BFF Response Schemas ─────────────────────────────
 // Mirror of the enriched VendorPageService backend response.
@@ -18,7 +19,7 @@ export const VendorContactSchema = z.object({
   city: z.string(),
   zip: z.string(),
   country: z.string(),
-  email: z.string(),
+  email: z.string().transform(marketplaceCopy),
   phone: z.string(),
 });
 

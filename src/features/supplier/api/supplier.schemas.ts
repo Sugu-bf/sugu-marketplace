@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { marketplaceCopy } from "@/lib/marketplace-domains";
 
 // ─── Backend Response Schemas ────────────────────────────
 // Mirror of VendorsListService::formatVendorCard() response.
@@ -17,7 +18,7 @@ export const SupplierVendorRatingSchema = z.object({
 export const SupplierVendorContactSchema = z.object({
   address_line: z.string(),
   zip: z.string(),
-  email: z.string(),
+  email: z.string().transform(marketplaceCopy),
   phone: z.string(),
 });
 
