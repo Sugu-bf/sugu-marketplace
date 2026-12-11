@@ -24,7 +24,6 @@ vi.mock("@/features/auth/services/auth-service", () => ({ hasAuthSession: () => 
 vi.mock("../hooks/useSearchSuggestions", () => ({
   useSearchSuggestions: () => ({ suggestions: [], products: [], isLoading: false, clear: vi.fn() }),
 }));
-vi.mock("../components/SearchBar", () => ({ default: () => null }));
 vi.mock("../components/CategoriesMegaMenu", () => ({ default: () => null }));
 vi.mock("../components/WishlistDropdown", () => ({ default: () => null }));
 vi.mock("../components/CartDropdown", () => ({ default: () => null }));
@@ -48,11 +47,21 @@ describe("MarketplaceHeaderClient", () => {
 
     expect(home).toHaveAttribute("href", "/");
     expect(home).toContainElement(logo);
-    expect(logo).toHaveAttribute("src", "/feredia-logo-blanc.png");
-    expect(home.querySelector("picture source")).toHaveAttribute(
-      "srcset",
-      "/feredia-symbole-blanc.png"
-    );
+    expect(logo).toHaveAccessibleName("Logo Feredia");
+  });
+
+  it("opens a single locale and currency panel and discards changes on Escape", async () => {
+    renderHeader();
+    const button = screen.getAllByRole("button", { name: /Langue et devise/ })[0];
+    await userEvent.click(button);
+    const language = screen.getByRole("combobox", { name: "Langue" });
+    await userEvent.selectOptions(language, "en");
+    expect(screen.getByRole("combobox", { name: "Devise" })).toHaveValue("XOF");
+    await userEvent.keyboard("{Escape}");
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button);
+    expect(screen.getByRole("combobox", { name: "Langue" })).toHaveValue("fr");
   });
 
   it("opens the mobile search as a modal dialog focused on its field", async () => {

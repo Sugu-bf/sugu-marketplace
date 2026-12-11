@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "./header.module.css";
+
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
@@ -79,11 +81,12 @@ export default function WishlistDropdown() {
       {/* Trigger */}
       <Link
         href="/account/wishlist"
-        className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
+        className={styles.action}
         aria-label={count > 0 ? t("triggerLabelCount", { count }) : t("title")}
         id="header-wishlist-trigger"
       >
-        <Heart size={20} />
+        <Heart size={27} strokeWidth={1.8} aria-hidden />
+        <span className="hidden md:block">{t("short")}</span>
       </Link>
 
       {/* Dropdown */}

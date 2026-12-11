@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useCallback, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import styles from "./header.module.css";
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { buildSupplierListingUrl } from "@/features/supplier/utils/queryState";
 import { cn } from "@/lib/utils";
 import SearchDropdown from "./SearchDropdown";
 import {
@@ -17,161 +19,130 @@ import { useSearchSuggestions } from "../hooks/useSearchSuggestions";
 interface SearchBarProps {
   popularSearches: string[];
   className?: string;
+  mobileInput?: React.RefObject<HTMLInputElement | null>;
+  onNavigate?: () => void;
 }
 
 /**
  * SearchBar — search input with dropdown (recent + popular + live suggestions).
  *
- * Desktop: rounded-left input + "Rechercher" button.
+ * Shared by the desktop field and the mobile modal.
  * Manages search focus state, recent searches cookie, live suggestions, and navigation.
  */
-export default function SearchBar({ popularSearches, className }: SearchBarProps) {
+export default function SearchBar({ popularSearches, className, mobileInput, onNavigate }: SearchBarProps) {
   const t = useTranslations("nav.search");
   const router = useRouter();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const desktopInput = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const inputRef = mobileInput ?? desktopInput;
 
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const initializedRef = useRef(false);
 
-  // Live search suggestions
-  const { suggestions, isLoading: suggestionsLoading, clear: clearSuggestions } =
-    useSearchSuggestions(focused ? query : "");
+  const { suggestions, suppliers, isLoading, error, clear } = useSearchSuggestions(focused ? query : "");
 
-  // Load recent searches from cookie lazily (on first focus)
-  const ensureRecentLoaded = useCallback(() => {
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      setRecentSearches(getRecentSearches());
+  useEffect(() => {
+    if (!focused || mobileInput) return;
+    function dismiss(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setFocused(false);
     }
-  }, []);
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [focused, mobileInput]);
 
-  // Close dropdown on click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setFocused(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  function navigate(url: string, term = query.trim()) {
+    if (term) setRecentSearches(addRecentSearch(term));
+    setFocused(false);
+    clear();
+    inputRef.current?.blur();
+    onNavigate?.();
+    router.push(url);
+  }
 
-  // Close on ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && focused) {
-        setFocused(false);
-        inputRef.current?.blur();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [focused]);
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = query.trim();
-      if (!trimmed) return;
-
-      setRecentSearches(addRecentSearch(trimmed));
-      setFocused(false);
-      clearSuggestions();
-      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    },
-    [query, router, clearSuggestions]
-  );
-
-  const handleSelectTerm = useCallback(
-    (term: string) => {
-      setQuery(term);
-      setRecentSearches(addRecentSearch(term));
-      setFocused(false);
-      clearSuggestions();
-      router.push(`/search?q=${encodeURIComponent(term)}`);
-    },
-    [router, clearSuggestions]
-  );
-
-  const handleSelectProduct = useCallback(
-    (slug: string) => {
-      setFocused(false);
-      clearSuggestions();
-      // Save current query as recent search
-      const trimmed = query.trim();
-      if (trimmed) {
-        setRecentSearches(addRecentSearch(trimmed));
-      }
-      router.push(`/product/${slug}`);
-    },
-    [query, router, clearSuggestions]
-  );
-
-  const handleRemoveRecent = useCallback((term: string) => {
-    setRecentSearches(removeRecentSearch(term));
-  }, []);
-
-  const handleClearAllRecent = useCallback(() => {
-    setRecentSearches(clearRecentSearches());
-  }, []);
+  function search(term: string) {
+    if (!term) return;
+    setQuery(term);
+    navigate(`/search?q=${encodeURIComponent(term)}`, term);
+  }
 
   return (
-    <div ref={containerRef} className={cn("relative flex-1 max-w-xl", className)}>
-      <form onSubmit={handleSubmit} className="flex items-center" role="search">
-        <div className="relative flex-1">
-          <Search
-            size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => { ensureRecentLoaded(); setFocused(true); }}
-            placeholder={t("placeholder")}
-            className="w-full rounded-l-full border-2 border-r-0 border-white/20 bg-white pl-11 pr-5 py-2.5 text-ellipsis text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 transition-all duration-200"
-            aria-label={t("inputLabel")}
-            aria-autocomplete="list"
-            autoComplete="off"
-            id="header-search-input"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => { setQuery(""); clearSuggestions(); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-foreground transition-colors"
-              aria-label={t("clearQuery")}
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 rounded-r-full bg-accent px-5 py-2.5 border-2 border-accent text-sm font-bold text-foreground transition-all duration-200 hover:bg-accent-dark active:scale-95 whitespace-nowrap"
-          id="header-search-button"
-        >
-          {t("submit")}
+    <div
+      ref={root}
+      className={cn("relative min-w-0 flex-1", className)}
+      onBlur={event => {
+        if (!mobileInput && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+      onKeyDown={event => {
+        if (!mobileInput && event.key === "Escape") {
+          inputRef.current?.focus({ preventScroll: true });
+          setFocused(false);
+        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        const input = inputRef.current;
+        if (!input || event.nativeEvent.isComposing) return;
+        if (!focused) {
+          setFocused(true);
+          return;
+        }
+        const results = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-search-result]"));
+        if (!results.length) return;
+        const options = [input, ...results];
+        const index = options.indexOf(document.activeElement as HTMLButtonElement | HTMLInputElement);
+        if (index < 0) return;
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        options[(index + step + options.length) % options.length].focus();
+      }}
+    >
+      <form role="search" className={styles.searchField} onSubmit={event => {
+        event.preventDefault();
+        search(query.trim());
+      }}>
+        <input
+          ref={inputRef}
+          id={mobileInput ? "mobile-search-input" : "header-search-input"}
+          type="text"
+          enterKeyHint="search"
+          value={query}
+          maxLength={200}
+          onClick={() => setFocused(true)}
+          onChange={event => { setQuery(event.target.value); setFocused(true); }}
+          onFocus={() => { setRecentSearches(getRecentSearches()); setFocused(true); }}
+          placeholder={t(mobileInput ? "shortPlaceholder" : "placeholder")}
+          aria-label={t("inputLabel")}
+          autoComplete="off"
+          className="flex-1 text-ellipsis"
+        />
+        {query && (
+          <button type="button" aria-label={t("clearQuery")} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-gray-100"
+            onClick={() => { setQuery(""); clear(); inputRef.current?.focus(); }}>
+            <X size={16} />
+          </button>
+        )}
+        <button type="submit" aria-label={t("submit")} className={styles.primaryButton}
+          id={mobileInput ? "mobile-search-button" : "header-search-button"}>
+          <Search size={20} strokeWidth={2.3} aria-hidden />
+          <span className="hidden lg:inline">{t("submit")}</span>
         </button>
       </form>
 
-      {/* Search Dropdown */}
       {focused && (
         <SearchDropdown
           recentSearches={recentSearches}
           popularSearches={popularSearches}
           suggestions={suggestions}
-          suggestionsLoading={suggestionsLoading}
+          suppliers={suppliers}
+          suggestionsLoading={isLoading}
+          unavailable={error}
           query={query}
-          onSelectTerm={handleSelectTerm}
-          onSelectProduct={handleSelectProduct}
-          onRemoveRecent={handleRemoveRecent}
-          onClearAllRecent={handleClearAllRecent}
+          onSelectTerm={search}
+          onSelectProduct={slug => navigate(`/product/${encodeURIComponent(slug)}`)}
+          onSelectSupplier={slug => navigate(`/store/${encodeURIComponent(slug)}`)}
+          onAllSuppliers={() => navigate(buildSupplierListingUrl({ q: query.trim() }))}
+          onRemoveRecent={term => setRecentSearches(removeRecentSearch(term))}
+          onClearAllRecent={() => setRecentSearches(clearRecentSearches())}
+          className={mobileInput ? "static -ml-10 mt-3 w-[calc(100%+2.5rem)] border-0 px-1 shadow-none" : undefined}
         />
       )}
     </div>

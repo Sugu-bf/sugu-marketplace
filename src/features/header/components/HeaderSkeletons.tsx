@@ -6,30 +6,13 @@ import { Skeleton } from "@/components/ui";
  */
 export function HeaderSkeleton() {
   return (
-    <header className="sticky top-0 z-50 w-full">
-      {/* Orange bar skeleton */}
-      <div className="h-[60px] bg-gradient-to-r from-primary via-primary-600 to-primary-dark">
-        <div className="mx-auto flex max-w-[1400px] items-center px-2 py-2.5 sm:px-4 md:gap-3 min-[1400px]:px-8">
-          {/* Logo */}
-          <Skeleton className="h-10 w-10 shrink-0 rounded-xl sm:w-[120px]" />
-          {/* Categories button */}
-          <Skeleton className="h-6 w-36 rounded hidden lg:block" />
-          {/* Search bar */}
-          <Skeleton className="h-10 flex-1 max-w-xl rounded-full hidden md:block" />
-          {/* Nav links */}
-          <div className="hidden gap-3 xl:flex">
-            <Skeleton className="h-4 w-16 rounded" />
-            <Skeleton className="h-4 w-20 rounded" />
-            <Skeleton className="h-4 w-16 rounded" />
-          </div>
-          {/* Icons */}
-          <div className="flex gap-1 max-md:ml-auto">
-            <Skeleton className="h-9 w-9 rounded-full" />
-            <Skeleton className="h-9 w-9 rounded-full" />
-            <Skeleton className="h-9 w-9 rounded-full" />
-          </div>
-        </div>
+    <header className="sticky top-0 z-50 h-[115px] shrink-0 border-b border-gray-200 bg-white md:h-[124px] lg:h-[130px]">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-6 px-4 pt-4 lg:px-8">
+        <Skeleton className="h-10 w-28 rounded-lg lg:w-36" />
+        <Skeleton className="hidden h-12 flex-1 rounded-full md:block" />
+        <Skeleton className="ml-auto h-10 w-40 rounded-lg" />
       </div>
+      <Skeleton className="mx-auto mt-4 h-8 w-[calc(100%-2rem)] max-w-[1336px] rounded-full md:h-5" />
     </header>
   );
 }

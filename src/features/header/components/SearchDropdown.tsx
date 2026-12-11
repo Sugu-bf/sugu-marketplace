@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
-import { X, Trash2, Sparkles, Loader2, Search, ArrowRight } from "lucide-react";
+import { Store, X, Trash2, Sparkles, Loader2, Search, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { SafeImage } from "@/components/ui/safe-image";
+import type { SupplierMatch } from "@/features/supplier/api/supplier.api";
 import type { SearchSuggestion } from "../hooks/useSearchSuggestions";
 import { Price } from "@/features/currency/Price";
 
@@ -12,6 +14,10 @@ interface SearchDropdownProps {
   popularSearches: string[];
   /** Live product suggestions from API */
   suggestions?: SearchSuggestion[];
+  suppliers?: SupplierMatch[];
+  unavailable?: boolean;
+  onSelectSupplier?: (slug: string) => void;
+  onAllSuppliers?: () => void;
   /** Whether suggestions are loading */
   suggestionsLoading?: boolean;
   /** Current query (to show "see all results" link) */
@@ -27,7 +33,7 @@ interface SearchDropdownProps {
  * Search Dropdown — shown when the search input is focused.
  *
  * Displays (in priority order):
- * 1. Live product suggestions (when typing ≥ 2 chars)
+ * 1. Matching suppliers and products (when typing ≥ 2 chars)
  * 2. Recent searches (with remove/clear actions)
  * 3. Popular searches (from API / category fallback)
  *
@@ -37,6 +43,10 @@ export default function SearchDropdown({
   recentSearches,
   popularSearches,
   suggestions = [],
+  suppliers = [],
+  unavailable,
+  onSelectSupplier,
+  onAllSuppliers,
   suggestionsLoading = false,
   query = "",
   onSelectTerm,
@@ -57,6 +67,7 @@ export default function SearchDropdown({
   const hasRecent = recentSearches.length > 0;
   const hasPopular = popularSearches.length > 0;
   const hasSuggestions = suggestions.length > 0;
+  const hasSuppliers = suppliers.length > 0;
   const isTyping = query.trim().length >= 2;
 
   // When user is typing → show suggestions (or loading)
@@ -68,9 +79,10 @@ export default function SearchDropdown({
   return (
     <div
       className={cn(
-        "absolute top-full left-0 right-0 mt-2 rounded-2xl bg-white border border-gray-100 shadow-xl p-5 z-50 animate-fade-slide-down",
+        "absolute top-full left-0 right-0 mt-2 max-h-[min(640px,calc(100dvh-100px))] overflow-y-auto overscroll-contain rounded-2xl bg-white border border-gray-100 shadow-xl p-5 z-50 animate-fade-slide-down",
         className
       )}
+      onMouseDown={event => { if (event.target === event.currentTarget) event.preventDefault(); }}
       role="region"
       aria-label={t("suggestionsLabel")}
     >
@@ -80,10 +92,27 @@ export default function SearchDropdown({
            ══════════════════════════════════════════════════ */
         <div>
           {/* Loading state */}
-          {suggestionsLoading && !hasSuggestions && (
+          {suggestionsLoading && !hasSuggestions && !hasSuppliers && (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
               <Loader2 size={16} className="animate-spin text-primary" />
               <span>{t("loading")}</span>
+            </div>
+          )}
+
+          {hasSuppliers && (
+            <div className={cn(hasSuggestions && "mb-4 border-b border-gray-100 pb-3")}>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">{t("suppliers")}</h4>
+                <button onClick={onAllSuppliers} className="text-xs font-semibold text-primary-700 hover:underline">{t("allSuppliers")}</button>
+              </div>
+              {suppliers.map(supplier => (
+                <button key={supplier.id} data-search-result onClick={() => onSelectSupplier?.(supplier.slug)}
+                  className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm font-semibold transition-colors hover:bg-primary-50">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-50 text-primary-dark"><Store size={18} /></span>
+                  <span className="flex-1 truncate">{highlightMatch(supplier.name, query)}</span>
+                  <ArrowRight size={15} className="text-slate-400" />
+                </button>
+              ))}
             </div>
           )}
 
@@ -97,6 +126,7 @@ export default function SearchDropdown({
                 {suggestions.map((product) => (
                   <li key={product.id}>
                     <button
+                      data-search-result
                       onClick={() => {
                         if (onSelectProduct) {
                           onSelectProduct(product.slug);
@@ -108,27 +138,20 @@ export default function SearchDropdown({
                     >
                       {/* Thumbnail */}
                       <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
-                        <img
-                          src={product.thumbnail || undefined}
-                          alt={product.name}
+                        <SafeImage
+                          src={product.thumbnail}
+                          alt=""
+                          width={40}
+                          height={40}
                           className="h-full w-full object-contain p-0.5"
                           loading="lazy"
                         />
                       </div>
                       {/* Product info */}
                       <div className="flex-1 min-w-0">
-                        {product.highlightName ? (
-                          /* Typesense native highlight — <mark> tags, XSS-sanitized by backend */
-                          <p
-                            className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors duration-150 [&_mark]:font-bold [&_mark]:text-primary [&_mark]:bg-transparent"
-                            dangerouslySetInnerHTML={{ __html: product.highlightName }}
-                          />
-                        ) : (
-                          /* Client-side fallback highlight */
-                          <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors duration-150">
-                            {highlightMatch(product.name, query)}
-                          </p>
-                        )}
+                        <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
+                          {highlightMatch(product.name, query)}
+                        </p>
                         <p className="text-xs font-semibold text-primary mt-0.5">
                           <Price amountXof={product.price} mode="browse" />
                         </p>
@@ -155,11 +178,11 @@ export default function SearchDropdown({
           )}
 
           {/* No results (done loading, nothing found) */}
-          {!suggestionsLoading && !hasSuggestions && (
+          {!suggestionsLoading && !hasSuggestions && !hasSuppliers && (
             <div className="flex flex-col items-center gap-2 py-6 text-center">
               <Search size={20} className="text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                {t("noProductsFor", { query: query.trim() })}
+                {unavailable ? t("unavailable") : t("noResults", { query: query.trim() })}
               </p>
               <button
                 onClick={() => onSelectTerm(query.trim())}

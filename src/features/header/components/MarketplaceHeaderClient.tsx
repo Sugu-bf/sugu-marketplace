@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
   Search,
   User,
@@ -11,39 +11,28 @@ import {
   MapPin,
   Ticket,
   Truck,
-  Trash2,
-  Sparkles,
+  ChevronDown,
+  LayoutGrid,
   LogOut,
-  ArrowRight,
-  Loader2,
   MessageSquare,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Container } from "@/components/ui";
+import styles from "./header.module.css";
+import RegionalPreferences from "./RegionalPreferences";
 import type { HeaderCategory } from "../api/header.schemas";
 import SearchBar from "./SearchBar";
 import HeaderLogo from "./HeaderLogo";
 import CategoriesMegaMenu from "./CategoriesMegaMenu";
 import WishlistDropdown from "./WishlistDropdown";
 import CartDropdown from "./CartDropdown";
-import {
-  getRecentSearches,
-  addRecentSearch,
-  removeRecentSearch,
-  clearRecentSearches,
-} from "../state/recentSearches.cookie";
 import { getAuthUser, logout, type AuthUser } from "@/lib/api/auth";
 import { useLocale, useTranslations } from "next-intl";
-import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
 import { reconcileLocale } from "@/features/i18n/locale-preference";
-import { CurrencySwitcher } from "@/features/currency/CurrencySwitcher";
 import { reconcileCurrency } from "@/features/currency/currency-preference";
-import { Price } from "@/features/currency/Price";
-import { usePathname as useLocalizedPathname, useRouter as useLocalizedRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { resetClientSession } from "@/lib/session/reset-client-session";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { hasAuthSession } from "@/features/auth/services/auth-service";
-import { useSearchSuggestions } from "../hooks/useSearchSuggestions";
 import { GroupBuyNavLink } from "@/features/group-buy/components/GroupBuyNavLink";
 
 // ─── Nav Links ───────────────────────────────────────────────
@@ -52,6 +41,7 @@ import { GroupBuyNavLink } from "@/features/group-buy/components/GroupBuyNavLink
 const NAV_LINKS = [
   { label: "products", href: "/search" },
   { label: "suppliers", href: "/fournisseurs" },
+  { label: "groupBuy" },
   { label: "news", href: "/blog" },
 ] as const;
 
@@ -81,7 +71,7 @@ interface MarketplaceHeaderClientProps {
  * - Mobile menu toggle
  * - Mobile search overlay
  * - User account dropdown
- * - Scroll shadow
+ * - Compact navigation on scroll
  *
  * Delegates:
  * - Search bar / dropdown → <SearchBar>
@@ -95,24 +85,21 @@ export default function MarketplaceHeaderClient({
 }: MarketplaceHeaderClientProps) {
   const t = useTranslations("nav.header");
   const tSearch = useTranslations("nav.search");
-  const router = useRouter();
+  const tCategories = useTranslations("nav.categories");
 
-  // ── State ──
-  const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [mobileSearchQuery, setMobileSearchQuery] = useState("");
-  const [mobileRecentSearches, setMobileRecentSearches] = useState<string[]>([]);
   const [userOpen, setUserOpen] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
-  const userTimeout = useRef<NodeJS.Timeout | null>(null);
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
+  const secondary = useRef<HTMLDivElement>(null);
+  const userTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentLocale = useLocale() as Locale;
-  const localizedRouter = useLocalizedRouter();
-  const localizedPathname = useLocalizedPathname();
+  const localizedRouter = useRouter();
+  const localizedPathname = usePathname();
   // checkAuth est stable (écouteur focus) : la langue et le chemin courants
   // lui parviennent par une ref mise à jour après chaque rendu.
   const localeRef = useRef({ locale: currentLocale, pathname: localizedPathname, router: localizedRouter });
@@ -126,7 +113,6 @@ export default function MarketplaceHeaderClient({
     // non-sensitive expiry hint to avoid calling /me for obvious guests.
     if (!hasAuthSession()) {
       setAuthUser(null);
-      setAuthLoading(false);
       return;
     }
 
@@ -146,8 +132,6 @@ export default function MarketplaceHeaderClient({
       }
     } catch {
       setAuthUser(null);
-    } finally {
-      setAuthLoading(false);
     }
   }, []);
 
@@ -172,159 +156,131 @@ export default function MarketplaceHeaderClient({
     await resetClientSession("/");
   }, []);
 
-  // ── Scroll detection ──
+  // Keep a stable scroll range and reveal navigation on an intentional upward scroll.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    let anchor = 0;
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      if (y < 24 || anchor - y > 22) {
+        setCompact(false);
+        anchor = y;
+      } else if (y > 80 && y - anchor > 16 && !secondary.current?.contains(document.activeElement)) {
+        setCompact(true);
+        anchor = y;
+      }
+    }
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // ── Mobile search open/close ──
-  const openMobileSearch = useCallback(() => {
-    setMobileRecentSearches(getRecentSearches());
-    setMobileSearchOpen(true);
-  }, []);
   const closeMobileSearch = useCallback(() => setMobileSearchOpen(false), []);
-  // Focus goes to the search field, stays in the overlay, Escape closes it.
   const mobileSearchRef = useModalDialog<HTMLDivElement>(
-    mobileSearchOpen,
-    closeMobileSearch,
-    mobileSearchInputRef,
+    mobileSearchOpen, closeMobileSearch, mobileSearchInputRef,
   );
-
   useEffect(() => {
-    if (mobileSearchOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!mobileSearchOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
   }, [mobileSearchOpen]);
 
-  // ── Mobile search handlers ──
-  const handleMobileSearchSelect = useCallback(
-    (term: string) => {
-      setMobileSearchQuery(term);
-      setMobileRecentSearches(addRecentSearch(term));
+  useEffect(() => {
+    const media = window.matchMedia?.("(min-width: 768px)");
+    const closeOverlays = () => {
+      setMobileMenuOpen(false);
       setMobileSearchOpen(false);
-      router.push(`/search?q=${encodeURIComponent(term)}`);
-    },
-    [router]
-  );
-
-  const handleMobileSearchSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = mobileSearchQuery.trim();
-      if (!trimmed) return;
-      setMobileRecentSearches(addRecentSearch(trimmed));
-      setMobileSearchOpen(false);
-      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    },
-    [mobileSearchQuery, router]
-  );
-
-  const handleMobileRemoveRecent = useCallback((term: string) => {
-    setMobileRecentSearches(removeRecentSearch(term));
+      setUserOpen(false);
+    };
+    media?.addEventListener("change", closeOverlays);
+    return () => {
+      media?.removeEventListener("change", closeOverlays);
+      if (userTimeout.current) clearTimeout(userTimeout.current);
+    };
   }, []);
 
-  const handleMobileClearRecent = useCallback(() => {
-    setMobileRecentSearches(clearRecentSearches());
-  }, []);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function onOutside(event: PointerEvent) {
+      if (!(event.target as Element).closest("#mobile-menu, #mobile-menu-trigger")) setMobileMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", onOutside);
+    return () => document.removeEventListener("pointerdown", onOutside);
+  }, [mobileMenuOpen]);
 
-  // ── Mobile live suggestions ──
-  const {
-    suggestions: mobileSuggestions,
-    isLoading: mobileSuggestionsLoading,
-    clear: clearMobileSuggestions,
-  } = useSearchSuggestions(mobileSearchOpen ? mobileSearchQuery : "");
+  function openSearch() {
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(true);
+  }
 
-  const handleMobileSelectProduct = useCallback(
-    (slug: string) => {
-      const trimmed = mobileSearchQuery.trim();
-      if (trimmed) addRecentSearch(trimmed);
-      setMobileSearchOpen(false);
-      clearMobileSuggestions();
-      router.push(`/product/${slug}`);
-    },
-    [mobileSearchQuery, router, clearMobileSuggestions]
-  );
+  function navLinks(mobile: boolean) {
+    const close = mobile ? () => setMobileMenuOpen(false) : undefined;
+    return NAV_LINKS.map(link => {
+      if (link.label === "groupBuy") {
+        return (
+          <GroupBuyNavLink key={link.label} variant={mobile ? "menu" : "header"}
+            className={styles.groupBuy} onNavigate={close} />
+        );
+      }
+      return (
+        <Link key={link.label} href={link.href} onClick={close}
+          aria-current={localizedPathname === link.href ? "page" : undefined}
+          className={mobile ? "rounded-lg px-3 py-3 text-sm font-semibold hover:bg-primary-50" : undefined}>
+          {t(`links.${link.label}`)}
+        </Link>
+      );
+    });
+  }
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled ? "shadow-lg" : "shadow-sm"
-      )}
-      id="marketplace-header"
+    <header id="marketplace-header" className={styles.header} data-compact={compact}
+      onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        setUserOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          mobileMenuButton.current?.focus();
+        }
+      }}
     >
-      {/* ── Main Header Bar (Orange Gradient) ── */}
-      <div className="bg-gradient-to-r from-primary via-primary-600 to-primary-dark">
-        <div className="mx-auto flex max-w-[1400px] items-center px-2 py-2.5 sm:px-4 md:gap-3 min-[1400px]:px-8">
+      <div className={styles.primary}>
+        <Container className={styles.primaryInner}>
           <HeaderLogo />
-
-          {/* Burger + "Toutes les catégories" (Desktop) */}
-          <CategoriesMegaMenu categories={categories} />
-
-          {/* Search Bar (Desktop) */}
-          <SearchBar
-            popularSearches={popularSearches}
-            className="hidden md:block"
-          />
-
-          {/* Nav Links (Desktop) */}
-          <nav
-            className="hidden shrink-0 items-center gap-3 xl:flex"
-            aria-label={t("mainNav")}
-          >
-            <GroupBuyNavLink variant="header" />
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-white/85 transition-all duration-200 hover:text-white whitespace-nowrap"
-              >
-                {t(`links.${link.label}`)}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Right Icons */}
-          <div className="flex shrink-0 items-center max-md:ml-auto min-[400px]:gap-1">
-            <LanguageSwitcher className="text-white sm:mr-1 [&_button]:text-white/75 [&_button[aria-pressed=true]]:text-white [&_svg]:text-white/75 max-[360px]:[&_svg]:hidden" />
-            <CurrencySwitcher className="mr-1 hidden px-1 text-white focus-within:ring-white sm:inline-flex [&_svg]:text-white/75" />
-            {/* Mobile search trigger */}
-            <button
-              className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
-              onClick={openMobileSearch}
-              aria-label={t("openSearch")}
-            >
-              <Search size={20} />
-            </button>
-
-            {/* User Icon + Dropdown */}
-            <div
-              className="relative"
+          <SearchBar popularSearches={popularSearches} className="hidden md:block" />
+          <div className={styles.actions}>
+            {compact && (
+              <div className="md:hidden">
+                <button type="button" onClick={openSearch} aria-label={t("openSearch")} className={styles.action}>
+                  <Search size={22} />
+                </button>
+              </div>
+            )}
+            <div className="relative"
               onMouseEnter={() => {
                 if (userTimeout.current) clearTimeout(userTimeout.current);
                 setUserOpen(true);
               }}
               onMouseLeave={() => {
-                userTimeout.current = setTimeout(() => setUserOpen(false), 200);
+                userTimeout.current = setTimeout(() => setUserOpen(false), 180);
+              }}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setUserOpen(false);
               }}
             >
-              <Link
-                href={authUser ? "/account" : "/login"}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
+              <Link href={authUser ? "/account" : "/login"} className={styles.action}
                 aria-label={authUser ? t("account.links.account") : t("account.signIn")}
-                id="header-user-trigger"
-              >
-                <User size={20} />
-                {authUser && (
-                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-green-400 border-2 border-primary-dark" />
-                )}
+                id="header-user-trigger" onClick={() => setUserOpen(false)}
+                onKeyDown={event => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setUserOpen(true);
+                  }
+                }}>
+                <span className="relative">
+                  <User size={27} strokeWidth={1.8} aria-hidden />
+                  {authUser && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-green-500" />}
+                </span>
+                <span className="hidden md:block">{t("account.short")}</span>
               </Link>
               {userOpen && (
                 <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white shadow-xl border border-gray-100 py-2 z-50 hidden md:block animate-fade-slide-down">
@@ -401,247 +357,67 @@ export default function MarketplaceHeaderClient({
                 </div>
               )}
             </div>
-
-            {/* Wishlist Dropdown */}
             <WishlistDropdown />
-
-            {/* Cart Dropdown */}
             <CartDropdown />
-
-            {/* Mobile hamburger */}
-            <button
-              className="flex items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white sm:ml-1 xl:hidden"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-menu"
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+            <div className="md:hidden">
+              <button ref={mobileMenuButton} type="button" id="mobile-menu-trigger"
+                className={styles.action} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
+                aria-expanded={mobileMenuOpen} aria-controls="mobile-menu">
+                {mobileMenuOpen ? <X /> : <Menu />}
+              </button>
+            </div>
           </div>
-        </div>
+        </Container>
       </div>
 
-      {/* ── Mobile Menu (nav links) ── */}
-      <div
-        id="mobile-menu"
-        // Collapsed, its links are out of the tab order and the accessibility tree.
-        inert={!mobileMenuOpen}
-        className={cn(
-          "overflow-hidden transition-all duration-300 bg-white xl:hidden",
-          mobileMenuOpen ? "max-h-72 px-4 pb-3" : "max-h-0"
-        )}
-      >
-        <div className="flex items-center gap-3 px-3 pt-3 sm:hidden">
-          <CurrencySwitcher variant="full" className="text-foreground/80" />
-        </div>
-        <nav className="flex flex-col gap-1 pt-2" aria-label={t("mobileNav")}>
-          <GroupBuyNavLink variant="menu" onNavigate={() => setMobileMenuOpen(false)} />
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-primary-50 hover:text-primary transition-colors duration-200"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {t(`links.${link.label}`)}
-            </Link>
-          ))}
-        </nav>
+      <div ref={secondary} className={styles.secondary} inert={compact}>
+        <Container className="h-full">
+          <nav className={styles.navigation} aria-label={t("mainNav")}>
+            <CategoriesMegaMenu categories={categories} />
+            {navLinks(false)}
+            <RegionalPreferences />
+          </nav>
+          <div className="md:hidden">
+            <button type="button" onClick={openSearch} className={styles.searchField} aria-label={t("openSearch")}>
+              <span className="flex-1 truncate text-left">
+                <span className={styles.fullPlaceholder}>{tSearch("placeholder")}</span>
+                <span className={styles.shortPlaceholder}>{tSearch("shortPlaceholder")}</span>
+              </span>
+              <span className={styles.primaryButton}><Search size={19} aria-hidden /></span>
+            </button>
+          </div>
+        </Container>
       </div>
 
-      {/* ── Mobile Search Fullscreen Overlay ── */}
-      {mobileSearchOpen && (
-        <div
-          ref={mobileSearchRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={tSearch("dialogLabel")}
-          className="fixed inset-0 z-[100] flex flex-col bg-white md:hidden"
-        >
-          {/* Dark top bar */}
-          <div className="flex items-center gap-3 bg-gray-900 px-4 py-3">
-            <button
-              onClick={closeMobileSearch}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:text-white transition-colors"
-              aria-label={tSearch("close")}
-            >
-              <X size={22} />
-            </button>
-            <form onSubmit={handleMobileSearchSubmit} className="relative flex-1">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                ref={mobileSearchInputRef}
-                type="text"
-                value={mobileSearchQuery}
-                onChange={(e) => setMobileSearchQuery(e.target.value)}
-                placeholder={tSearch("placeholder")}
-                className="w-full rounded-full bg-gray-800 pl-9 pr-4 py-2 text-sm text-white outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-white/20 transition-all duration-200"
-                autoComplete="off"
-              />
-            </form>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto px-5 py-5">
-            {/* ── Live Suggestions (when typing ≥ 2 chars) ── */}
-            {mobileSearchQuery.trim().length >= 2 ? (
-              <div>
-                {/* Loading */}
-                {mobileSuggestionsLoading && mobileSuggestions.length === 0 && (
-                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-                    <Loader2 size={16} className="animate-spin text-primary" />
-                    <span>{tSearch("loading")}</span>
-                  </div>
-                )}
-
-                {/* Product suggestions */}
-                {mobileSuggestions.length > 0 && (
-                  <div>
-                    <h4 className="mb-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {tSearch("suggestedProducts")}
-                    </h4>
-                    <ul className="space-y-1">
-                      {mobileSuggestions.map((product) => (
-                        <li key={product.id}>
-                          <button
-                            onClick={() => handleMobileSelectProduct(product.slug)}
-                            className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-all duration-200 hover:bg-primary-50 active:scale-[0.98] group"
-                          >
-                            <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
-                              <img
-                                src={product.thumbnail || undefined}
-                                alt={product.name}
-                                className="h-full w-full object-contain p-0.5"
-                                loading="lazy"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              {product.highlightName ? (
-                                <p
-                                  className="text-sm font-medium text-foreground truncate [&_mark]:font-bold [&_mark]:text-primary [&_mark]:bg-transparent"
-                                  dangerouslySetInnerHTML={{ __html: product.highlightName }}
-                                />
-                              ) : (
-                                <p className="text-sm font-medium text-foreground truncate">
-                                  {product.name}
-                                </p>
-                              )}
-                              <p className="text-xs font-semibold text-primary mt-0.5">
-                                <Price amountXof={product.price} mode="browse" />
-                              </p>
-                            </div>
-                            <ArrowRight
-                              size={14}
-                              className="flex-shrink-0 text-muted-foreground"
-                            />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* See all results */}
-                    <button
-                      onClick={() => handleMobileSearchSelect(mobileSearchQuery.trim())}
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary-50 active:scale-[0.98]"
-                    >
-                      <Search size={14} />
-                      {tSearch("seeAllResults")}
-                    </button>
-                  </div>
-                )}
-
-                {/* No results */}
-                {!mobileSuggestionsLoading && mobileSuggestions.length === 0 && (
-                  <div className="flex flex-col items-center gap-2 py-8 text-center">
-                    <Search size={24} className="text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                      {tSearch("noProducts")}
-                    </p>
-                    <button
-                      onClick={() => handleMobileSearchSelect(mobileSearchQuery.trim())}
-                      className="mt-1 text-sm font-medium text-primary underline underline-offset-2"
-                    >
-                      {tSearch("fullSearch")}
-                    </button>
-                  </div>
-                )}
+      <div id="mobile-menu" className={`${styles.mobileMenu} md:hidden`} inert={!mobileMenuOpen}>
+        <nav className="flex flex-col" aria-label={t("mobileNav")}>
+          {categories.length > 0 && (
+            <details>
+              <summary className="flex cursor-pointer items-center gap-2 px-3 py-3 text-sm font-bold">
+                <LayoutGrid size={18} className="text-primary" />{tCategories("short")}
+                <ChevronDown size={16} className="ml-auto" />
+              </summary>
+              <div className="grid grid-cols-2 gap-1 pb-2">
+                {categories.map(cat => (
+                  <Link key={cat.id} href={`/category/${cat.slug}`} onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg bg-gray-50 px-3 py-2.5 text-sm">{cat.name}</Link>
+                ))}
               </div>
-            ) : (
-              /* ── Idle mode: Recent + Popular ── */
-              <>
-                {/* Recent Searches */}
-                {mobileRecentSearches.length > 0 && (
-                  <div className="mb-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-sm font-semibold text-foreground">
-                        {tSearch("recent")}
-                      </h4>
-                      <button
-                        onClick={handleMobileClearRecent}
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150"
-                        title={tSearch("clearAll")}
-                        aria-label={tSearch("clearRecent")}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {mobileRecentSearches.map((term) => (
-                        <span
-                          key={term}
-                          className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3.5 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:border-primary/30 hover:bg-primary-50"
-                        >
-                          <button
-                            onClick={() => handleMobileSearchSelect(term)}
-                            className="outline-none"
-                          >
-                            {term}
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleMobileRemoveRecent(term);
-                            }}
-                            className="text-muted-foreground hover:text-primary transition-colors duration-150 outline-none"
-                            aria-label={tSearch("remove", { term })}
-                          >
-                            <X size={14} strokeWidth={2.5} />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+            </details>
+          )}
+          {navLinks(true)}
+        </nav>
+        <RegionalPreferences onApply={() => setMobileMenuOpen(false)} />
+      </div>
 
-                {/* Popular Searches */}
-                {popularSearches.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-3">
-                      <h4 className="text-sm font-semibold text-foreground">
-                        {tSearch("popular")}
-                      </h4>
-                      <Sparkles size={14} className="text-accent" />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {popularSearches.map((term) => (
-                        <button
-                          key={term}
-                          onClick={() => handleMobileSearchSelect(term)}
-                          className="rounded-full border border-border bg-white px-3.5 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:border-primary/40 hover:bg-primary-50 hover:text-primary active:scale-95"
-                        >
-                          {term}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
+      {mobileSearchOpen && (
+        <div ref={mobileSearchRef} role="dialog" aria-modal="true" aria-label={tSearch("dialogLabel")}
+          className={`${styles.mobileSearch} md:hidden`}>
+          <div className="flex items-start gap-2 px-3 pt-3">
+            <button type="button" className="grid h-11 w-8 shrink-0 place-items-center"
+              onClick={closeMobileSearch} aria-label={tSearch("close")}><X size={23} /></button>
+            <SearchBar popularSearches={popularSearches} mobileInput={mobileSearchInputRef} onNavigate={closeMobileSearch} />
           </div>
         </div>
       )}

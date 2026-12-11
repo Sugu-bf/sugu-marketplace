@@ -68,7 +68,7 @@ export async function fetchGroupBuys(params: GroupBuyListParams = {}): Promise<G
 export async function fetchGroupBuyOpenCount(): Promise<number> {
   const { data } = await api.get(groupBuyStatsUrl(), {
     schema: GroupBuyStatsResponseSchema,
-    skipCredentials: true,
+    skipCredentials: typeof window === "undefined",
     revalidate: 30,
     tags: ["group-buys"],
   });

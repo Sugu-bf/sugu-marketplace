@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "./header.module.css";
+
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
@@ -12,7 +14,6 @@ import { onCartChanged, type CartItemPreview } from "@/features/cart/events/cart
 import {
   getCartItems,
   addCartItem,
-  getCartItemCount,
   setCartItems as saveCartItems,
 } from "@/features/cart/events/cart-storage";
 import { Price } from "@/features/currency/Price";
@@ -191,16 +192,19 @@ export default function CartDropdown({ initialCount = 0 }: CartDropdownProps) {
       {/* Trigger */}
       <Link
         href="/cart"
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
+        className={styles.action}
         aria-label={badgeCount > 0 ? t("triggerLabelCount", { count: badgeCount }) : t("triggerLabel")}
         id="header-cart-trigger"
       >
-        <ShoppingCart size={20} />
-        {badgeCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-foreground transition-transform duration-300 animate-bounce-once">
-            {badgeCount > 99 ? "99+" : badgeCount}
-          </span>
-        )}
+        <span className="relative">
+          <ShoppingCart size={27} strokeWidth={1.8} aria-hidden />
+          {badgeCount > 0 && (
+            <span key={badgeCount} className={styles.badge}>
+              {badgeCount > 99 ? "99+" : badgeCount}
+            </span>
+          )}
+        </span>
+        <span className="hidden md:block">{t("triggerLabel")}</span>
       </Link>
 
       {/* Dropdown */}

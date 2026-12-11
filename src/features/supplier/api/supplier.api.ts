@@ -43,3 +43,24 @@ export async function fetchSuppliers(
     },
   );
 }
+
+export interface SupplierMatch {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+/** The header and the search results expose the same short list of public stores. */
+export async function fetchSupplierMatches(q: string, signal?: AbortSignal): Promise<SupplierMatch[]> {
+  const query = q.trim().slice(0, 200);
+  if (query.length < 2) return [];
+  const { data } = await api.get(v1Url("vendors", { q: query, limit: 3 }), {
+    schema: SuppliersResponseSchema,
+    // Browser requests use the same-origin relay, just like the supplier listing.
+    skipCredentials: typeof window === "undefined",
+    signal,
+    retries: 0,
+    timeout: 4500,
+  });
+  return data.items.slice(0, 3).map(({ id, name, slug }) => ({ id, name, slug }));
+}

@@ -9,13 +9,14 @@ import { fetchGroupBuyOpenCount } from "../api/group-buy.api";
 interface GroupBuyNavLinkProps {
   variant: "header" | "menu";
   onNavigate?: () => void;
+  className?: string;
 }
 
 /**
  * "Achats groupés" in the navigation, with the number of groups open right
  * now: a reason to come back and look. The count is public and cached.
  */
-export function GroupBuyNavLink({ variant, onNavigate }: GroupBuyNavLinkProps) {
+export function GroupBuyNavLink({ variant, onNavigate, className }: GroupBuyNavLinkProps) {
   const t = useTranslations("groupBuy");
   const { data: openCount } = useQuery({
     queryKey: ["group-buys", "open-count"],
@@ -49,11 +50,12 @@ export function GroupBuyNavLink({ variant, onNavigate }: GroupBuyNavLinkProps) {
     <Link
       href="/achats-groupes"
       aria-label={label}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-white transition-all duration-200 hover:text-white/90"
+      className={className}
     >
+      <Users size={22} strokeWidth={1.8} aria-hidden />
       {t("nav.label")}
       {count && (
-        <span className="min-w-[20px] rounded-full bg-accent px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-gray-900 tabular-nums">
+        <span className="min-w-[20px] rounded-full bg-primary-50 px-1.5 py-1 text-center text-[11px] font-bold leading-none text-primary-700 tabular-nums">
           {count > 99 ? "99+" : count}
         </span>
       )}

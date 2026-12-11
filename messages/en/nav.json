@@ -24,14 +24,16 @@
       "signIn": "Sign in",
       "logout": "Sign out",
       "guestTitle": "My Account",
-      "guestSubtitle": "Manage your profile"
+      "guestSubtitle": "Manage your profile",
+      "short": "Account"
     }
   },
   "search": {
     "dialogLabel": "Search Feredia",
     "close": "Close search",
-    "placeholder": "Search by product name",
-    "inputLabel": "Search products",
+    "placeholder": "Search for a product or supplier",
+    "shortPlaceholder": "Product or supplier",
+    "inputLabel": "Search for a product or supplier",
     "clearQuery": "Clear search",
     "submit": "Search",
     "suggestionsLabel": "Search suggestions",
@@ -48,7 +50,11 @@
     "remove": "Remove {term}",
     "removeRecent": "Remove {term} from recent searches",
     "searchTerm": "Search {term}",
-    "popular": "Popular searches"
+    "popular": "Popular searches",
+    "suppliers": "Suppliers",
+    "allSuppliers": "View all suppliers",
+    "noResults": "No results for “{query}”",
+    "unavailable": "Suggestions are currently unavailable."
   },
   "categories": {
     "openMenu": "Open the categories menu",
@@ -57,13 +63,15 @@
     "subcategoriesOf": "Subcategories of {name}",
     "browseFeatured": "Browse featured selections",
     "seeMore": "See more",
-    "allSelections": "All selections"
+    "allSelections": "All selections",
+    "short": "Categories"
   },
   "wishlist": {
     "title": "Wishlist",
     "triggerLabelCount": "Wishlist ({count, plural, one {# item} other {# items}})",
     "empty": "Your wishlist is empty",
-    "discover": "Discover products"
+    "discover": "Discover products",
+    "short": "Wishlist"
   },
   "cart": {
     "triggerLabel": "Cart",
@@ -116,5 +124,12 @@
       "antiFraud": "Anti-fraud policy",
       "becomeSeller": "Become a seller"
     }
+  },
+  "preferences": {
+    "label": "Language and currency, {language} · {currency}",
+    "language": "Language",
+    "currency": "Currency",
+    "apply": "Apply",
+    "applying": "Applying…"
   }
 }

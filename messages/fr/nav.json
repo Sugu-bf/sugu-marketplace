@@ -24,14 +24,16 @@
       "signIn": "Se connecter",
       "logout": "Déconnexion",
       "guestTitle": "Mon Compte",
-      "guestSubtitle": "Gérez votre profil"
+      "guestSubtitle": "Gérez votre profil",
+      "short": "Compte"
     }
   },
   "search": {
     "dialogLabel": "Rechercher sur Feredia",
     "close": "Fermer la recherche",
-    "placeholder": "Rechercher par nom de produit",
-    "inputLabel": "Rechercher des produits",
+    "placeholder": "Rechercher un produit ou un fournisseur",
+    "shortPlaceholder": "Produit ou fournisseur",
+    "inputLabel": "Rechercher un produit ou un fournisseur",
     "clearQuery": "Effacer la recherche",
     "submit": "Rechercher",
     "suggestionsLabel": "Suggestions de recherche",
@@ -48,7 +50,11 @@
     "remove": "Supprimer {term}",
     "removeRecent": "Supprimer {term} des recherches récentes",
     "searchTerm": "Rechercher {term}",
-    "popular": "Recherches populaires"
+    "popular": "Recherches populaires",
+    "suppliers": "Fournisseurs",
+    "allSuppliers": "Voir tous les fournisseurs",
+    "noResults": "Aucun résultat pour « {query} »",
+    "unavailable": "Les suggestions sont indisponibles pour le moment."
   },
   "categories": {
     "openMenu": "Ouvrir le menu des catégories",
@@ -57,13 +63,15 @@
     "subcategoriesOf": "Sous-catégories de {name}",
     "browseFeatured": "Parcourir les sélections en vedette",
     "seeMore": "Voir plus",
-    "allSelections": "Toutes les sélections"
+    "allSelections": "Toutes les sélections",
+    "short": "Catégories"
   },
   "wishlist": {
     "title": "Liste de souhaits",
     "triggerLabelCount": "Liste de souhaits ({count, plural, one {# article} other {# articles}})",
     "empty": "Votre liste de souhaits est vide",
-    "discover": "Découvrir des produits"
+    "discover": "Découvrir des produits",
+    "short": "Favoris"
   },
   "cart": {
     "triggerLabel": "Panier",
@@ -116,5 +124,12 @@
       "antiFraud": "Politique anti-fraude",
       "becomeSeller": "Devenir vendeur"
     }
+  },
+  "preferences": {
+    "label": "Langue et devise, {language} · {currency}",
+    "language": "Langue",
+    "currency": "Devise",
+    "apply": "Appliquer",
+    "applying": "Application…"
   }
 }
