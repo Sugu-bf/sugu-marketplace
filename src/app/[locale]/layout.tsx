@@ -6,6 +6,7 @@ import { LOCALE_META, LOCALES, isLocale } from "@/i18n/locales";
 import { fontQuicksand } from "@/lib/fonts";
 import { IS_STAGING, META_PIXEL_ID, PUBLISHER, SEO, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { fetchBranding } from "@/lib/branding.service";
+import { DEFAULT_OG_IMAGE } from "@/lib/og-image";
 import { BrandingProvider } from "@/components/BrandingProvider";
 import BrandingHead from "@/components/BrandingHead";
 import { ToastContainer } from "@/features/toast/ToastContainer";
@@ -38,6 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       template: SEO.titleTemplate,
     },
     description: defaultDescription,
+    icons: {
+      icon: { url: "/favicon.png", sizes: "192x192", type: "image/png" },
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    },
     openGraph: {
       type: "website",
       locale: LOCALE_META[lang].ogLocale,
@@ -46,12 +51,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: defaultTitle,
       description: defaultDescription,
       url: SITE_URL,
-      images: [{ url: "/feredia-apercu.png", width: 1200, height: 630, alt: SITE_NAME }],
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       creator: SEO.twitterHandle,
-      images: ["/feredia-apercu.png"],
+      images: [DEFAULT_OG_IMAGE.url],
     },
     robots: { index: !IS_STAGING, follow: !IS_STAGING },
   };

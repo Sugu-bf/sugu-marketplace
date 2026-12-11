@@ -18,7 +18,7 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: `${SITE_URL}/icon.svg`,
+      url: `${SITE_URL}/favicon.png`,
     },
     parentOrganization: publisherJsonLd(),
     contactPoint: {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IS_STAGING, SEO, SITE_NAME, SITE_URL } from "./constants";
+import { DEFAULT_OG_IMAGE } from "./og-image";
 import { DEFAULT_LOCALE, LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
 import frSeo from "../../messages/fr/seo.json";
 import enSeo from "../../messages/en/seo.json";
@@ -35,7 +36,7 @@ export function languageAlternates(
 }
 
 interface PageMetadataOptions {
-  title: string;
+  title: string | { absolute: string };
   description?: string;
   path?: string;
   image?: string;
@@ -85,11 +86,14 @@ export function createMetadata({
 }: PageMetadataOptions): Metadata {
   description ??= DEFAULT_DESCRIPTIONS[locale] ?? SEO.defaultDescription;
   const url = `${SITE_URL}${localizedPath(path, locale)}`;
-  const ogImage = image ?? `${SITE_URL}/feredia-apercu.png`;
-  const fullTitle = `${title} | ${SITE_NAME}`;
+  const pageTitle = typeof title === "string" ? title : title.absolute;
+  const fullTitle = typeof title === "string" ? `${title} | ${SITE_NAME}` : title.absolute;
+  const ogImage =
+    image && image !== DEFAULT_OG_IMAGE.url
+      ? { url: image, width: 1200, height: 630, alt: pageTitle }
+      : DEFAULT_OG_IMAGE;
 
   return {
-    // Only the page-specific part — the root layout template adds "| Sugu"
     title,
     description,
     metadataBase: new URL(SITE_URL),
@@ -109,13 +113,13 @@ export function createMetadata({
       siteName: SITE_NAME,
       locale: LOCALE_META[locale].ogLocale,
       type: (type ?? SEO.type) as "website" | "article",
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      images: [ogImage],
     },
     twitter: {
-      card: "summary_large_image",
+      card: ogImage.width === ogImage.height ? "summary" : "summary_large_image",
       title: fullTitle,
       description,
-      images: [ogImage],
+      images: [ogImage.url],
       creator: SEO.twitterHandle,
     },
     // Always `follow`: /search and faceted category pages are noindex but they

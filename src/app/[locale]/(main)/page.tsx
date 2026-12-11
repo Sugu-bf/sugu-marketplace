@@ -11,7 +11,12 @@ import HomePage from "./_home-page";
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
-  return createMetadata({ title: t("meta.title"), description: t("meta.description"), path: "/", locale });
+  return createMetadata({
+    title: { absolute: t("meta.title") },
+    description: t("meta.description"),
+    path: "/",
+    locale,
+  });
 }
 
 /**

@@ -1,7 +1,19 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
-const LOGO_URL = "/icon.svg";
+function FerediaLogo() {
+  return (
+    <Image
+      src="/feredia-logo.png"
+      alt="Feredia — Le plaisir de vendre"
+      width={1360}
+      height={440}
+      sizes="(min-width: 1024px) 272px, 208px"
+      className="h-auto w-full"
+      preload
+    />
+  );
+}
 
 /**
  * Auth layout — clean, full-screen for login/onboarding.
@@ -25,16 +37,8 @@ export default function AuthLayout({
         <div className="absolute top-1/3 right-12 h-48 w-48 rounded-full bg-white/5" />
 
         <div className="relative z-10 flex flex-col items-center">
-          {/* Logo Sugu — CDN */}
-          <div className="relative h-24 w-48 mb-8">
-            <Image
-              src={LOGO_URL}
-              alt="Feredia"
-              fill
-              className="object-contain drop-shadow-lg"
-              sizes="192px"
-              priority
-            />
+          <div className="mb-8 w-full max-w-80 rounded-3xl bg-white px-6 py-5 shadow-sm">
+            <FerediaLogo />
           </div>
           <h2 className="text-3xl font-black tracking-tight text-center">
             {t("welcome")}
@@ -48,15 +52,8 @@ export default function AuthLayout({
       {/* Right — Form */}
       <main className="flex flex-1 flex-col items-center justify-center bg-background px-6 py-12 sm:px-8">
         {/* Logo visible UNIQUEMENT sur mobile (panneau gauche caché) */}
-        <div className="mb-8 lg:hidden">
-          <Image
-            src={LOGO_URL}
-            alt="Feredia"
-            width={140}
-            height={56}
-            className="object-contain"
-            priority
-          />
+        <div className="mb-8 w-full max-w-52 lg:hidden">
+          <FerediaLogo />
         </div>
 
         <div className="w-full max-w-md">{children}</div>

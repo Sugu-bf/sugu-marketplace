@@ -26,9 +26,8 @@ export const BRANDING_FALLBACK: BrandingData = {
     light_url: "/icon.svg",
     dark_url: "/icon.svg",
     footer_url: "/icon.svg",
-    // Files the site really serves: src/app/icon.svg and public/favicon.png.
-    favicon_url: "/icon.svg",
-    apple_touch_icon_url: "/favicon.png",
+    favicon_url: "/favicon.ico",
+    apple_touch_icon_url: "/apple-touch-icon.png",
   },
   colors: {
     primary: "#F15412",

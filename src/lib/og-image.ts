@@ -1,5 +1,5 @@
 /**
- * OG image URL builder — generates a 1200×630 image URL for Facebook/OpenGraph.
+ * Open Graph image URLs for the marketplace and product pages.
  *
  * Strategy:
  * 1. If the image is served from cdn.sugu.pro or api.mysugu.com,
@@ -11,9 +11,16 @@
  * See: https://developers.cloudflare.com/images/image-resizing/
  */
 
-import { SITE_URL } from "./constants";
+import { SITE_NAME, SITE_URL } from "./constants";
 
-const OG_DEFAULT = `${SITE_URL}/feredia-apercu.png`;
+export const DEFAULT_OG_IMAGE = {
+  url: "https://cdn.feredia.com/p/feredia-apercu.png",
+  width: 1200,
+  height: 1200,
+  type: "image/png",
+  alt: SITE_NAME,
+} as const;
+
 const CDN_HOSTS = ["cdn.sugu.pro", "api.mysugu.com"];
 
 /**
@@ -23,7 +30,7 @@ const CDN_HOSTS = ["cdn.sugu.pro", "api.mysugu.com"];
  * @returns A Cloudflare-resized URL or the original URL if not on our CDN.
  */
 export function buildOgImageUrl(rawUrl: string | undefined | null): string {
-  if (!rawUrl) return OG_DEFAULT;
+  if (!rawUrl) return DEFAULT_OG_IMAGE.url;
 
   const isCdnImage = CDN_HOSTS.some((host) => rawUrl.includes(host));
   if (!isCdnImage) return rawUrl;
