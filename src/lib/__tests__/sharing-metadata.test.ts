@@ -1,20 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { createMetadata } from "@/lib/metadata";
 import { buildOgImageUrl } from "@/lib/og-image";
+import enHome from "../../../messages/en/home.json";
+import frHome from "../../../messages/fr/home.json";
 
 const preview = "https://cdn.feredia.com/p/feredia-apercu.png";
 
 describe("Marketplace link previews", () => {
-  it("keeps the complete home title and the square logo on both networks", () => {
-    const title = "Feredia Burkina Faso | Mode et maison";
-    const meta = createMetadata({ title: { absolute: title }, path: "/" });
+  it.each([
+    { locale: "fr", ...frHome.meta },
+    { locale: "en", ...enHome.meta },
+  ] as const)("keeps the $locale home preview country-neutral", ({ locale, title, description }) => {
+    const meta = createMetadata({ title: { absolute: title }, description, path: "/", locale });
 
+    expect(title).toMatch(/^Feredia \| /);
+    expect(description).not.toMatch(/Burkina Faso/i);
     expect(meta.title).toEqual({ absolute: title });
     expect(meta.openGraph).toMatchObject({
       title,
+      description,
       images: [{ url: preview, type: "image/png", width: 1200, height: 1200 }],
     });
-    expect(meta.twitter).toMatchObject({ title, card: "summary", images: [preview] });
+    expect(meta.twitter).toMatchObject({ title, description, card: "summary", images: [preview] });
   });
 
   it("keeps the product thumbnail and appends the site name once", () => {

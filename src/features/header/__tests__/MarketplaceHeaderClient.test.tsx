@@ -41,6 +41,20 @@ function renderHeader() {
 }
 
 describe("MarketplaceHeaderClient", () => {
+  it("links the responsive Feredia logo to the home page", async () => {
+    renderHeader();
+    const home = await screen.findByRole("link", { name: "Feredia — Accueil" });
+    const logo = screen.getByRole("img", { name: "Logo Feredia" });
+
+    expect(home).toHaveAttribute("href", "/");
+    expect(home).toContainElement(logo);
+    expect(logo).toHaveAttribute("src", "/feredia-logo-blanc.png");
+    expect(home.querySelector("picture source")).toHaveAttribute(
+      "srcset",
+      "/feredia-symbole-blanc.png"
+    );
+  });
+
   it("opens the mobile search as a modal dialog focused on its field", async () => {
     renderHeader();
     const opener = screen.getByRole("button", { name: "Ouvrir la recherche" });

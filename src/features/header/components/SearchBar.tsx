@@ -134,7 +134,7 @@ export default function SearchBar({ popularSearches, className }: SearchBarProps
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => { ensureRecentLoaded(); setFocused(true); }}
             placeholder={t("placeholder")}
-            className="w-full rounded-l-full border-2 border-r-0 border-white/20 bg-white pl-11 pr-5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 transition-all duration-200"
+            className="w-full rounded-l-full border-2 border-r-0 border-white/20 bg-white pl-11 pr-5 py-2.5 text-ellipsis text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 transition-all duration-200"
             aria-label={t("inputLabel")}
             aria-autocomplete="list"
             autoComplete="off"

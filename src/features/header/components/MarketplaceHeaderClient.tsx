@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   Search,
@@ -22,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { HeaderCategory } from "../api/header.schemas";
 import SearchBar from "./SearchBar";
+import HeaderLogo from "./HeaderLogo";
 import CategoriesMegaMenu from "./CategoriesMegaMenu";
 import WishlistDropdown from "./WishlistDropdown";
 import CartDropdown from "./CartDropdown";
@@ -262,26 +262,8 @@ export default function MarketplaceHeaderClient({
     >
       {/* ── Main Header Bar (Orange Gradient) ── */}
       <div className="bg-gradient-to-r from-primary via-primary-600 to-primary-dark">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-2.5 lg:px-8">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 group flex-shrink-0"
-            aria-label={t("homeLabel")}
-          >
-            <div className="relative h-10 w-10 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-110 bg-white p-0.5">
-              <Image
-                src="/icon.svg"
-                alt={t("logoAlt")}
-                fill
-                className="object-contain"
-                priority
-                sizes="50px"
-                unoptimized
-              />
-            </div>
-            <span className="hidden text-lg font-bold text-white sm:inline">Feredia</span>
-          </Link>
+        <div className="mx-auto flex max-w-[1400px] items-center px-2 py-2.5 sm:px-4 md:gap-3 min-[1400px]:px-8">
+          <HeaderLogo />
 
           {/* Burger + "Toutes les catégories" (Desktop) */}
           <CategoriesMegaMenu categories={categories} />
@@ -294,7 +276,7 @@ export default function MarketplaceHeaderClient({
 
           {/* Nav Links (Desktop) */}
           <nav
-            className="hidden lg:flex items-center gap-5 flex-shrink-0"
+            className="hidden shrink-0 items-center gap-3 xl:flex"
             aria-label={t("mainNav")}
           >
             <GroupBuyNavLink variant="header" />
@@ -310,8 +292,8 @@ export default function MarketplaceHeaderClient({
           </nav>
 
           {/* Right Icons */}
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <LanguageSwitcher className="mr-1 text-white [&_button]:text-white/75 [&_button[aria-pressed=true]]:text-white [&_svg]:text-white/75" />
+          <div className="flex shrink-0 items-center max-md:ml-auto min-[400px]:gap-1">
+            <LanguageSwitcher className="text-white sm:mr-1 [&_button]:text-white/75 [&_button[aria-pressed=true]]:text-white [&_svg]:text-white/75 max-[360px]:[&_svg]:hidden" />
             <CurrencySwitcher className="mr-1 hidden px-1 text-white focus-within:ring-white sm:inline-flex [&_svg]:text-white/75" />
             {/* Mobile search trigger */}
             <button
@@ -428,7 +410,7 @@ export default function MarketplaceHeaderClient({
 
             {/* Mobile hamburger */}
             <button
-              className="ml-1 flex lg:hidden items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+              className="flex items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white sm:ml-1 xl:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
               aria-expanded={mobileMenuOpen}
@@ -446,7 +428,7 @@ export default function MarketplaceHeaderClient({
         // Collapsed, its links are out of the tab order and the accessibility tree.
         inert={!mobileMenuOpen}
         className={cn(
-          "overflow-hidden transition-all duration-300 bg-white md:hidden",
+          "overflow-hidden transition-all duration-300 bg-white xl:hidden",
           mobileMenuOpen ? "max-h-72 px-4 pb-3" : "max-h-0"
         )}
       >
