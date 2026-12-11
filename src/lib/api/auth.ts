@@ -6,8 +6,8 @@
  * HttpOnly cookie and is never read by JavaScript.
  *
  * NOTE: Sanctum's cookie-based CSRF (XSRF-TOKEN) does NOT work in this
- * cross-domain setup (sugu.pro → api.mysugu.com). The XSRF-TOKEN cookie
- * is scoped to .mysugu.com, so the browser on sugu.pro never stores it.
+ * cross-domain setup (feredia.com → api.myferedia.com). The XSRF-TOKEN cookie
+ * is scoped to .myferedia.com, so the browser on feredia.com never stores it.
  * Therefore initCsrf() is a no-op. Browser auth calls use same-origin BFF
  * routes guarded by Origin/Fetch Metadata; the BFF injects Bearer server-side.
  *
@@ -55,9 +55,9 @@ export interface AuthUser {
 /**
  * No-op — CSRF via Sanctum cookie is impossible in cross-domain setup.
  *
- * sugu.pro (frontend) → api.mysugu.com (backend) are different base domains.
- * The XSRF-TOKEN cookie set by /sanctum/csrf-cookie is scoped to .mysugu.com,
- * so the browser on sugu.pro never stores it.
+ * feredia.com (frontend) → api.myferedia.com (backend) are different base domains.
+ * The XSRF-TOKEN cookie set by /sanctum/csrf-cookie is scoped to .myferedia.com,
+ * so the browser on feredia.com never stores it.
  *
  * Protection against CSRF is provided by same-origin BFF routes guarded by
  * Origin/Fetch Metadata checks. The Laravel Bearer token never enters browser

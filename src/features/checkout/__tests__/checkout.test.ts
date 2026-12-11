@@ -448,7 +448,7 @@ describe("Checkout Zod Schemas", () => {
         id: "partner_1",
         name: "Livo Express",
         code: "livo",
-        logo_url: "https://cdn.sugu.pro/logos/livo.png",
+        logo_url: "https://cdn.feredia.com/logos/livo.png",
         contact_phone: "+226 70 00 00 00",
         rating_avg: 4.7,
         rating_count: 1243,

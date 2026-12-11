@@ -1,17 +1,5 @@
-/**
- * Open Graph image URLs for the marketplace and product pages.
- *
- * Strategy:
- * 1. If the image is served from cdn.sugu.pro or api.mysugu.com,
- *    use Cloudflare Image Resizing (via /cdn-cgi/image/) for free.
- * 2. Otherwise return the raw URL unchanged (external sources).
- * 3. A site-default PNG is used when no URL is provided.
- *
- * Cloudflare Image Resizing must be enabled on the sugu.pro zone.
- * See: https://developers.cloudflare.com/images/image-resizing/
- */
-
 import { SITE_NAME, SITE_URL } from "./constants";
+import { marketplaceUrl } from "./marketplace-domains";
 
 export const DEFAULT_OG_IMAGE = {
   url: "https://cdn.feredia.com/p/feredia-apercu.png",
@@ -21,19 +9,17 @@ export const DEFAULT_OG_IMAGE = {
   alt: SITE_NAME,
 } as const;
 
-const CDN_HOSTS = ["cdn.sugu.pro", "api.mysugu.com"];
-
 /**
  * Build an OG-optimised image URL (1200×630, fit=cover) for Facebook Ads.
  *
  * @param rawUrl - The source image URL (from the product API)
- * @returns A Cloudflare-resized URL or the original URL if not on our CDN.
+ * @returns The public image directly, with resizing for historical API assets.
  */
 export function buildOgImageUrl(rawUrl: string | undefined | null): string {
   if (!rawUrl) return DEFAULT_OG_IMAGE.url;
 
-  const isCdnImage = CDN_HOSTS.some((host) => rawUrl.includes(host));
-  if (!isCdnImage) return rawUrl;
+  // The Feredia CDN serves the final image, including for legacy R2 paths.
+  if (!/^https:\/\/api\.mysugu\.com\//i.test(rawUrl)) return marketplaceUrl(rawUrl);
 
   // Cloudflare Image Resizing — proxied through our own domain
   const encoded = encodeURIComponent(rawUrl);

@@ -18,7 +18,7 @@ function post(path: string, init: { origin?: string; contentType?: string; body?
   if (init.origin) headers.set("origin", init.origin);
   if (init.contentType) headers.set("content-type", init.contentType);
   if (init.site) headers.set("sec-fetch-site", init.site);
-  return new NextRequest(`https://sugu.pro/api/prelaunch/${path}`, { method: "POST", headers, body: init.body });
+  return new NextRequest(`https://feredia.com/api/prelaunch/${path}`, { method: "POST", headers, body: init.body });
 }
 
 beforeEach(() => {
@@ -36,7 +36,7 @@ afterEach(() => {
 describe("pre-launch routes", () => {
   it("forward a same-origin JSON form", async () => {
     const res = await waitlist(
-      post("waitlist", { origin: "https://sugu.pro", contentType: "application/json", body: '{"email":"a@b.c"}' }),
+      post("waitlist", { origin: "https://feredia.com", contentType: "application/json", body: '{"email":"a@b.c"}' }),
     );
 
     expect(res.status).toBe(201);
@@ -47,11 +47,11 @@ describe("pre-launch routes", () => {
   it.each([
     ["another origin", { origin: "https://evil.example", contentType: "application/json", body: "{}" }, 403],
     ["no origin", { contentType: "application/json", body: "{}" }, 403],
-    ["a cross-site fetch", { origin: "https://sugu.pro", site: "cross-site", contentType: "application/json", body: "{}" }, 403],
-    ["a text/plain form", { origin: "https://sugu.pro", contentType: "text/plain", body: '{"email":"a@b.c"}' }, 415],
-    ["invalid JSON", { origin: "https://sugu.pro", contentType: "application/json", body: "{" }, 400],
-    ["a JSON array", { origin: "https://sugu.pro", contentType: "application/json", body: "[]" }, 400],
-    ["an oversized body", { origin: "https://sugu.pro", contentType: "application/json", body: JSON.stringify({ x: "a".repeat(9000) }) }, 413],
+    ["a cross-site fetch", { origin: "https://feredia.com", site: "cross-site", contentType: "application/json", body: "{}" }, 403],
+    ["a text/plain form", { origin: "https://feredia.com", contentType: "text/plain", body: '{"email":"a@b.c"}' }, 415],
+    ["invalid JSON", { origin: "https://feredia.com", contentType: "application/json", body: "{" }, 400],
+    ["a JSON array", { origin: "https://feredia.com", contentType: "application/json", body: "[]" }, 400],
+    ["an oversized body", { origin: "https://feredia.com", contentType: "application/json", body: JSON.stringify({ x: "a".repeat(9000) }) }, 413],
   ])("refuse %s", async (_label, init, status) => {
     for (const handler of [waitlist, sellerRegister]) {
       const res = await handler(post("x", init));

@@ -28,7 +28,7 @@ const webProductsResponse = {
         sale_price: null,
         currency: "XOF",
         discount_percent: 17,
-        thumbnail: "https://cdn.sugu.pro/s/p.png",
+        thumbnail: "https://cdn.feredia.com/s/p.png",
         avg_rating: 4,
         review_count: 2,
         total_stock: 5,

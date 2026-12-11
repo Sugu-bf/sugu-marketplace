@@ -1,3 +1,5 @@
+import { CDN_HOST, LEGACY_CDN_HOST, marketplaceUrl } from "../marketplace-domains";
+
 /**
  * Image hosts the site may display, shared by next.config (images.remotePatterns,
  * Content-Security-Policy img-src) and the product image component.
@@ -29,8 +31,8 @@ export const PRODUCT_FALLBACK_IMAGE = "/images/fallback-product.png";
 
 /** Built-in production hosts (formerly hard-coded in next.config.ts). */
 export const DEFAULT_IMAGE_HOSTS: readonly ImageHostPattern[] = [
-  { protocol: "https", hostname: "cdn.sugu.pro", port: "", pathname: "/**" },
-  { protocol: "https", hostname: "cdn.feredia.com", port: "", pathname: "/**" },
+  { protocol: "https", hostname: LEGACY_CDN_HOST, port: "", pathname: "/**" },
+  { protocol: "https", hostname: CDN_HOST, port: "", pathname: "/**" },
   { protocol: "https", hostname: "api.mysugu.com", port: "", pathname: "/**" },
   { protocol: "https", hostname: "api.myferedia.com", port: "", pathname: "/**" },
   { protocol: "https", hostname: "api-zk47m.myferedia.com", port: "", pathname: "/**" },
@@ -112,12 +114,12 @@ export function isLocalImageHost(hostname: string): boolean {
 export function normalizeImageSrc(src: string | null | undefined): string | null {
   const value = src?.trim();
   if (!value) return null;
-  if (value.startsWith("//")) return `https:${value}`;
+  if (value.startsWith("//")) return marketplaceUrl(`https:${value}`);
   if (value.startsWith("/")) return value;
   if (/^(data|blob):/i.test(value)) return value;
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? value : null;
+    return url.protocol === "http:" || url.protocol === "https:" ? marketplaceUrl(value) : null;
   } catch {
     return null;
   }

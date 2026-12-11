@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import { CONTACT } from "@/lib/constants";
 import type { Locale } from "@/i18n/locales";
 import { Breadcrumb } from "@/components/ui";
 import { AssuranceBadge } from "@/components/ui/assurance-badge";
@@ -47,7 +48,7 @@ export default async function AccountPage() {
         <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
           <AssuranceBadge icon={<Lock size={16} />} label={t("overview.trust.secureData")} className="border-none bg-transparent" />
           <AssuranceBadge icon={<ShieldCheck size={16} />} label={t("overview.trust.protectedAccount")} className="border-none bg-transparent" />
-          <AssuranceBadge icon={<Mail size={16} />} label={t("overview.trust.help", { email: "support@sugu.pro" })} className="border-none bg-transparent" />
+          <AssuranceBadge icon={<Mail size={16} />} label={t("overview.trust.help", { email: CONTACT.email })} className="border-none bg-transparent" />
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 > **Statut :** Discovery read-only — constat factuel uniquement.
 > **Date :** 2026-06-04
-> **Repo audité :** `C:\xampp\htdocs\sugu-marketplace` (frontend buyer-facing, sert `sugu.pro`)
+> **Repo audité :** `C:\xampp\htdocs\sugu-marketplace` (espace acheteur, aujourd’hui sur `feredia.com`)
 > **Branche :** `main` (working tree clean au moment de l'audit)
 > **Backend de référence :** `C:\xampp\htdocs\sugu` — Sprint Wishlist V2 clôturé 2026-06-04.
 

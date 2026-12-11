@@ -35,13 +35,13 @@ describe("isSameOriginRequest", () => {
   });
 
   it("accepts the public app URL and the origin rebuilt behind the proxy", () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://sugu.pro/");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://feredia.com/");
     const internal = "http://10.0.0.5:3000/api/backend/api/v1/cart";
 
-    expect(isSameOriginRequest(request({ origin: "https://sugu.pro" }, internal), { requireOrigin: true })).toBe(true);
+    expect(isSameOriginRequest(request({ origin: "https://feredia.com" }, internal), { requireOrigin: true })).toBe(true);
     expect(
       isSameOriginRequest(
-        request({ origin: "https://www.sugu.pro", "x-forwarded-host": "www.sugu.pro", "x-forwarded-proto": "https" }, internal),
+        request({ origin: "https://www.feredia.com", "x-forwarded-host": "www.feredia.com", "x-forwarded-proto": "https" }, internal),
         { requireOrigin: true },
       ),
     ).toBe(true);

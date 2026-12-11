@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * The help centre and the policy pages give only real ways to reach Sugu:
+ * The help centre and the policy pages give only real ways to reach Feredia:
  * no placeholder phone number, no WhatsApp link, no availability promise,
- * one support address (support@sugu.pro), and the live chat where a phone
+ * one support address (support@feredia.com), and the live chat where a phone
  * used to be. The site-wide JSON-LD publishes no phone either.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -40,7 +40,7 @@ describe("help centre", () => {
     const { container } = render(await HelpCenterPage({ params: Promise.resolve({ locale: "fr" as const }) }));
 
     expectNothingInvented(container);
-    expect(screen.getByRole("link", { name: /support@sugu\.pro/ })).toHaveAttribute("href", "mailto:support@sugu.pro");
+    expect(screen.getByRole("link", { name: /support@feredia\.com/ })).toHaveAttribute("href", "mailto:support@feredia.com");
     expect(screen.getByRole("link", { name: "Ouvrir le chat" })).toHaveAttribute("href", "/support-chat");
   });
 });
@@ -64,7 +64,7 @@ describe("policy pages", () => {
 
     const delivery = render(<DeliveryPolicyPage />);
     expect(delivery.container.querySelector('a[href="/support-chat"]')).not.toBeNull();
-    expect(delivery.container.querySelector('a[href="mailto:support@sugu.pro"]')).not.toBeNull();
+    expect(delivery.container.querySelector('a[href="mailto:support@feredia.com"]')).not.toBeNull();
   });
 });
 

@@ -15,7 +15,7 @@ const nextConfig = config(PHASE_DEVELOPMENT_SERVER);
 
 const COMPLETE_BUILD_ENV = {
   NEXT_PUBLIC_API_BASE_URL: "https://api.mysugu.com",
-  NEXT_PUBLIC_APP_URL: "https://sugu.pro",
+  NEXT_PUBLIC_APP_URL: "https://feredia.com",
   NEXT_PUBLIC_GOOGLE_CLIENT_ID_WEB: "123-abc.apps.googleusercontent.com",
   NEXT_PUBLIC_REVERB_APP_KEY: "public-key",
   NEXT_PUBLIC_REVERB_HOST: "ws.mysugu.com",

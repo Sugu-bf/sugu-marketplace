@@ -14,7 +14,7 @@ description: Optimisation SEO & Facebook Ads — Page Détail Produit (/product/
 
 - **Frontend** : Next.js App Router (SSR + ISR), TypeScript strict, Zod
 - **Backend** : Laravel + Spatie MediaLibrary, modèle `SeoMeta` (champs: `meta_title`, `meta_description`, `open_graph: JSON`, `twitter_cards: JSON`)
-- **CDN** : Cloudflare R2 via `cdn.sugu.pro`
+- **CDN** : Cloudflare R2 via `cdn.feredia.com`
 - **Clés fichiers frontend** :
   - Page : `src/app/(main)/product/[slug]/page.tsx`
   - Metadata helper : `src/lib/metadata.ts`
@@ -156,7 +156,7 @@ return {
 - Ne pas mettre de symbole dans `product:price:currency` — uniquement le code ISO 4217 (`XOF`)
 
 ### Tests
-- `curl -s https://sugu.pro/product/[slug] | grep 'product:'` → valider les balises
+- `curl -s https://feredia.com/product/[slug] | grep 'product:'` → valider les balises
 - Facebook Sharing Debugger → onglet "Open Graph Tags"
 - Facebook Catalog Manager → tester l'import via URL
 
@@ -343,7 +343,7 @@ return createMetadata({
 ```
 
 ### Tests
-- `curl -s https://sugu.pro/product/[slug] | grep 'og:description'`
+- `curl -s https://feredia.com/product/[slug] | grep 'og:description'`
   → La valeur ne doit contenir aucun `<`, `>`, ou entité HTML
 
 ---
@@ -450,7 +450,7 @@ Dans le tableau `headers()`, ajouter après la règle pour `/` :
 **Règle** : La valeur `s-maxage=120` doit correspondre au `CACHE_TTL = 120` du `ProductDetailService.php` backend.
 
 ### Tests
-- `curl -I https://sugu.pro/product/[slug]` → vérifier le header `Cache-Control`
+- `curl -I https://feredia.com/product/[slug]` → vérifier le header `Cache-Control`
 - Cloudflare Dashboard → Analytics → Cache Hit Rate (doit monter)
 
 ---
@@ -484,7 +484,7 @@ Remplacer le bloc `<script type="application/ld+json">` par :
         },
         offers: {
           "@type": "Offer",
-          url: `https://sugu.pro/product/${product.slug}`,
+          url: `https://feredia.com/product/${product.slug}`,
           priceCurrency: "XOF",
           price: product.price,
           availability:
@@ -499,8 +499,8 @@ Remplacer le bloc `<script type="application/ld+json">` par :
             "@type": "Organization",
             name: product.vendorName,
             url: product.vendorSlug
-              ? `https://sugu.pro/store/${product.vendorSlug}`
-              : "https://sugu.pro",
+              ? `https://feredia.com/store/${product.vendorSlug}`
+              : "https://feredia.com",
           },
         },
         aggregateRating:
@@ -523,19 +523,19 @@ Remplacer le bloc `<script type="application/ld+json">` par :
             "@type": "ListItem",
             position: 1,
             name: "Accueil",
-            item: "https://sugu.pro",
+            item: "https://feredia.com",
           },
           {
             "@type": "ListItem",
             position: 2,
             name: product.categoryName,
-            item: `https://sugu.pro/category/${product._api?.category?.slug ?? ""}`,
+            item: `https://feredia.com/category/${product._api?.category?.slug ?? ""}`,
           },
           {
             "@type": "ListItem",
             position: 3,
             name: product.name,
-            item: `https://sugu.pro/product/${product.slug}`,
+            item: `https://feredia.com/product/${product.slug}`,
           },
         ],
       },
@@ -631,8 +631,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 ```
 
 ### Tests
-- `curl https://sugu.pro/sitemap.xml` → vérifier que les URLs `/product/` apparaissent
-- Google Search Console → Sitemaps → soumettre `https://sugu.pro/sitemap.xml`
+- `curl https://feredia.com/sitemap.xml` → vérifier que les URLs `/product/` apparaissent
+- Google Search Console → Sitemaps → soumettre `https://feredia.com/sitemap.xml`
 
 ---
 
@@ -650,20 +650,20 @@ Si Cloudflare Image Resizing est activé sur le domaine, utiliser des paramètre
 ```typescript
 /**
  * Generate an OG-optimized image URL for Facebook Ads (1200×630).
- * Uses Cloudflare Image Resizing if the image is on cdn.sugu.pro.
+ * Uses Cloudflare Image Resizing if the image is on cdn.feredia.com.
  */
 export function buildOgImageUrl(rawUrl: string | undefined): string {
-  const fallback = "https://sugu.pro/og-default.png";
+  const fallback = "https://feredia.com/og-default.png";
   if (!rawUrl) return fallback;
 
   // Only transform CDN images
-  if (!rawUrl.includes("cdn.sugu.pro") && !rawUrl.includes("api.mysugu.com")) {
+  if (!rawUrl.includes("cdn.feredia.com") && !rawUrl.includes("api.mysugu.com")) {
     return rawUrl;
   }
 
   // Cloudflare image resizing via /cdn-cgi/image/
   const encoded = encodeURIComponent(rawUrl);
-  return `https://sugu.pro/cdn-cgi/image/width=1200,height=630,fit=cover,format=auto/${encoded}`;
+  return `https://feredia.com/cdn-cgi/image/width=1200,height=630,fit=cover,format=auto/${encoded}`;
 }
 ```
 
@@ -718,7 +718,7 @@ export async function GET(req: NextRequest) {
           <img src={image} width={400} height={400} style={{ objectFit: "contain", borderRadius: 20 }} alt="" />
         )}
         <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
-          <div style={{ color: "#F15412", fontSize: 24, fontWeight: 700 }}>SUGU.PRO</div>
+          <div style={{ color: "#F15412", fontSize: 24, fontWeight: 700 }}>FEREDIA.COM</div>
           <div style={{ color: "white", fontSize: 48, fontWeight: 800, lineHeight: 1.2 }}>{title}</div>
           {price && <div style={{ color: "#F15412", fontSize: 36, fontWeight: 700 }}>{price} FCFA</div>}
         </div>
@@ -897,7 +897,7 @@ export default function robots(): MetadataRoute.Robots {
 ```
 
 ### Tests
-- `curl https://sugu.pro/robots.txt` → vérifier la présence du sitemap et des règles
+- `curl https://feredia.com/robots.txt` → vérifier la présence du sitemap et des règles
 
 ---
 

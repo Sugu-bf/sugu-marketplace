@@ -1,6 +1,7 @@
 import type { FaqItem, FaqApiResponse } from "../models/faq";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { readPublicContent } from "@/lib/marketplace-domains";
 import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { CacheTags } from "@/lib/api/cache";
 
@@ -26,7 +27,7 @@ export async function queryFaqItems(
       return [];
     }
 
-    const data: FaqApiResponse = await res.json();
+    const data: FaqApiResponse = await readPublicContent(res);
     return data.faqs ?? [];
   } catch (error) {
     console.error("[FAQ] Failed to fetch FAQs:", error);

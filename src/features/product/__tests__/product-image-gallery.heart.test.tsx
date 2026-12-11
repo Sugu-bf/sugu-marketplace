@@ -16,7 +16,7 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 
-const images = [{ id: 1, url: "https://cdn.sugu.pro/s/p.png", alt: "Pagne" }];
+const images = [{ id: 1, url: "https://cdn.feredia.com/s/p.png", alt: "Pagne" }];
 const productId = "01JB8Z5K3M4N5P6Q7R8S9T0V1W";
 
 beforeEach(() => {

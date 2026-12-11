@@ -14,6 +14,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { API_BASE_URL } from "@/lib/api/config";
 import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { PRODUCT_FALLBACK_IMAGE } from "@/lib/images/image-hosts";
+import { marketplaceUrl } from "@/lib/marketplace-domains";
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -54,7 +55,7 @@ export function toSearchSuggestion(p: Record<string, unknown>): SearchSuggestion
     id: String(p.id ?? ""),
     name: String(p.name ?? ""),
     slug: String(p.slug ?? ""),
-    thumbnail: (p.thumbnail as string) || FALLBACK_THUMBNAIL,
+    thumbnail: typeof p.thumbnail === "string" && p.thumbnail ? marketplaceUrl(p.thumbnail) : FALLBACK_THUMBNAIL,
     price: Math.round(Number(p.price ?? 0)),
     currency: String(p.currency ?? "XOF"),
     highlightName: p.highlight_name ? String(p.highlight_name) : undefined,

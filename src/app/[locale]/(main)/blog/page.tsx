@@ -8,6 +8,7 @@ import { Newspaper, Search, Clock, X } from "lucide-react";
 import { createMetadata, localizedPath } from "@/lib/metadata";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { readPublicContent } from "@/lib/marketplace-domains";
 import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { CacheTags } from "@/lib/api/cache";
 import { Container, Breadcrumb } from "@/components/ui";
@@ -64,7 +65,7 @@ async function fetchPosts(
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
     });
     if (!res.ok) return null;
-    return res.json();
+    return await readPublicContent<BlogListResponse>(res);
   } catch {
     return null;
   }
@@ -78,7 +79,7 @@ async function fetchCategories(locale: Locale): Promise<BlogCategory[]> {
       signal: AbortSignal.timeout(API_CONTENT_TIMEOUT_MS),
     });
     if (!res.ok) return [];
-    const data = await res.json();
+    const data = await readPublicContent<{ categories: BlogCategory[] }>(res);
     return data.categories ?? [];
   } catch {
     return [];

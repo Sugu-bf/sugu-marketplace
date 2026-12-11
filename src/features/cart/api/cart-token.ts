@@ -3,7 +3,7 @@
  * AND in a first-party cookie for SSR access.
  *
  * WHY: The `guest_cart` cookie is set with SameSite=Lax on the API domain
- * (api.mysugu.com). Cross-site fetch() from the frontend domain (sugu.pro)
+ * (api.myferedia.com). Cross-site fetch() from the frontend domain (feredia.com)
  * does NOT send SameSite=Lax cookies. So the cookie never reaches the API
  * on client-side fetches.
  *

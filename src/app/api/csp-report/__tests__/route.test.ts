@@ -23,7 +23,7 @@ describe("POST /api/csp-report", () => {
       report(
         JSON.stringify({
           "csp-report": {
-            "document-uri": "https://sugu.pro/product/x",
+            "document-uri": "https://feredia.com/product/x",
             "effective-directive": "script-src-elem",
             "blocked-uri": `https://evil.test/${"a".repeat(1000)}\n`,
           },
@@ -34,7 +34,7 @@ describe("POST /api/csp-report", () => {
     expect(response.status).toBe(204);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(logged(warn).directive).toBe("script-src-elem");
-    expect(logged(warn).page).toBe("https://sugu.pro/product/x");
+    expect(logged(warn).page).toBe("https://feredia.com/product/x");
     expect(logged(warn).blocked).toHaveLength(300);
     expect(logged(warn).blocked).not.toContain("\n");
   });

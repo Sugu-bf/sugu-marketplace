@@ -1,3 +1,5 @@
+import { marketplaceUrl } from "@/lib/marketplace-domains";
+
 /**
  * Group buying — display helpers. Amounts arrive in centimes; the store
  * charges XOF in whole francs, so a price is shown rounded to the franc.
@@ -179,13 +181,14 @@ export function loginHref(path: string): string {
 
 /** The link a member shares: the group page, with their invitation code. */
 export function shareLinkOf(shareUrl: string, ref?: string | null): string {
-  if (!ref) return shareUrl;
+  const link = marketplaceUrl(shareUrl);
+  if (!ref) return link;
   try {
-    const url = new URL(shareUrl);
+    const url = new URL(link);
     url.searchParams.set("ref", ref);
     return url.toString();
   } catch {
-    return shareUrl;
+    return link;
   }
 }
 

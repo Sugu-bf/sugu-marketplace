@@ -235,7 +235,7 @@
           },
           "email": {
             "method": "Par email",
-            "desc": "Envoyez les détails et preuves à fraude@sugu.pro"
+            "desc": "Envoyez les détails et preuves à fraude@feredia.com"
           },
           "chat": {
             "method": "Via le chat support",
@@ -258,8 +258,8 @@
         "title": "Contact anti-fraude",
         "intro": "Pour signaler une fraude ou poser une question sur nos mesures de sécurité :",
         "team": "Équipe Anti-Fraude Feredia",
-        "email": "Email : <mail>fraude@sugu.pro</mail>",
-        "dpo": "Email DPO : <mail>dpo@sugu.pro</mail>",
+        "email": "Email : <mail>fraude@feredia.com</mail>",
+        "dpo": "Email DPO : <mail>dpo@feredia.com</mail>",
         "chat": "Chat : <chat>ouvrir le chat support</chat>"
       }
     },
@@ -393,7 +393,7 @@
         "text": "Le vendeur dispose de <b>48 heures</b> pour confirmer votre commande. Si ce délai est dépassé, la commande est automatiquement annulée et vous êtes notifié."
       },
       "p2": "Les facteurs pouvant impacter les délais incluent : disponibilité du produit, conditions météorologiques, jours fériés, charge des agences de livraison et accessibilité de l'adresse de livraison.",
-      "p3": "Feredia ne peut être tenu responsable des retards de livraison, sauf en cas de faute avérée de la plateforme. Cependant, si un délai raisonnable est dépassé, vous pouvez adresser une réclamation au support à <mail>support@sugu.pro</mail>."
+      "p3": "Feredia ne peut être tenu responsable des retards de livraison, sauf en cas de faute avérée de la plateforme. Cependant, si un délai raisonnable est dépassé, vous pouvez adresser une réclamation au support à <mail>support@feredia.com</mail>."
     },
     "frais": {
       "title": "Frais de livraison",
@@ -506,7 +506,7 @@
         "intro": "Le retour s'effectue selon le processus suivant :",
         "items": {
           "i1": "<b>Refus lors de la vérification</b> — Si vous constatez un problème lors de l'étape 1 (vérification produits), refusez la livraison dans l'application. Sélectionnez la catégorie de rejet et ajoutez une description.",
-          "i2": "<b>Réclamation au support</b> — Écrivez au support à <mail>support@sugu.pro</mail> en indiquant le numéro de la commande et le motif du refus.",
+          "i2": "<b>Réclamation au support</b> — Écrivez au support à <mail>support@feredia.com</mail> en indiquant le numéro de la commande et le motif du refus.",
           "i3": "<b>Photos de preuve</b> — Prenez des photos du problème si possible. Ces preuves accélèrent le traitement de votre réclamation.",
           "i4": "<b>Retour du colis</b> — Le coursier reprend le colis et le retourne au vendeur.",
           "i5": "<b>Résolution</b> — L'équipe Feredia examine la réclamation et propose une résolution sous <b>5 jours ouvrés</b>."
@@ -514,7 +514,7 @@
       },
       "deadline": {
         "title": "7.3 Délai de signalement",
-        "text": "Les problèmes sont à signaler de préférence <b>au moment de la livraison</b> (lors de la vérification des produits). Après la livraison, une demande de retour est adressée au support à <mail>support@sugu.pro</mail> dans les <b>48 heures suivant la livraison</b>, et dans les <b>24 heures</b> pour les produits frais. Aucune demande d'annulation, de retour ou de litige ne peut être faite directement depuis le site : elle passe par le support."
+        "text": "Les problèmes sont à signaler de préférence <b>au moment de la livraison</b> (lors de la vérification des produits). Après la livraison, une demande de retour est adressée au support à <mail>support@feredia.com</mail> dans les <b>48 heures suivant la livraison</b>, et dans les <b>24 heures</b> pour les produits frais. Aucune demande d'annulation, de retour ou de litige ne peut être faite directement depuis le site : elle passe par le support."
       },
       "nonReturnable": {
         "title": "7.4 Produits non retournables",
@@ -563,7 +563,7 @@
       },
       "damaged": {
         "title": "9.2 Colis endommagé en transit",
-        "text": "Si le colis est visiblement endommagé à l'arrivée du coursier, <b>refusez la livraison</b> lors de l'étape de vérification et sélectionnez le motif « Produit endommagé », puis adressez votre réclamation au support à <mail>support@sugu.pro</mail>."
+        "text": "Si le colis est visiblement endommagé à l'arrivée du coursier, <b>refusez la livraison</b> lors de l'étape de vérification et sélectionnez le motif « Produit endommagé », puis adressez votre réclamation au support à <mail>support@feredia.com</mail>."
       },
       "change": {
         "title": "9.3 Changement de mode de livraison",
@@ -574,7 +574,7 @@
       "title": "Contact livraison",
       "intro": "Pour toute question relative à votre livraison :",
       "team": "Support Client Feredia",
-      "email": "Email : <mail>support@sugu.pro</mail>",
+      "email": "Email : <mail>support@feredia.com</mail>",
       "chat": "Chat en ligne : <chat>ouvrir le chat support</chat>"
     },
     "crossLinks": {
@@ -620,7 +620,7 @@
         "company": "SCYENS SARL",
         "address": "Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso (État membre de l''<b>AES</b>)",
         "zone": "Zone de service : 8 pays UEMOA — <b>AES</b> (Burkina Faso, Mali, Niger) et <b>CEDEAO</b> (Bénin, Côte d'Ivoire, Guinée-Bissau, Sénégal, Togo)",
-        "dpo": "Email du DPO : <mail>dpo@sugu.pro</mail>",
+        "dpo": "Email du DPO : <mail>dpo@feredia.com</mail>",
         "p2": "Conformément à la <b>Convention de Malabo</b> de l'Union Africaine (2014), instrument panafricain commun aux pays AES et CEDEAO, et aux <b>lois nationales</b> de protection des données en vigueur dans la zone UEMOA — notamment la <b>Loi N°001-2021/AN</b> du Burkina Faso (loi du siège social, AES), la Loi N°2013-015 au Mali (AES), la Loi N°2017-28 au Niger (AES), la Loi N°2017-547 en Côte d'Ivoire (CEDEAO), la Loi N°2008-12 au Sénégal (CEDEAO), la Loi N°2017-20 au Bénin (CEDEAO), la Loi N°2019-014 au Togo (CEDEAO) et le cadre national en Guinée-Bissau (CEDEAO) — Feredia s'engage à respecter l'ensemble des obligations qui lui incombent, sous le contrôle de l'autorité de protection des données du pays de résidence de l'utilisateur. L''<b>Acte Additionnel A/SA.1/01/10 de la CEDEAO</b> demeure applicable dans les pays restés membres de la CEDEAO ; pour les pays de l'AES, ce sont les lois nationales transposées (issues de ce cadre) qui demeurent en vigueur en attendant l'adoption d'un cadre AES dédié."
       },
       "collecte": {
@@ -826,7 +826,7 @@
           }
         },
         "howTitle": "Comment exercer vos droits ?",
-        "howText": "Envoyez votre demande à <mail>dpo@sugu.pro</mail> en joignant une copie d'une pièce d'identité. Nous répondrons sous <b>30 jours</b> maximum.",
+        "howText": "Envoyez votre demande à <mail>dpo@feredia.com</mail> en joignant une copie d'une pièce d'identité. Nous répondrons sous <b>30 jours</b> maximum.",
         "authority": "En cas de litige, vous pouvez saisir l''<b>autorité de protection des données de votre pays de résidence</b> :",
         "aesTitle": "Pays AES :",
         "aes": {
@@ -881,7 +881,7 @@
         "title": "Contact",
         "intro": "Pour toute question relative à vos données personnelles :",
         "dpoTitle": "Délégué à la Protection des Données (DPO)",
-        "email": "Email : <mail>dpo@sugu.pro</mail>",
+        "email": "Email : <mail>dpo@feredia.com</mail>",
         "address": "Adresse de contact de Feredia : 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso"
       }
     },
@@ -992,7 +992,7 @@
       },
       "security": {
         "title": "3.3 Sécurité du compte",
-        "p1": "L'utilisateur est seul responsable de la confidentialité de ses identifiants. Toute activité réalisée sous son compte est présumée effectuée par lui. En cas d'utilisation non autorisée, il doit immédiatement en informer Feredia à <mail>support@sugu.pro</mail>."
+        "p1": "L'utilisateur est seul responsable de la confidentialité de ses identifiants. Toute activité réalisée sous son compte est présumée effectuée par lui. En cas d'utilisation non autorisée, il doit immédiatement en informer Feredia à <mail>support@feredia.com</mail>."
       },
       "identity": {
         "title": "3.4 Vérification d'identité",
@@ -1030,7 +1030,7 @@
       },
       "cancellation": {
         "title": "5.4 Annulation",
-        "p1": "L'acheteur ne peut pas annuler lui-même une commande depuis la plateforme. Toute demande d'annulation est adressée au support de Feredia à <mail>support@sugu.pro</mail>, en indiquant le numéro de la commande ; Feredia l'examine au regard de l'état de la commande. Le vendeur peut annuler avant l'expédition (statut « processing » max). Les annulations abusives répétées impactent le score de fiabilité de l'acteur concerné."
+        "p1": "L'acheteur ne peut pas annuler lui-même une commande depuis la plateforme. Toute demande d'annulation est adressée au support de Feredia à <mail>support@feredia.com</mail>, en indiquant le numéro de la commande ; Feredia l'examine au regard de l'état de la commande. Le vendeur peut annuler avant l'expédition (statut « processing » max). Les annulations abusives répétées impactent le score de fiabilité de l'acteur concerné."
       }
     },
     "prix": {
@@ -1056,7 +1056,7 @@
       },
       "check": {
         "title": "7.2 Vérification des produits",
-        "p1": "À la réception, l'acheteur <b>doit vérifier les produits</b> en présence du coursier. Il peut accepter ou refuser les produits. En cas de refus (produit endommagé, non conforme ou manquant), le colis est retourné au vendeur et l'acheteur adresse sa réclamation au support à <mail>support@sugu.pro</mail>."
+        "p1": "À la réception, l'acheteur <b>doit vérifier les produits</b> en présence du coursier. Il peut accepter ou refuser les produits. En cas de refus (produit endommagé, non conforme ou manquant), le colis est retourné au vendeur et l'acheteur adresse sa réclamation au support à <mail>support@feredia.com</mail>."
       },
       "cod": {
         "title": "7.3 Paiement COD",
@@ -1102,7 +1102,7 @@
       "title": "Litiges et réclamations",
       "claims": {
         "title": "9.1 Réclamations",
-        "p1": "En cas de problème avec une commande (produit non conforme, endommagé, manquant), l'acheteur adresse sa réclamation au support de Feredia à <mail>support@sugu.pro</mail>, en indiquant le numéro de la commande et, si possible, des photos du problème. Aucun litige ne peut être ouvert directement depuis l'espace client.",
+        "p1": "En cas de problème avec une commande (produit non conforme, endommagé, manquant), l'acheteur adresse sa réclamation au support de Feredia à <mail>support@feredia.com</mail>, en indiquant le numéro de la commande et, si possible, des photos du problème. Aucun litige ne peut être ouvert directement depuis l'espace client.",
         "p2": "Une demande de retour est faite dans les <b>48 heures suivant la livraison</b>, et dans les <b>24 heures</b> pour les produits frais."
       },
       "mediation": {
@@ -1148,7 +1148,7 @@
         "i4": "Vérifier les produits <b>en présence du coursier</b> avant de payer",
         "i5": "Payer le montant exact de la commande (COD)",
         "i6": "Ne communiquer le code de livraison qu''<b>après</b> vérification et paiement",
-        "i7": "Signaler tout problème au support (support@sugu.pro) dans les <b>48 heures suivant la livraison</b> (24 heures pour les produits frais)",
+        "i7": "Signaler tout problème au support (support@feredia.com) dans les <b>48 heures suivant la livraison</b> (24 heures pour les produits frais)",
         "i8": "Ne pas utiliser la plateforme à des fins frauduleuses (commandes fictives, abus de réclamations)"
       }
     },

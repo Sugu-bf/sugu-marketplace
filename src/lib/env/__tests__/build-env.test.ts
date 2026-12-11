@@ -7,7 +7,7 @@ import { assertBuildEnv } from "@/lib/env/build-env";
 
 const COMPLETE = {
   NEXT_PUBLIC_API_BASE_URL: "https://api.mysugu.com",
-  NEXT_PUBLIC_APP_URL: "https://sugu.pro",
+  NEXT_PUBLIC_APP_URL: "https://feredia.com",
   NEXT_PUBLIC_GOOGLE_CLIENT_ID_WEB: "123-abc.apps.googleusercontent.com",
   NEXT_PUBLIC_REVERB_APP_KEY: "public-key",
   NEXT_PUBLIC_REVERB_HOST: "ws.mysugu.com",
@@ -45,7 +45,7 @@ describe("assertBuildEnv", () => {
 
   it.each([
     ["NEXT_PUBLIC_API_BASE_URL", "http://api.mysugu.com"],
-    ["NEXT_PUBLIC_APP_URL", "sugu.pro"],
+    ["NEXT_PUBLIC_APP_URL", "feredia.com"],
     ["NEXT_PUBLIC_GOOGLE_CLIENT_ID_WEB", "not-a-client-id"],
     ["NEXT_PUBLIC_REVERB_HOST", "wss://ws.mysugu.com"],
     ["NEXT_PUBLIC_REVERB_PORT", "https"],

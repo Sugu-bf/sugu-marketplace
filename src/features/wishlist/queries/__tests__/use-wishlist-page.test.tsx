@@ -25,7 +25,7 @@ const WISHLIST_URL = `${API_BASE_URL}/api/v1/mobile/wishlist`;
 const MOCK_ITEM = {
   product_id: "01HZ123ABC",
   name: "Produit Test",
-  image_url: "https://cdn.sugu.pro/products/test.jpg",
+  image_url: "https://cdn.feredia.com/products/test.jpg",
   price: 150000, // centimes
 };
 

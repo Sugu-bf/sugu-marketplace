@@ -235,7 +235,7 @@
           },
           "email": {
             "method": "By email",
-            "desc": "Send the details and evidence to fraude@sugu.pro"
+            "desc": "Send the details and evidence to fraude@feredia.com"
           },
           "chat": {
             "method": "Via the support chat",
@@ -258,8 +258,8 @@
         "title": "Anti-fraud contact",
         "intro": "To report fraud or ask a question about our security measures:",
         "team": "Feredia Anti-Fraud Team",
-        "email": "Email: <mail>fraude@sugu.pro</mail>",
-        "dpo": "DPO email: <mail>dpo@sugu.pro</mail>",
+        "email": "Email: <mail>fraude@feredia.com</mail>",
+        "dpo": "DPO email: <mail>dpo@feredia.com</mail>",
         "chat": "Chat: <chat>open the support chat</chat>"
       }
     },
@@ -393,7 +393,7 @@
         "text": "The seller has <b>48 hours</b> to confirm your order. If this deadline is exceeded, the order is automatically cancelled and you are notified."
       },
       "p2": "Factors that may affect delivery times include: product availability, weather conditions, public holidays, delivery agency workload and the accessibility of the delivery address.",
-      "p3": "Feredia cannot be held liable for delivery delays, except in the event of a proven fault on the part of the platform. However, if a reasonable time limit is exceeded, you may send a complaint to support at <mail>support@sugu.pro</mail>."
+      "p3": "Feredia cannot be held liable for delivery delays, except in the event of a proven fault on the part of the platform. However, if a reasonable time limit is exceeded, you may send a complaint to support at <mail>support@feredia.com</mail>."
     },
     "frais": {
       "title": "Delivery fees",
@@ -506,7 +506,7 @@
         "intro": "Returns follow this process:",
         "items": {
           "i1": "<b>Refusal at inspection</b> — If you notice a problem during step 1 (checking the products), refuse the delivery in the app. Select the rejection category and add a description.",
-          "i2": "<b>Complaint to support</b> — Write to support at <mail>support@sugu.pro</mail>, stating the order number and the reason for refusal.",
+          "i2": "<b>Complaint to support</b> — Write to support at <mail>support@feredia.com</mail>, stating the order number and the reason for refusal.",
           "i3": "<b>Photo evidence</b> — Take photos of the problem if possible. This evidence speeds up the handling of your complaint.",
           "i4": "<b>Return of the parcel</b> — The courier takes the parcel back and returns it to the seller.",
           "i5": "<b>Resolution</b> — The Feredia team reviews the complaint and proposes a resolution within <b>5 working days</b>."
@@ -514,7 +514,7 @@
       },
       "deadline": {
         "title": "7.3 Reporting deadline",
-        "text": "Problems should preferably be reported <b>at the time of delivery</b> (while checking the products). After delivery, a return request is sent to support at <mail>support@sugu.pro</mail> within <b>48 hours of delivery</b>, and within <b>24 hours</b> for fresh products. No cancellation, return or dispute request can be made directly from the site: it goes through support."
+        "text": "Problems should preferably be reported <b>at the time of delivery</b> (while checking the products). After delivery, a return request is sent to support at <mail>support@feredia.com</mail> within <b>48 hours of delivery</b>, and within <b>24 hours</b> for fresh products. No cancellation, return or dispute request can be made directly from the site: it goes through support."
       },
       "nonReturnable": {
         "title": "7.4 Non-returnable products",
@@ -563,7 +563,7 @@
       },
       "damaged": {
         "title": "9.2 Parcel damaged in transit",
-        "text": "If the parcel is visibly damaged when the courier arrives, <b>refuse the delivery</b> at the inspection step and select the reason “Damaged product”, then send your complaint to support at <mail>support@sugu.pro</mail>."
+        "text": "If the parcel is visibly damaged when the courier arrives, <b>refuse the delivery</b> at the inspection step and select the reason “Damaged product”, then send your complaint to support at <mail>support@feredia.com</mail>."
       },
       "change": {
         "title": "9.3 Change of delivery method",
@@ -574,7 +574,7 @@
       "title": "Delivery contact",
       "intro": "For any question about your delivery:",
       "team": "Feredia Customer Support",
-      "email": "Email: <mail>support@sugu.pro</mail>",
+      "email": "Email: <mail>support@feredia.com</mail>",
       "chat": "Live chat: <chat>open the support chat</chat>"
     },
     "crossLinks": {
@@ -620,7 +620,7 @@
         "company": "SCYENS SARL",
         "address": "Feredia contact address: 3252 Avenue Bobo Dioula, Guimbi Ouattara, Ouagadougou, Burkina Faso (a member State of the <b>AES</b>)",
         "zone": "Service area: 8 UEMOA countries — <b>AES</b> (Burkina Faso, Mali, Niger) and <b>ECOWAS (CEDEAO)</b> (Benin, Côte d'Ivoire, Guinea-Bissau, Senegal, Togo)",
-        "dpo": "DPO email: <mail>dpo@sugu.pro</mail>",
+        "dpo": "DPO email: <mail>dpo@feredia.com</mail>",
         "p2": "In accordance with the African Union's <b>Malabo Convention</b> (2014), a pan-African instrument common to the AES and ECOWAS countries, and with the <b>national data protection laws</b> in force in the UEMOA zone — in particular Burkina Faso's <b>Law No. 001-2021/AN</b> (law of the registered office, AES), Law No. 2013-015 in Mali (AES), Law No. 2017-28 in Niger (AES), Law No. 2017-547 in Côte d'Ivoire (ECOWAS), Law No. 2008-12 in Senegal (ECOWAS), Law No. 2017-20 in Benin (ECOWAS), Law No. 2019-014 in Togo (ECOWAS) and the national framework in Guinea-Bissau (ECOWAS) — Feredia undertakes to comply with all of its obligations, under the supervision of the data protection authority of the user's country of residence. <b>ECOWAS Supplementary Act A/SA.1/01/10</b> remains applicable in the countries that are still ECOWAS members; for the AES countries, the transposed national laws (derived from that framework) remain in force pending the adoption of a dedicated AES framework."
       },
       "collecte": {
@@ -826,7 +826,7 @@
           }
         },
         "howTitle": "How to exercise your rights",
-        "howText": "Send your request to <mail>dpo@sugu.pro</mail> with a copy of an identity document. We will reply within <b>30 days</b> at most.",
+        "howText": "Send your request to <mail>dpo@feredia.com</mail> with a copy of an identity document. We will reply within <b>30 days</b> at most.",
         "authority": "In the event of a dispute, you may refer the matter to the <b>data protection authority of your country of residence</b>:",
         "aesTitle": "AES countries:",
         "aes": {
@@ -881,7 +881,7 @@
         "title": "Contact",
         "intro": "For any question about your personal data:",
         "dpoTitle": "Data Protection Officer (DPO)",
-        "email": "Email: <mail>dpo@sugu.pro</mail>",
+        "email": "Email: <mail>dpo@feredia.com</mail>",
         "address": "Feredia contact address: 3252 Avenue Bobo Dioula, Ouagadougou, Burkina Faso"
       }
     },
@@ -992,7 +992,7 @@
       },
       "security": {
         "title": "3.3 Account security",
-        "p1": "The user is solely responsible for keeping their login credentials confidential. Any activity carried out under their account is presumed to have been carried out by them. In the event of unauthorised use, they must immediately inform Feredia at <mail>support@sugu.pro</mail>."
+        "p1": "The user is solely responsible for keeping their login credentials confidential. Any activity carried out under their account is presumed to have been carried out by them. In the event of unauthorised use, they must immediately inform Feredia at <mail>support@feredia.com</mail>."
       },
       "identity": {
         "title": "3.4 Identity verification",
@@ -1030,7 +1030,7 @@
       },
       "cancellation": {
         "title": "5.4 Cancellation",
-        "p1": "The buyer cannot cancel an order themselves on the platform. Any cancellation request is sent to Feredia support at <mail>support@sugu.pro</mail>, stating the order number; Feredia reviews it in light of the order's status. The seller may cancel before shipment (\"processing\" status at most). Repeated abusive cancellations affect the reliability score of the party concerned."
+        "p1": "The buyer cannot cancel an order themselves on the platform. Any cancellation request is sent to Feredia support at <mail>support@feredia.com</mail>, stating the order number; Feredia reviews it in light of the order's status. The seller may cancel before shipment (\"processing\" status at most). Repeated abusive cancellations affect the reliability score of the party concerned."
       }
     },
     "prix": {
@@ -1056,7 +1056,7 @@
       },
       "check": {
         "title": "7.2 Inspection of products",
-        "p1": "On receipt, the buyer <b>must inspect the products</b> in the presence of the courier. They may accept or refuse the products. In the event of refusal (damaged, non-compliant or missing product), the parcel is returned to the seller and the buyer sends their claim to support at <mail>support@sugu.pro</mail>."
+        "p1": "On receipt, the buyer <b>must inspect the products</b> in the presence of the courier. They may accept or refuse the products. In the event of refusal (damaged, non-compliant or missing product), the parcel is returned to the seller and the buyer sends their claim to support at <mail>support@feredia.com</mail>."
       },
       "cod": {
         "title": "7.3 COD payment",
@@ -1102,7 +1102,7 @@
       "title": "Disputes and claims",
       "claims": {
         "title": "9.1 Claims",
-        "p1": "If there is a problem with an order (non-compliant, damaged or missing product), the buyer sends their claim to Feredia support at <mail>support@sugu.pro</mail>, stating the order number and, if possible, including photos of the problem. No dispute can be opened directly from the customer area.",
+        "p1": "If there is a problem with an order (non-compliant, damaged or missing product), the buyer sends their claim to Feredia support at <mail>support@feredia.com</mail>, stating the order number and, if possible, including photos of the problem. No dispute can be opened directly from the customer area.",
         "p2": "A return request is made within <b>48 hours of delivery</b>, and within <b>24 hours</b> for fresh products."
       },
       "mediation": {
@@ -1148,7 +1148,7 @@
         "i4": "Inspect the products <b>in the presence of the courier</b> before paying",
         "i5": "Pay the exact order amount (COD)",
         "i6": "Only give the delivery code <b>after</b> inspection and payment",
-        "i7": "Report any problem to support (support@sugu.pro) within <b>48 hours of delivery</b> (24 hours for fresh products)",
+        "i7": "Report any problem to support (support@feredia.com) within <b>48 hours of delivery</b> (24 hours for fresh products)",
         "i8": "Not use the platform for fraudulent purposes (fake orders, abusive claims)"
       }
     },

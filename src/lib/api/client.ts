@@ -19,6 +19,7 @@
  */
 
 import { DEFAULT_LOCALE, normalizeLocale } from "@/i18n/locales";
+import { parseMarketplaceJson } from "@/lib/marketplace-domains";
 import type { z } from "zod";
 import {
   API_BASE_URL,
@@ -216,12 +217,12 @@ function toBffUrl(url: string): string {
   return `/api/backend${target.pathname}${target.search}`;
 }
 
-async function safeParseJson(response: Response): Promise<unknown> {
+async function safeParseJson(response: Response, normalizeLinks = false): Promise<unknown> {
   const text = await response.text();
   if (!text.trim()) return null;
 
   try {
-    return JSON.parse(text);
+    return normalizeLinks ? parseMarketplaceJson(text) : JSON.parse(text);
   } catch {
     throw new ApiError({
       status: response.status,
@@ -370,7 +371,7 @@ async function executeRequest<T>(
     }
 
     // ─ Parse response ─────────────────────────────────────
-    const data = await safeParseJson(response);
+    const data = await safeParseJson(response, method === "GET");
 
     // ─ Zod validation (optional) ──────────────────────────
     if (schema) {

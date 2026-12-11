@@ -1,5 +1,5 @@
 /**
- * No test may reach a real Sugu host (audit M7): a test without a mock for an
+ * No test may reach a real Feredia or legacy host (audit M7): a test without a mock for an
  * API call would otherwise read — or write — production data.
  *
  * Wraps the global fetch once, before any test file runs. A test that stubs
@@ -8,7 +8,7 @@
  * fails loudly instead of going out.
  */
 
-const GUARDED_HOSTS = /(^|\.)(mysugu\.com|sugu\.pro)$/i;
+const GUARDED_HOSTS = /(^|\.)(myferedia\.com|feredia\.com|mysugu\.com|sugu\.pro)$/i;
 
 export function isGuardedUrl(input: RequestInfo | URL): boolean {
   try {

@@ -78,7 +78,7 @@ describe("trust badges", () => {
     const text = JSON.stringify(TRUST_BADGES);
 
     expect(text).not.toMatch(/gratuit|24\s?\/\s?7|100\s?%|satisfaction/i);
-    expect(text).not.toMatch(/\+226|contact@sugu\.pro/);
-    expect(text).toContain("support@sugu.pro");
+    expect(text).not.toMatch(/\+226|contact@feredia\.com/);
+    expect(text).toContain("support@feredia.com");
   });
 });

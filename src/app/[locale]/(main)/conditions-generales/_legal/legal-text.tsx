@@ -6,7 +6,7 @@
  * rendus avec t.rich et les balises ci-dessous :
  *   <b>…</b>     gras
  *   <code>…</code> code (numéro de commande…)
- *   <mail>adresse@sugu.pro</mail>  lien mailto: vers l'adresse écrite
+ *   <mail>adresse@feredia.com</mail>  lien mailto: vers l'adresse écrite
  *   <chat>…</chat>  lien vers le chat support
  * Une page ajoute ses propres liens avec pageLink / externalLink.
  */

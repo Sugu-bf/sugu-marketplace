@@ -11,6 +11,7 @@ import { SITE_URL, SEO } from "@/lib/constants";
 import { publisherJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { readPublicContent } from "@/lib/marketplace-domains";
 import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { CacheTags } from "@/lib/api/cache";
 import {
@@ -76,7 +77,7 @@ async function fetchPost(slug: string, locale: Locale): Promise<BlogPostData | n
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`[Blog] API answered ${res.status} for a post`);
-  const data: BlogPostResponse = await res.json();
+  const data: BlogPostResponse = await readPublicContent(res);
   return data.post;
 }
 

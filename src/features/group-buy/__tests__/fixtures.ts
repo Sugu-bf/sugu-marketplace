@@ -39,7 +39,7 @@ export function groupDetail(overrides: Partial<GroupBuyDetail> = {}): GroupBuyDe
     store: { name: "Boutique Wend-Kuuni", slug: "wend-kuuni" },
     initiator_name: "Awa K.",
     city: "Ouagadougou",
-    share_url: "https://sugu.pro/groupe/K7M2Q9XA",
+    share_url: "https://feredia.com/groupe/K7M2Q9XA",
     opens_at: "2026-11-05T12:00:00+00:00",
     members: [
       { name: "Awa K.", qty: 1, is_initiator: true, has_ordered: false },

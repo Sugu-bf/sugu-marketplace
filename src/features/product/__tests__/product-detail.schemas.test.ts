@@ -28,7 +28,7 @@ const MOCK_API_PRODUCT = {
   description_html: "<p>Tomates bio cultivées localement, 100% naturelles.</p>",
   media: {
     images: [
-      { url: "https://cdn.sugu.pro/products/tomates.jpg", alt: "Tomates bio" },
+      { url: "https://cdn.feredia.com/products/tomates.jpg", alt: "Tomates bio" },
     ],
     video_url: null,
   },

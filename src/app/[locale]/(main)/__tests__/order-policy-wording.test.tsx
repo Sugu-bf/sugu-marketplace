@@ -2,7 +2,7 @@
 /**
  * The terms, the delivery and returns policy and the account FAQ promise
  * nothing the site does not do (P1-20): a buyer cannot cancel an order nor
- * open a dispute from the site — such a request goes to support@sugu.pro. A
+ * open a dispute from the site — such a request goes to support@feredia.com. A
  * return is asked within 48 h of the delivery, 24 h for fresh products, and
  * a seller's wallet is credited from 72 h after the delivery, not at 72 h.
  */
@@ -40,7 +40,7 @@ describe("terms of sale", () => {
     const { container } = render(<TermsPage />);
     const mailto = Array.from(container.querySelectorAll("a[href^='mailto:']")).map((a) => a.getAttribute("href"));
     expect(mailto.length).toBeGreaterThanOrEqual(3);
-    expect(new Set(mailto)).toEqual(new Set(["mailto:support@sugu.pro"]));
+    expect(new Set(mailto)).toEqual(new Set(["mailto:support@feredia.com"]));
   });
 
   it("gives the return window: 48 h after the delivery, 24 h for fresh products", () => {
@@ -59,7 +59,7 @@ describe("delivery and returns policy", () => {
   it("routes claims and returns to the support, within 48 h (24 h fresh)", () => {
     const page = text(<DeliveryPolicyPage />);
     for (const pattern of SELF_SERVICE_PROMISES) expect(page).not.toMatch(pattern);
-    expect(page).toMatch(/demande de retour est adressée au support à support@sugu\.pro dans les 48 heures suivant la livraison, et dans les 24 heures pour les produits frais/);
+    expect(page).toMatch(/demande de retour est adressée au support à support@feredia\.com dans les 48 heures suivant la livraison, et dans les 24 heures pour les produits frais/);
     expect(page).toMatch(/ne peut être faite directement depuis le site : elle passe par le support/);
   });
 });
@@ -71,13 +71,13 @@ describe("account FAQ", () => {
     expect(answers).not.toMatch(/Vous pouvez modifier ou annuler/);
     expect(answers).toMatch(/ne peut pas être modifiée ni annulée depuis le site/);
     expect(answers).toMatch(/48 h suivant la livraison, ou dans les 24 h pour les produits frais/);
-    expect(answers).toMatch(/support@sugu\.pro/);
+    expect(answers).toMatch(/support@feredia\.com/);
   });
 });
 
 describe("branding fallback", () => {
   it("publishes the support address and no phone", () => {
-    expect(BRANDING_FALLBACK.site.support_email).toBe("support@sugu.pro");
+    expect(BRANDING_FALLBACK.site.support_email).toBe("support@feredia.com");
     expect(BRANDING_FALLBACK.site.support_phone).toBeNull();
   });
 });

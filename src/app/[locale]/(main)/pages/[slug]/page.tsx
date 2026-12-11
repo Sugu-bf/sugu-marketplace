@@ -7,6 +7,7 @@ import { languageAlternates, localizedPath } from "@/lib/metadata";
 import { SITE_URL, SEO } from "@/lib/constants";
 import { API_CONTENT_TIMEOUT_MS } from "@/lib/api/config";
 import { publicUrl } from "@/lib/api/endpoints";
+import { readPublicContent } from "@/lib/marketplace-domains";
 import { contentLocaleHeaders } from "@/lib/api/content-locale";
 import { CacheTags } from "@/lib/api/cache";
 import {
@@ -63,7 +64,7 @@ async function fetchCmsPage(slug: string, locale: Locale): Promise<CmsPageData |
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`[CMS] API answered ${res.status} for a page`);
-  const data: CmsApiResponse = await res.json();
+  const data: CmsApiResponse = await readPublicContent(res);
   return data.page;
 }
 

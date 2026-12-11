@@ -315,7 +315,7 @@ export interface RegisterParams {
   email?: string;
   /** Méthode téléphone (par défaut sur la marketplace) */
   phone_e164?: string;
-  /** Toujours "buyer" sur la marketplace. Les vendeurs ont pro.sugu.pro */
+  /** Toujours "buyer" sur la marketplace. Les vendeurs ont pro.feredia.com */
   user_type?: "buyer";
   referral_code?: string;
   /**

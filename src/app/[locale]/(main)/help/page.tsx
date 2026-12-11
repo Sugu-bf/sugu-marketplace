@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { createMetadata } from "@/lib/metadata";
+import { CONTACT } from "@/lib/constants";
 import type { Locale } from "@/i18n/locales";
 import { Container, Breadcrumb, buttonVariants } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
@@ -58,7 +59,7 @@ export default async function HelpCenterPage({ params }: { params: Promise<{ loc
             <div className="rounded-2xl border border-border-light bg-background p-5 sm:p-6">
               <h2 className="text-base font-bold text-foreground mb-4">{t("contactTitle")}</h2>
               <div className="space-y-3">
-                <ContactRow icon={<Mail size={16} />} label={t("email")} value="support@sugu.pro" href="mailto:support@sugu.pro" />
+                <ContactRow icon={<Mail size={16} />} label={t("email")} value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
               </div>
             </div>
 

@@ -21,6 +21,7 @@ import type {
   FaqItem,
 } from "../api/account.types";
 import { isApiError } from "@/lib/api";
+import { CONTACT } from "@/lib/constants";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 
@@ -29,10 +30,10 @@ import { redirect } from "@/i18n/navigation";
 const FAQ_ITEMS: FaqItem[] = [
   { id: 1, question: "Comment passer une commande ?", answer: "Ajoutez des produits à votre panier, accédez au panier, choisissez votre adresse et méthode de livraison, puis procédez au paiement.", category: "Commandes" },
   { id: 2, question: "Quels sont les délais de livraison ?", answer: "Les délais dépendent de l'agence de livraison et de la destination ; ils sont indiqués au moment de la commande.", category: "Livraison" },
-  { id: 3, question: "Comment modifier ou annuler une commande ?", answer: "Une commande ne peut pas être modifiée ni annulée depuis le site. Pour toute demande, écrivez au support à support@sugu.pro en indiquant le numéro de la commande.", category: "Commandes" },
+  { id: 3, question: "Comment modifier ou annuler une commande ?", answer: `Une commande ne peut pas être modifiée ni annulée depuis le site. Pour toute demande, écrivez au support à ${CONTACT.email} en indiquant le numéro de la commande.`, category: "Commandes" },
   { id: 4, question: "Quels modes de paiement acceptez-vous ?", answer: "Le paiement en ligne se fait par Mobile Money ; selon la commande, le paiement à la livraison est aussi proposé.", category: "Paiement" },
-  { id: 5, question: "Comment contacter le service client ?", answer: "Écrivez-nous à support@sugu.pro, ou utilisez le chat en ligne de votre compte.", category: "Support" },
-  { id: 6, question: "Puis-je retourner un produit ?", answer: "Oui : écrivez au support à support@sugu.pro dans les 48 h suivant la livraison, ou dans les 24 h pour les produits frais, en indiquant le numéro de la commande.", category: "Retours" },
+  { id: 5, question: "Comment contacter le service client ?", answer: `Écrivez-nous à ${CONTACT.email}, ou utilisez le chat en ligne de votre compte.`, category: "Support" },
+  { id: 6, question: "Puis-je retourner un produit ?", answer: `Oui : écrivez au support à ${CONTACT.email} dans les 48 h suivant la livraison, ou dans les 24 h pour les produits frais, en indiquant le numéro de la commande.`, category: "Retours" },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────

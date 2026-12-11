@@ -1,4 +1,5 @@
 import { formatMoney, formatNumber } from "@/i18n/format";
+import { CDN_HOST, marketplaceUrl } from "./marketplace-domains";
 import { DEFAULT_LOCALE, normalizeLocale, type Locale } from "@/i18n/locales";
 import frCommon from "../../messages/fr/common.json";
 import enCommon from "../../messages/en/common.json";
@@ -9,24 +10,19 @@ export const PUBLISHER = { name: "SCYENS SARL", url: "https://scyens.com/" } as 
 export const SITE_TAGLINE = "La plus grande plateforme de vente en ligne";
 /** The site's public origin: NEXT_PUBLIC_APP_URL, the one variable for it. */
 const configuredSiteUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://feredia.com").replace(/\/+$/, "");
-const publicAliases: Record<string, string> = {
-  "https://sugu.pro": "https://feredia.com",
-  "https://www.sugu.pro": "https://feredia.com",
-  "https://zk47m.sugu.pro": "https://zk47m.feredia.com",
-};
-export const SITE_URL = publicAliases[configuredSiteUrl] ?? configuredSiteUrl;
+export const SITE_URL = marketplaceUrl(configuredSiteUrl);
 export const IS_STAGING = SITE_URL === "https://zk47m.feredia.com";
-export const CDN_URL = "https://cdn.sugu.pro";
+export const CDN_URL = `https://${CDN_HOST}`;
 
 // ─── Analytics ───────────────────────────────────────────────
 /** Facebook / Meta Pixel ID. Set NEXT_PUBLIC_META_PIXEL_ID in .env.local */
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 
 // ─── Contact ─────────────────────────────────────────────────
-// No phone: Sugu has no published number yet (the placeholder was removed).
+// No phone: Feredia has no published number yet (the placeholder was removed).
 // One public address, the support one.
 export const CONTACT = {
-  email: "support@sugu.pro",
+  email: "support@feredia.com",
   address: "3252 Bobo Dioula Avenue, Guimbi Ouattara koko, Burkina Faso",
 } as const;
 

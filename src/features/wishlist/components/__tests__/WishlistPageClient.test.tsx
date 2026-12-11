@@ -50,7 +50,7 @@ const FAV_URL = (id: string) => `${API_BASE_URL}/api/v1/mobile/favorites/${id}`;
 const ITEM_A = {
   product_id: "01HZ_PRODUCT_A",
   name: "Téléphone Feredia Partenaires",
-  image_url: "https://cdn.sugu.pro/products/phone.jpg",
+  image_url: "https://cdn.feredia.com/products/phone.jpg",
   price: 150000, // centimes → 1500 F
 };
 

@@ -9,9 +9,9 @@ import { resolveHomeHref } from "../services/api-home-service";
 describe("resolveHomeHref", () => {
   it.each([
     ["/category/mode", "/category/mode"],
-    ["https://sugu.pro/search?q=pagne", "https://sugu.pro/search?q=pagne"],
+    ["https://sugu.pro/search?q=pagne", "https://feredia.com/search?q=pagne"],
     ["  /stores  ", "/stores"],
-  ])("keeps %s", (url, expected) => {
+  ])("resolves %s", (url, expected) => {
     expect(resolveHomeHref(url)).toBe(expected);
   });
 

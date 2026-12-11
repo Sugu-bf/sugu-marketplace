@@ -46,6 +46,7 @@ import type {
   ApiDealOfWeekProduct,
 } from "../api/home.schemas";
 import { TRUST_BADGES } from "../content/trust-badges";
+import { marketplaceUrl } from "@/lib/marketplace-domains";
 
 /**
  * Link of a banner (`cta_url`, set in the admin) → an href the page can use.
@@ -60,7 +61,7 @@ export function resolveHomeHref(url?: string | null, fallback = "/search"): stri
   if (href.startsWith("/")) return href.startsWith("//") || href.startsWith("/\\") ? fallback : href;
   try {
     const parsed = new URL(href);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : fallback;
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? marketplaceUrl(parsed.href) : fallback;
   } catch {
     return fallback;
   }

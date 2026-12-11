@@ -46,13 +46,13 @@ describe("header.schemas", () => {
       parent_id: null,
       depth: 0,
       product_count: 42,
-      icon_url: "https://cdn.sugu.pro/category-icons/abc123/icon/monitor.svg",
+      icon_url: "https://cdn.feredia.com/category-icons/abc123/icon/monitor.svg",
       children: [
         {
           id: "def456",
           name: "Smartphones",
           slug: "smartphones",
-          image: "https://cdn.sugu.pro/cats/smartphones.jpg",
+          image: "https://cdn.feredia.com/cats/smartphones.jpg",
           parent_id: "abc123",
           depth: 1,
         },
@@ -76,7 +76,7 @@ describe("header.schemas", () => {
       line_total: 5000,
       name: "Fraises Bio",
       variant_title: null,
-      image: "https://cdn.sugu.pro/img.jpg",
+      image: "https://cdn.feredia.com/img.jpg",
       product_slug: "fraises-bio",
       currency: "XOF",
     };

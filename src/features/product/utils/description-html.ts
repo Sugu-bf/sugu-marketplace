@@ -1,3 +1,5 @@
+import { CDN_HOST, LEGACY_CDN_HOST, marketplaceCopy, marketplaceUrl } from "@/lib/marketplace-domains";
+
 /**
  * Product description → HTML for the description tab.
  *
@@ -6,7 +8,7 @@
  * barrier and never builds markup out of untrusted text without escaping it:
  *
  * - markup is rendered only when every tag is an expected formatting tag, with
- *   no handler, style, script URL, and only pictures from the Sugu CDN;
+ *   no handler, style, script URL, and only pictures from the Feredia CDN;
  *   anything else is shown as plain text;
  * - a description without markup (or the short description, which is plain
  *   text) is escaped first; markdown pictures `![alt](url)` and bare picture
@@ -14,7 +16,7 @@
  */
 
 /** Hosts a description picture may come from (exact match, https only). */
-export const DESCRIPTION_IMAGE_HOSTS: readonly string[] = ["cdn.sugu.pro", "cdn.feredia.com"];
+export const DESCRIPTION_IMAGE_HOSTS: readonly string[] = [LEGACY_CDN_HOST, CDN_HOST];
 
 const ALLOWED_TAGS = new Set([
   "p", "br", "hr", "strong", "b", "em", "i", "u", "s", "del", "mark", "span",
@@ -72,7 +74,7 @@ export function allowedImageUrl(raw: string): string | null {
   }
   if (url.protocol !== "https:" || url.username || url.password) return null;
   if (!DESCRIPTION_IMAGE_HOSTS.includes(url.hostname.toLowerCase())) return null;
-  return url.href;
+  return marketplaceUrl(url.href);
 }
 
 function imgTag(src: string, alt: string): string {
@@ -127,7 +129,7 @@ function formatText(htmlText: string): string {
 export function formatDescriptionHtml(descriptionHtml: string | null | undefined, plainText = ""): string {
   if (descriptionHtml) {
     if (!/<[a-zA-Z!/]/.test(descriptionHtml)) return formatText(escapeHtmlText(descriptionHtml));
-    return isSafeMarkup(descriptionHtml) ? descriptionHtml : markupAsText(descriptionHtml);
+    return isSafeMarkup(descriptionHtml) ? marketplaceCopy(descriptionHtml) : markupAsText(descriptionHtml);
   }
   return plainText ? formatText(escapeHtml(plainText)) : "";
 }

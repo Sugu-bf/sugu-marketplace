@@ -22,7 +22,7 @@ describe("SafeImage", () => {
 
   it("sends declared production hosts through the optimizer", () => {
     render(<SafeImage src="https://cdn.sugu.pro/p/riz.png" alt="Riz" width={200} height={200} />);
-    expect(screen.getByRole("img", { name: "Riz" }).getAttribute("src")).toContain("/_next/image?url=");
+    expect(screen.getByRole("img", { name: "Riz" }).getAttribute("src")).toContain("/_next/image?url=" + encodeURIComponent("https://cdn.feredia.com/p/riz.png"));
   });
 
   it("shows the local placeholder when the URL is missing or unusable", () => {

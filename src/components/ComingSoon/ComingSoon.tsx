@@ -701,7 +701,7 @@ export default function ComingSoon() {
             <div className={s.modalHero}>
                <div className={s.modalHeroIllustration}>
                  <Image 
-                   src="https://cdn.sugu.pro/p/seller-hero.png" 
+                   src="https://cdn.feredia.com/p/seller-hero.png"
                    alt={t("seller.imageAlt")}
                    width={180} 
                    height={180} 

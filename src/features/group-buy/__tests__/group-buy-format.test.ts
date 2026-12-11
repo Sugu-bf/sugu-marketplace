@@ -76,7 +76,7 @@ describe("group buy formats", () => {
   });
 
   it("adds the sharer's own code to the link, and only that", () => {
-    expect(shareLinkOf("https://sugu.pro/groupe/K7M2Q9XA", "AWA42")).toBe("https://sugu.pro/groupe/K7M2Q9XA?ref=AWA42");
-    expect(shareLinkOf("https://sugu.pro/groupe/K7M2Q9XA", null)).toBe("https://sugu.pro/groupe/K7M2Q9XA");
+    expect(shareLinkOf("https://sugu.pro/groupe/K7M2Q9XA", "AWA42")).toBe("https://feredia.com/groupe/K7M2Q9XA?ref=AWA42");
+    expect(shareLinkOf("https://sugu.pro/groupe/K7M2Q9XA", null)).toBe("https://feredia.com/groupe/K7M2Q9XA");
   });
 });

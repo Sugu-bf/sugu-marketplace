@@ -1,4 +1,6 @@
 import type { BrandingData, MarketplaceConfig } from "./branding.types";
+import { CONTACT } from "@/lib/constants";
+import { readPublicContent } from "@/lib/marketplace-domains";
 import { API_CONTENT_TIMEOUT_MS } from "./api/config";
 import { publicUrl } from "./api/endpoints";
 import { CacheTags } from "./api/cache";
@@ -19,7 +21,7 @@ export const BRANDING_FALLBACK: BrandingData = {
   site: {
     name: "Feredia",
     tagline: "La plus grande plateforme de vente en ligne",
-    support_email: "support@sugu.pro",
+    support_email: CONTACT.email,
     support_phone: null,
   },
   logos: {
@@ -91,7 +93,7 @@ export async function fetchBranding(locale: string = DEFAULT_LOCALE): Promise<Br
       return BRANDING_FALLBACK;
     }
 
-    const data: MarketplaceConfig = await res.json();
+    const data: MarketplaceConfig = await readPublicContent(res);
 
     if (!data?.branding) {
       console.warn("[Branding] No branding section in response, using fallback");

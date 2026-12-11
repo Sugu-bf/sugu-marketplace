@@ -88,17 +88,17 @@ describe("redirectTarget", () => {
   it("keeps the visitor's query when the rule has none", () => {
     const target = redirectTarget(
       { destination: "/category/fruits", statusCode: 301 },
-      "https://sugu.pro/fruits?utm_source=x",
+      "https://feredia.com/fruits?utm_source=x",
     );
-    expect(target.toString()).toBe("https://sugu.pro/category/fruits?utm_source=x");
+    expect(target.toString()).toBe("https://feredia.com/category/fruits?utm_source=x");
   });
 
   it("keeps the rule's own query", () => {
     const target = redirectTarget(
       { destination: "/search?q=fruits", statusCode: 301 },
-      "https://sugu.pro/fruits?utm_source=x",
+      "https://feredia.com/fruits?utm_source=x",
     );
-    expect(target.toString()).toBe("https://sugu.pro/search?q=fruits");
+    expect(target.toString()).toBe("https://feredia.com/search?q=fruits");
   });
 });
 

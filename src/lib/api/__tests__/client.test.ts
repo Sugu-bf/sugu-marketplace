@@ -36,6 +36,28 @@ describe("api.get", () => {
     expect(mockFetch).toHaveBeenCalledOnce();
   });
 
+  it("updates media and share links on read without changing identities or payment URLs", async () => {
+    const privateFields = {
+      email: "support@sugu.pro",
+      token: "https://sugu.pro/opaque",
+      payment_url: "https://sugu.pro/payments/return",
+      message: "https://sugu.pro/",
+    };
+    mockFetch.mockResolvedValueOnce(jsonResponse({
+      ...privateFields,
+      items: [{ icon_url: "https://cdn.sugu.pro/p/a.svg", image: "https://cdn.sugu.pro/p/a.svg" }],
+      logo: { url: "https://cdn.sugu.pro/s/b.png" },
+      referral_link: "https://sugu.pro/r/abc?key=1",
+    }));
+    const { data } = await api.get(buildApiUrl("/api/v1/categories"));
+    expect(data).toEqual({
+      ...privateFields,
+      items: [{ icon_url: "https://cdn.feredia.com/p/a.svg", image: "https://cdn.feredia.com/p/a.svg" }],
+      logo: { url: "https://cdn.feredia.com/s/b.png" },
+      referral_link: "https://feredia.com/r/abc?key=1",
+    });
+  });
+
   it("should include Accept: application/json header", async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse({}));
 

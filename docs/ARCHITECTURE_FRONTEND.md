@@ -331,7 +331,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 - Toujours `next/image` — jamais de `<img>`
 - Props obligatoires : `alt`, `sizes` (calculé), `priority` (LCP uniquement)
 - Format : avif/webp automatique via config
-- Remote patterns : `cdn.sugu.pro` configuré
+- Remote patterns : `cdn.feredia.com` configuré
 
 ### Bundle
 
@@ -390,7 +390,7 @@ public/
 
 ### Règles
 
-1. Images locales dans `public/` — les images CDN utilisent `cdn.sugu.pro`
+1. Images locales dans `public/` — les images CDN utilisent `cdn.feredia.com`
 2. Toujours `next/image` avec `alt` descriptif
 3. `sizes` calculé selon le layout (ex: `"(max-width: 640px) 100vw, 33vw"`)
 4. `priority` uniquement pour les images above-the-fold (LCP)

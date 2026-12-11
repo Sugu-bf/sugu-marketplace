@@ -1,3 +1,5 @@
+import { CDN_HOST, LEGACY_CDN_HOST } from "../marketplace-domains";
+
 /**
  * Security headers sent with every response of the site (audit P1-12).
  *
@@ -41,7 +43,7 @@ const META_PIXEL_ENDPOINT = "https://www.facebook.com";
 /** Google Identity Services: script, stylesheet, iframe and token endpoint. */
 const GOOGLE_IDENTITY = "https://accounts.google.com";
 
-const CDN_ORIGINS = ["https://cdn.sugu.pro", "https://cdn.feredia.com"];
+const CDN_ORIGINS = [`https://${LEGACY_CDN_HOST}`, `https://${CDN_HOST}`];
 
 /** Reverse geocoding used by the pre-launch seller form. */
 const GEOCODER = "https://nominatim.openstreetmap.org";

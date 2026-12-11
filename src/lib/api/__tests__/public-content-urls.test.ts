@@ -38,6 +38,14 @@ afterEach(() => {
 });
 
 describe("public content URLs", () => {
+  it("updates old official addresses from the FAQ and branding before rendering", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ faqs: [{ answer: "fraude@sugu.pro" }] }));
+    expect(await queryFaqItems("en")).toEqual([{ answer: "fraude@feredia.com" }]);
+
+    fetchMock.mockResolvedValueOnce(jsonResponse({ branding: { site: { support_email: "support@sugu.pro" } } }));
+    expect((await fetchBranding("en")).site.support_email).toBe("support@feredia.com");
+  });
+
   it("fetches the FAQ under /api/v1/public, with a timeout", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ faqs: [] }));
 

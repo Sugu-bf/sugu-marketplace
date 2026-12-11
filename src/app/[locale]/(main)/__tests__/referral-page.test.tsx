@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Referral rewards do not exist yet (no referral is recorded, no reward is
- * paid, the share link `sugu.pro/r/{code}` has no page). The page says the
+ * paid, the share link `feredia.com/r/{code}` has no page). The page says the
  * programme is coming, and shows no code, figure, reward or link.
  */
 import { describe, expect, it } from "vitest";

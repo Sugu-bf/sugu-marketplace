@@ -12,7 +12,7 @@
  *
  * TOKEN STRATEGY:
  * The `guest_cart` cookie uses SameSite=Lax, which browsers do NOT send
- * on cross-site fetch() (sugu.pro → api.mysugu.com). To work around this,
+ * on cross-site fetch() (feredia.com → api.myferedia.com). To work around this,
  * we persist the cart token in localStorage and send it as `X-Cart-Token`
  * header. The backend's CartResolver already accepts this header.
  */

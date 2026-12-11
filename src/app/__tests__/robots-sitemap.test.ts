@@ -4,7 +4,7 @@
  *
  * `Allow: /` next to `Disallow: /`: same length, so Allow won and the whole
  * site was open to crawlers. And the sitemaps listed /vendeurs,
- * /agences-de-livraison and /coursiers, canonicalised to pro.sugu.pro.
+ * /agences-de-livraison and /coursiers, canonicalised to pro.feredia.com.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
 import robots from "../robots";
@@ -63,7 +63,7 @@ describe("robots.txt during coming soon", () => {
 });
 
 describe("sitemap paths", () => {
-  it("list no page canonicalised to pro.sugu.pro", () => {
+  it("list no page canonicalised to pro.feredia.com", () => {
     for (const path of ["/vendeurs", "/agences-de-livraison", "/coursiers"]) {
       expect(comingSoonSitemapPaths()).not.toContain(path);
     }

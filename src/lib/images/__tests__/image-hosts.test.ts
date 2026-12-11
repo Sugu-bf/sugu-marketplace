@@ -45,9 +45,9 @@ describe("parseImageHosts (NEXT_PUBLIC_IMAGE_HOSTS)", () => {
 
 describe("normalizeImageSrc", () => {
   it("keeps usable URLs and drops the rest", () => {
-    expect(normalizeImageSrc("https://cdn.sugu.pro/p/a.png")).toBe("https://cdn.sugu.pro/p/a.png");
+    expect(normalizeImageSrc("https://cdn.sugu.pro/p/a.png")).toBe("https://cdn.feredia.com/p/a.png");
     expect(normalizeImageSrc("/images/fallback-product.png")).toBe("/images/fallback-product.png");
-    expect(normalizeImageSrc("//cdn.sugu.pro/a.png")).toBe("https://cdn.sugu.pro/a.png");
+    expect(normalizeImageSrc("//cdn.sugu.pro/a.png")).toBe("https://cdn.feredia.com/a.png");
     expect(normalizeImageSrc("data:image/png;base64,AAA")).toBe("data:image/png;base64,AAA");
     expect(normalizeImageSrc("  ")).toBeNull();
     expect(normalizeImageSrc(null)).toBeNull();

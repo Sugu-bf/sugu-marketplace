@@ -57,7 +57,7 @@ describe("formatDescriptionHtml — sanitized HTML of the API", () => {
     const clean =
       `<h2>Tailles</h2><p>Fait <strong>main</strong></p><img src="https://${host}/s/a.png" alt="Broderie">`
       + '<table><tbody><tr><th colspan="1" rowspan="1">Taille</th></tr></tbody></table>';
-    expect(formatDescriptionHtml(clean)).toBe(clean);
+    expect(formatDescriptionHtml(clean)).toBe(clean.replace(host, "cdn.feredia.com"));
   });
 });
 
@@ -66,7 +66,7 @@ describe("formatDescriptionHtml — plain text", () => {
     const html = formatDescriptionHtml('![x"/onerror=alert(1)//](https://cdn.sugu.pro/media/42)');
     expectInert(html);
     const img = render(html).querySelector("img");
-    expect(img?.getAttribute("src")).toBe("https://cdn.sugu.pro/media/42");
+    expect(img?.getAttribute("src")).toBe("https://cdn.feredia.com/media/42");
     expect(img?.getAttribute("alt")).toBe('x"/onerror=alert(1)//');
   });
 
@@ -89,7 +89,7 @@ describe("formatDescriptionHtml — plain text", () => {
 
 describe("allowedImageUrl", () => {
   it.each([
-    ["https://cdn.sugu.pro/a.png", "https://cdn.sugu.pro/a.png"],
+    ["https://cdn.sugu.pro/a.png", "https://cdn.feredia.com/a.png"],
     ["https://evilsugu.pro/a.png", null],
     ["https://cdn.sugu.pro.evil.com/a.png", null],
     ["http://cdn.sugu.pro/a.png", null],

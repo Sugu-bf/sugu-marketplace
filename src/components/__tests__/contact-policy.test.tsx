@@ -2,8 +2,8 @@
 /**
  * P0-17 (audit 2026-10-29): the footer of every page, the account FAQ, the
  * account page and the branding fallback still gave a phone number
- * (+226 64 52 89 58), contact@sugu.pro and a "Support 24/7" promise, against
- * the contact policy of 2fd0860: one public address, support@sugu.pro.
+ * (+226 64 52 89 58), contact@feredia.com and a "Support 24/7" promise, against
+ * the contact policy of 2fd0860: one public address, support@feredia.com.
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@/test/render";
@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({}),
 }));
 
-const INVENTED = [/\+226/, /contact@sugu\.pro/, /24\s?\/\s?7/, /Visa|Mastercard/];
+const INVENTED = [/\+226/, /contact@feredia\.com/, /24\s?\/\s?7/, /Visa|Mastercard/];
 
 function expectOnlySupportAddress(text: string) {
   for (const pattern of INVENTED) {
@@ -34,23 +34,23 @@ describe("contact policy", () => {
     const { container } = render(<Footer />);
 
     expectOnlySupportAddress(container.textContent ?? "");
-    expect(container.querySelector('a[href="mailto:support@sugu.pro"]')).not.toBeNull();
+    expect(container.querySelector('a[href="mailto:support@feredia.com"]')).not.toBeNull();
   });
 
   it("answers the account FAQ with the support address only", async () => {
     const faq = await queryFaqItems();
 
     expectOnlySupportAddress(JSON.stringify(faq));
-    expect(JSON.stringify(faq)).toContain("support@sugu.pro");
+    expect(JSON.stringify(faq)).toContain("support@feredia.com");
   });
 
   it("falls back to the support address and no phone when the branding API is down", () => {
-    expect(BRANDING_FALLBACK.site.support_email).toBe("support@sugu.pro");
+    expect(BRANDING_FALLBACK.site.support_email).toBe("support@feredia.com");
     expect(BRANDING_FALLBACK.site.support_phone).toBeNull();
   });
 
   it("publishes the support address in the structured data", () => {
-    expect(CONTACT.email).toBe("support@sugu.pro");
-    expect((organizationJsonLd().contactPoint as Record<string, unknown>).email).toBe("support@sugu.pro");
+    expect(CONTACT.email).toBe("support@feredia.com");
+    expect((organizationJsonLd().contactPoint as Record<string, unknown>).email).toBe("support@feredia.com");
   });
 });
