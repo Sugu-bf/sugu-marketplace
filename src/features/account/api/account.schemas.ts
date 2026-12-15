@@ -211,6 +211,16 @@ export const ApiCodeSentResponseSchema = z.object({
   }),
 });
 
+/** The current number confirmed: a short-lived proof to send with the new one. */
+export const ApiCurrentPhoneProofResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z.object({
+    current_phone_proof: z.string(),
+    expires_in: z.number(),
+  }),
+});
+
 export const ApiMarkedReadResponseSchema = z.object({
   success: z.boolean(),
   message: z.string(),

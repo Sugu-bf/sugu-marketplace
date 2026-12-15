@@ -72,6 +72,8 @@
   "phoneChange": {
     "title": "Change number",
     "intro": "You use your number to sign in. We text a code to the new number: it only changes once that code is confirmed.",
+    "currentIntro": "Your current number, <strong>{phone}</strong>, is how you sign in. To change it, first confirm the code we text to it.",
+    "currentCodeSentTo": "Code sent to your current number, <strong>{phone}</strong>",
     "newNumber": "New number",
     "hint": "International format (e.g. +22670000000)",
     "codeSentTo": "Code sent to <strong>{phone}</strong>",
@@ -79,7 +81,8 @@
     "errors": {
       "invalidFormat": "Enter the number in international format (e.g. +22670000000).",
       "sendFailed": "The code could not be sent.",
-      "changeFailed": "The number could not be changed."
+      "changeFailed": "The number could not be changed.",
+      "currentFailed": "The code of your current number could not be confirmed."
     }
   },
   "security": {

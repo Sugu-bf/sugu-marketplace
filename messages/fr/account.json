@@ -72,6 +72,8 @@
   "phoneChange": {
     "title": "Changer de numéro",
     "intro": "Votre numéro sert à vous connecter. Nous envoyons un code par SMS au nouveau numéro : il ne change qu'une fois ce code confirmé.",
+    "currentIntro": "Votre numéro actuel, <strong>{phone}</strong>, sert à vous connecter. Pour le changer, confirmez d'abord le code que nous y envoyons par SMS.",
+    "currentCodeSentTo": "Code envoyé à votre numéro actuel, <strong>{phone}</strong>",
     "newNumber": "Nouveau numéro",
     "hint": "Format international (ex: +22670000000)",
     "codeSentTo": "Code envoyé au <strong>{phone}</strong>",
@@ -79,7 +81,8 @@
     "errors": {
       "invalidFormat": "Entrez le numéro au format international (ex: +22670000000).",
       "sendFailed": "Le code n'a pas pu être envoyé.",
-      "changeFailed": "Le numéro n'a pas pu être changé."
+      "changeFailed": "Le numéro n'a pas pu être changé.",
+      "currentFailed": "Le code de votre numéro actuel n'a pas pu être confirmé."
     }
   },
   "security": {

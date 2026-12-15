@@ -45,6 +45,8 @@ export {
   updateProfile,
   sendPhoneChangeCode,
   confirmPhoneChange,
+  sendCurrentPhoneCode,
+  confirmCurrentPhone,
   updatePreferences,
   changePassword,
   createAddress,

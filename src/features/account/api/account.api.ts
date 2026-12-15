@@ -18,6 +18,7 @@ import {
   ApiReferralResponseSchema,
   ApiMessageResponseSchema,
   ApiCodeSentResponseSchema,
+  ApiCurrentPhoneProofResponseSchema,
   ApiMarkedReadResponseSchema,
 } from "./account.schemas";
 import type {
@@ -336,12 +337,42 @@ export interface CodeSent {
 }
 
 /**
+ * Before a verified number is replaced, its holder proves it: the backend
+ * texts a code to the CURRENT number.
+ */
+export async function sendCurrentPhoneCode(): Promise<CodeSent> {
+  const url = v1Url("marketplace/account/phone/current/code");
+  const { data } = await api.post(url, {
+    body: {},
+    schema: ApiCodeSentResponseSchema,
+    retries: 0,
+  });
+  return {
+    expiresIn: data.data.expires_in,
+    cooldownSeconds: data.data.cooldown_seconds ?? 60,
+    channel: "sms",
+    destination: null,
+  };
+}
+
+/** The code of the current number gives a short-lived proof, sent with the new number. */
+export async function confirmCurrentPhone(code: string): Promise<string> {
+  const url = v1Url("marketplace/account/phone/current");
+  const { data } = await api.post(url, {
+    body: { code },
+    schema: ApiCurrentPhoneProofResponseSchema,
+    retries: 0,
+  });
+  return data.data.current_phone_proof;
+}
+
+/**
  * First step of a number change: the backend texts a code to the new number.
  */
-export async function sendPhoneChangeCode(phoneE164: string): Promise<CodeSent> {
+export async function sendPhoneChangeCode(phoneE164: string, currentPhoneProof?: string): Promise<CodeSent> {
   const url = v1Url("marketplace/account/phone/code");
   const { data } = await api.post(url, {
-    body: { phone_e164: phoneE164 },
+    body: { phone_e164: phoneE164, ...(currentPhoneProof ? { current_phone_proof: currentPhoneProof } : {}) },
     schema: ApiCodeSentResponseSchema,
     retries: 0,
   });
@@ -357,10 +388,10 @@ export async function sendPhoneChangeCode(phoneE164: string): Promise<CodeSent> 
  * Second step: the code proves the new number belongs to the user; the
  * number and its verification are then written together.
  */
-export async function confirmPhoneChange(phoneE164: string, code: string): Promise<void> {
+export async function confirmPhoneChange(phoneE164: string, code: string, currentPhoneProof?: string): Promise<void> {
   const url = v1Url("marketplace/account/phone");
   await api.post(url, {
-    body: { phone_e164: phoneE164, code },
+    body: { phone_e164: phoneE164, code, ...(currentPhoneProof ? { current_phone_proof: currentPhoneProof } : {}) },
     schema: ApiMessageResponseSchema,
     retries: 0,
   });

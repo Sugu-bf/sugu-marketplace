@@ -4,7 +4,13 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Pencil, Loader2, Smartphone } from "@/components/icons";
 import { Button, Input, Modal, OtpInput } from "@/components/ui";
-import { updateProfile, sendPhoneChangeCode, confirmPhoneChange } from "@/features/account";
+import {
+  updateProfile,
+  sendPhoneChangeCode,
+  confirmPhoneChange,
+  sendCurrentPhoneCode,
+  confirmCurrentPhone,
+} from "@/features/account";
 import type { UserProfile } from "@/features/account";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -176,6 +182,7 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
       </Modal>
 
       <PhoneChangeModal
+        currentPhone={profile.phoneVerified ? profile.phoneE164 : null}
         open={showPhoneChange}
         onClose={() => setShowPhoneChange(false)}
         onChanged={() => {
@@ -191,26 +198,61 @@ function PersonalInfoCard({ profile, className }: PersonalInfoCardProps) {
 
 function PhoneChangeModal({
   open,
+  currentPhone,
   onClose,
   onChanged,
 }: {
   open: boolean;
+  /** The verified number in use: its holder confirms a code first, as in the app. */
+  currentPhone: string | null;
   onClose: () => void;
   onChanged: () => void;
 }) {
   const t = useTranslations("account.phoneChange");
   const tc = useTranslations("account.common");
-  const [step, setStep] = useState<"number" | "code">("number");
+  const firstStep = currentPhone ? "current" : "number";
+  const [step, setStep] = useState<"current" | "currentCode" | "number" | "code">(firstStep);
   const [phone, setPhone] = useState("");
+  const [proof, setProof] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   const close = () => {
-    setStep("number");
+    setStep(firstStep);
     setPhone("");
+    setProof(undefined);
     setError(null);
     onClose();
+  };
+
+  // A number someone else could use is not replaced on the strength of a session
+  // alone: the code sent to it comes first, then the new number.
+  const sendCurrentCode = async () => {
+    setError(null);
+    try {
+      setBusy(true);
+      await sendCurrentPhoneCode();
+      setStep("currentCode");
+    } catch (err) {
+      setError(messageOf(err, t("errors.sendFailed")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmCurrent = async (code: string) => {
+    setError(null);
+    try {
+      setBusy(true);
+      setProof(await confirmCurrentPhone(code));
+      setStep("number");
+    } catch (err) {
+      setError(messageOf(err, t("errors.currentFailed")));
+      setAttempt((n) => n + 1);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const messageOf = (err: unknown, fallback: string): string => {
@@ -230,7 +272,7 @@ function PhoneChangeModal({
     }
     try {
       setBusy(true);
-      await sendPhoneChangeCode(phoneE164);
+      await sendPhoneChangeCode(phoneE164, proof);
       setPhone(phoneE164);
       setStep("code");
     } catch (err) {
@@ -244,9 +286,10 @@ function PhoneChangeModal({
     setError(null);
     try {
       setBusy(true);
-      await confirmPhoneChange(phone, code);
-      setStep("number");
+      await confirmPhoneChange(phone, code, proof);
+      setStep(firstStep);
       setPhone("");
+      setProof(undefined);
       onChanged();
     } catch (err) {
       setError(messageOf(err, t("errors.changeFailed")));
@@ -259,7 +302,22 @@ function PhoneChangeModal({
   return (
     <Modal open={open} onClose={close} title={t("title")} size="md">
       <div className="space-y-4">
-        {step === "number" ? (
+        {step === "current" || step === "currentCode" ? (
+          <>
+            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/50 px-4 py-3">
+              <Smartphone size={16} className="mt-0.5 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                {t.rich(step === "current" ? "currentIntro" : "currentCodeSentTo", {
+                  phone: currentPhone ?? "",
+                  strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                })}
+              </p>
+            </div>
+            {step === "currentCode" && (
+              <OtpInput key={`current-${attempt}`} length={6} onComplete={confirmCurrent} error={!!error} disabled={busy} />
+            )}
+          </>
+        ) : step === "number" ? (
           <>
             <p className="text-sm text-muted-foreground">
               {t("intro")}
@@ -299,6 +357,17 @@ function PhoneChangeModal({
           <Button variant="outline" size="md" onClick={close} disabled={busy}>
             {tc("cancel")}
           </Button>
+          {step === "current" && (
+            <Button variant="primary" size="md" onClick={sendCurrentCode} disabled={busy}>
+              {busy ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" /> {t("sending")}
+                </>
+              ) : (
+                tc("receiveCode")
+              )}
+            </Button>
+          )}
           {step === "number" && (
             <Button variant="primary" size="md" onClick={sendCode} disabled={busy}>
               {busy ? (
