@@ -23,7 +23,7 @@ export default function BecomeSellerCTA() {
           </p>
         </div>
         <Link
-          href="/vendor/register"
+          href="/vendeurs"
           className="rounded-full bg-white text-foreground px-6 py-3 text-sm font-bold hover:bg-gray-100 transition-colors inline-flex items-center gap-2 flex-shrink-0"
         >
           {t("cta")}

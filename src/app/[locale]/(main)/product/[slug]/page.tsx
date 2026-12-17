@@ -2,12 +2,11 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createMetadata, localizedPath } from "@/lib/metadata";
 import type { Locale } from "@/i18n/locales";
-import { stripHtml } from "@/lib/html-utils";
 import { buildOgImageUrl } from "@/lib/og-image";
 import { SITE_URL } from "@/lib/constants";
-import { safeJsonLd } from "@/lib/seo/structured-data";
+import { productDescription, productJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { Container, Breadcrumb } from "@/components/ui";
-import { queryProductBySlug, queryRelatedProducts } from "@/features/product";
+import { fetchProductReviews, queryProductBySlug, queryRelatedProducts } from "@/features/product";
 
 import { ProductImageGallery } from "@/features/product/components/ProductImageGallery";
 import { ProductInfo } from "@/features/product/components/ProductInfo";
@@ -71,13 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     });
   }
 
-  // P4 — strip HTML from any raw description field
-  const rawDescription =
-    product._api?.seo?.description ??
-    product._api?.short_description ??
-    product.description ??
-    "";
-  const plainDescription = stripHtml(rawDescription, 155);
+  const plainDescription = productDescription(product, 155);
 
   // P9 — OG image optimised for Facebook (1200×630 via Cloudflare Image Resizing)
   const ogImage = buildOgImageUrl(product.thumbnail);
@@ -98,7 +91,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // P1 — standard Next.js metadata (og:type stays "website" here;
     //      actual og:type=product is injected below via `other`)
     ...createMetadata({
-      title: product._api?.seo?.title ?? product.name,
+      title: product._api?.seo?.title?.trim() || product.name,
       description: plainDescription,
       path: `/product/${slug}`,
       image: ogImage,
@@ -115,7 +108,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
       // P2 — Facebook Dynamic Product Ads / Catalogue tags
       "product:price:amount": String(product.price),
-      "product:price:currency": "XOF",
+      "product:price:currency": product._api?.pricing.currency || "XOF",
       "product:availability": availability,
       "product:condition": "new",
       "product:retailer_item_id": retailerItemId,
@@ -151,11 +144,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     { label: product.name },
   ];
 
-  // P4 — clean text for JSON-LD
-  const plainDescription = stripHtml(
-    product._api?.seo?.description ?? product.description ?? "",
-    500
-  );
+  // The same public reviews feed the visible tab and the structured data.
+  const initialReviews = product.reviewCount > 0 ? await fetchProductReviews(slug) : undefined;
 
   // A validity date is meaningful only for a promotion with a real end date.
   const priceValidUntil = product.promoEndsAt?.slice(0, 10);
@@ -219,6 +209,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <ProductDetailTabs
           product={product}
           slug={slug}
+          initialReviews={initialReviews?.reviews.length ? initialReviews : undefined}
           descriptionHtml={product._api?.description_html}
           originalDescription={{
             html: originalField(translationState, "description_html"),
@@ -238,46 +229,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{
           __html: safeJsonLd([
             // ── Schema 1: Product ─────────────────────────────
-            {
-              "@context": "https://schema.org",
-              "@type": "Product",
+            productJsonLd({
               name: product.name,
-              description: plainDescription,
+              description: productDescription(product, 500),
               image: product.images.map((img) => img.url),
+              slug: product.slug,
+              locale,
               sku: product._api?.sku || undefined,
-              mpn: product._api?.sku || undefined,
-              brand: {
-                "@type": "Brand", // ← P7 fix: was "Organization"
-                name: product._api?.brand?.name ?? product.vendorName,
-              },
-              offers: {
-                "@type": "Offer",
-                url: pageUrl(`/product/${product.slug}`),
-                priceCurrency: "XOF",
-                price: product.price,
-                availability:
-                  product.stock > 0
-                    ? "https://schema.org/InStock"
-                    : "https://schema.org/OutOfStock",
-                itemCondition: "https://schema.org/NewCondition",
-                priceValidUntil,
-                seller: {
-                  "@type": "Organization",
-                  name: product.vendorName,
-                  url: vendorUrl,
-                },
-              },
-              aggregateRating:
-                product.reviewCount > 0
-                  ? {
-                      "@type": "AggregateRating",
-                      ratingValue: product.rating,
-                      reviewCount: product.reviewCount,
-                      bestRating: 5,
-                      worstRating: 1,
-                    }
-                  : undefined,
-            },
+              brand: product._api?.brand?.name,
+              price: product.price,
+              currency: product._api?.pricing.currency || "XOF",
+              availability: (product._api?.stock?.in_stock ?? product.stock > 0) ? "InStock" : "OutOfStock",
+              priceValidUntil,
+              seller: { name: product.vendorName, url: vendorUrl },
+              rating: { average: product.rating, count: product.reviewCount },
+              reviews: initialReviews?.reviews,
+            }),
             // ── Schema 2: BreadcrumbList ──────────────────────
             {
               "@context": "https://schema.org",

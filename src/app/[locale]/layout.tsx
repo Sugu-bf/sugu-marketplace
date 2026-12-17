@@ -89,7 +89,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: safeJsonLd({
               "@context": "https://schema.org",
-              "@graph": [organizationJsonLd(), webSiteJsonLd()],
+              "@graph": [organizationJsonLd(locale), webSiteJsonLd()],
             }),
           }}
         />

@@ -29,8 +29,8 @@ export async function generateMetadata({
     const { data } = await fetchVendorPage(
       { slug, limit: 1 },
       {
-        revalidate: RevalidatePresets.static,
-        tags: [CacheTags.store(slug)],
+        revalidate: RevalidatePresets.frequent,
+        tags: [CacheTags.store(slug), CacheTags.storeProducts(slug)],
       },
     );
 
@@ -40,6 +40,7 @@ export async function generateMetadata({
         data.vendor.description.slice(0, 160) ||
         t("metaDescription", { name: data.vendor.name }),
       path: `/store/${slug}`,
+      noIndex: data.products.items.length === 0,
       locale,
     });
   } catch (error) {

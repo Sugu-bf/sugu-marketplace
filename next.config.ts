@@ -46,6 +46,13 @@ const privateRoutePatterns = [
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/vendor/register", destination: "/vendeurs", permanent: true },
+      { source: "/en/vendor/register", destination: "/en/vendeurs", permanent: true },
+    ];
+  },
+
   output: "standalone",
 
   // Fixed at build time so the proxy and the prerendered pages read the same

@@ -14,6 +14,7 @@ interface ProductTabsProps {
   product: Product;
   /** Product slug for fetching reviews */
   slug?: string;
+  initialReviews?: Awaited<ReturnType<typeof fetchProductReviews>>;
   /** Pre-rendered HTML description from backend */
   descriptionHtml?: string;
   /**
@@ -26,18 +27,18 @@ interface ProductTabsProps {
 /**
  * Product detail tabs — Description, Specifications, Reviews.
  *
- * Reviews are loaded from the real API when the Reviews tab is first opened.
+ * Reuse the public server result, falling back to the API on the first tab visit.
  * Description and Specifications are rendered from product data.
  */
-function ProductDetailTabs({ product, slug, descriptionHtml, originalDescription }: ProductTabsProps) {
+function ProductDetailTabs({ product, slug, initialReviews, descriptionHtml, originalDescription }: ProductTabsProps) {
   const t = useTranslations("catalog.product.tabs");
   const locale = useLocale();
-  const [reviews, setReviews] = useState<ApiReview[]>([]);
-  const [reviewMeta, setReviewMeta] = useState<{ total: number; has_more: boolean; next_cursor: string | number | null }>({
+  const [reviews, setReviews] = useState<ApiReview[]>(initialReviews?.reviews ?? []);
+  const [reviewMeta, setReviewMeta] = useState<{ total: number; has_more: boolean; next_cursor: string | number | null }>(initialReviews?.meta ?? {
     total: 0, has_more: false, next_cursor: null,
   });
   const [isLoadingReviews, setIsLoadingReviews] = useState(false);
-  const [reviewsLoaded, setReviewsLoaded] = useState(false);
+  const [reviewsLoaded, setReviewsLoaded] = useState(Boolean(initialReviews));
   const [activeTab, setActiveTab] = useState("description");
 
   // Fetch reviews when tab is opened

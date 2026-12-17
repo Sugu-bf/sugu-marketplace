@@ -56,7 +56,7 @@ export async function generateMetadata({
       data.category.description ??
       t("description", { name: data.category.name, count: data.totalProducts }),
     path: canonicalPath,
-    noIndex: hasFacetedFilters,
+    noIndex: hasFacetedFilters || data.products.length === 0,
     locale,
   });
 }
