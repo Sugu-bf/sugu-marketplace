@@ -9,7 +9,7 @@ import type { ApiProductDetail, ApiReview, Product } from "@/features/product";
 import type { Locale } from "@/i18n/locales";
 import { localizedPath } from "@/lib/metadata";
 import { stripHtml } from "@/lib/html-utils";
-import { SITE_NAME, SITE_URL, CONTACT, PUBLISHER } from "@/lib/constants";
+import { CURRENCY, SITE_NAME, SITE_URL, CONTACT, PUBLISHER } from "@/lib/constants";
 
 // ─── Organization (site-wide) ────────────────────────────────
 
@@ -107,6 +107,12 @@ export function productDescription(
   return undefined;
 }
 
+/** ProductDetailService formats XOF as "F" for display. Metadata needs the ISO code. */
+export function productCurrency(currency?: string) {
+  const code = currency?.trim().toUpperCase();
+  return code && /^[A-Z]{3}$/.test(code) ? code : CURRENCY.code;
+}
+
 export interface ProductJsonLdInput {
   name: string;
   description?: string;
@@ -157,7 +163,7 @@ export function productJsonLd(product: ProductJsonLdInput) {
       "@type": "Offer",
       url,
       price: product.price,
-      priceCurrency: product.currency ?? "XOF",
+      priceCurrency: productCurrency(product.currency),
       availability: `https://schema.org/${product.availability ?? "InStock"}`,
       itemCondition: "https://schema.org/NewCondition",
       priceValidUntil: product.priceValidUntil,

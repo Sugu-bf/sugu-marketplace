@@ -65,9 +65,11 @@ describe.each(["fr", "en"] as const)("catalogue SEO (%s)", (locale) => {
     const description = productDescription(product, 500);
     expect(description).toBe("Thé & café en vrac");
     expect(productDescription({ ...product, description: "" }, 155)).toBe("Thé");
-    const input = { ...product, locale, description };
+    const input = { ...product, locale, description, currency: "F" };
     const json = JSON.parse(safeJsonLd(productJsonLd({ ...input, rating: { count: 0, average: 0 } })));
     expect(json.description).toBe(description);
+    expect(json.offers.priceCurrency).toBe("XOF");
+    expect(productJsonLd({ ...input, currency: "EUR" }).offers.priceCurrency).toBe("EUR");
     expect(json.offers.url).toBe(SITE_URL + prefix + "/product/the");
     expect(json).not.toHaveProperty("review");
     expect(json).not.toHaveProperty("aggregateRating");

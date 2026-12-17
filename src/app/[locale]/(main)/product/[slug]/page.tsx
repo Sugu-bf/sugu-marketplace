@@ -4,7 +4,7 @@ import { createMetadata, localizedPath } from "@/lib/metadata";
 import type { Locale } from "@/i18n/locales";
 import { buildOgImageUrl } from "@/lib/og-image";
 import { SITE_URL } from "@/lib/constants";
-import { productDescription, productJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
+import { productCurrency, productDescription, productJsonLd, safeJsonLd } from "@/lib/seo/structured-data";
 import { Container, Breadcrumb } from "@/components/ui";
 import { fetchProductReviews, queryProductBySlug, queryRelatedProducts } from "@/features/product";
 
@@ -108,7 +108,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
       // P2 — Facebook Dynamic Product Ads / Catalogue tags
       "product:price:amount": String(product.price),
-      "product:price:currency": product._api?.pricing.currency || "XOF",
+      "product:price:currency": productCurrency(product._api?.pricing?.currency),
       "product:availability": availability,
       "product:condition": "new",
       "product:retailer_item_id": retailerItemId,
@@ -238,7 +238,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               sku: product._api?.sku || undefined,
               brand: product._api?.brand?.name,
               price: product.price,
-              currency: product._api?.pricing.currency || "XOF",
+              currency: product._api?.pricing?.currency,
               availability: (product._api?.stock?.in_stock ?? product.stock > 0) ? "InStock" : "OutOfStock",
               priceValidUntil,
               seller: { name: product.vendorName, url: vendorUrl },
